@@ -1,0 +1,67 @@
+{
+    "name": "@signalsafe/platform-react",
+    "version": "0.2.5",
+    "license": "MIT",
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE",
+        "docs"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        "./profiles": {
+            "types": "./dist/ProfileFormSection.d.ts",
+            "import": "./dist/ProfileFormSection.js"
+        },
+        "./passwords": {
+            "types": "./dist/PasswordFormSection.d.ts",
+            "import": "./dist/PasswordFormSection.js"
+        },
+        "./members": {
+            "types": "./dist/MemberForm.d.ts",
+            "import": "./dist/MemberForm.js"
+        },
+        "./departments": {
+            "types": "./dist/DepartmentForm.d.ts",
+            "import": "./dist/DepartmentForm.js"
+        }
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "typecheck": "tsc --noEmit",
+        "lint": "oxlint --deny-warnings src",
+        "format:check": "oxfmt --check .",
+        "test": "vitest run --configLoader runner --no-cache",
+        "publish:dry-run": "npm publish --dry-run --ignore-scripts",
+        "prepublishOnly": "npm run build"
+    },
+    "devDependencies": {
+        "@signalsafe/platform-core": "0.1.0",
+        "@types/react": "18.3.3",
+        "@types/react-dom": "18.3.7",
+        "@types/react-test-renderer": "18.3.1",
+        "@vitest/coverage-v8": "4.1.12",
+        "formik": "2.4.9",
+        "oxfmt": "0.72.0",
+        "oxlint": "1.76.0",
+        "react": "18.3.1",
+        "react-bootstrap": "2.10.10",
+        "react-dom": "18.3.1",
+        "react-test-renderer": "18.3.1",
+        "typescript": "5.9.3",
+        "vitest": "4.1.12"
+    },
+    "peerDependencies": {
+        "@signalsafe/platform-core": "^0.1.0",
+        "react": "^18.3.1",
+        "react-bootstrap": ">=2.10 <3"
+    },
+    "engines": {
+        "node": ">=22.12.0"
+    }
+}

@@ -1,0 +1,57 @@
+# 0.2.5 — release approved 2026-10-21
+
+## Coordinated release — approved 2026-10-21
+
+- Refresh README and release instructions against current source version authorities; preserve historical verification dates.
+- Record first-publication, registry-lock and host-adoption gates separately.
+- Patch Vitest and its coverage package to 4.1.12 after fresh advisory checks; preserve runtime dependencies and public APIs.
+- Preserve existing controlled presentation exports and independent peer boundaries; no runtime API changes.
+
+- Share DepartmentSelect, retaining opaque string and legacy numeric identities.
+- Allow hosts to opt invitation forms into title/department editing and supply the department integration field.
+
+# 0.2.4 (unpublished)
+
+- Associate DepartmentForm labels with unique controls and wrap its actions on narrow screens.
+
+# Changelog
+
+## 0.1.0 — unpublished extraction
+
+Initial domain operations extracted from existing host code; see docs/README.md for exact scope and remaining work.
+
+## 0.1.1 — unpublished candidate
+
+The 0.1.1 candidate exports controlled forms from `/profiles`, `/passwords`, `/members`, `/companies` and `/departments`. Projects supply state, feedback, submit/cancel callbacks, status/area/country choices and the company phone-field slot. Password hashing, HTTP calls, permission checks and routing are not owned by presentation. DeliveryPlus user and invitation pages share MemberForm; its mode preserves identity read-only behavior and field availability.
+
+### Candidate tooling verification
+
+Updated Vitest and its coverage package to 4.1.11 to remove inherited development-tool advisories; npm audit reports zero vulnerabilities in this candidate dependency graph. Strict checks, package tests and builds passed.
+
+## 0.1.2 (unreleased)
+
+- Add an optional host phone-field slot to the shared profile form, preserving default fields and feedback.
+- DeliveryPlus administration and workspace now share company, profile and password forms while retaining their transport, validation, phone provider and navigation adapters.
+
+## 0.2.0 — unpublished Company-free candidate
+
+- Remove the Company form, its types and `/companies` export. DeliveryPlus administration owns this business UI.
+- Preserve profile/password/member/department contracts. Legacy consumers retain their explicit 0.1.2 archive until migration; no compatibility alias is added.
+
+## 0.2.1 — unpublished candidate
+
+- Associate password labels with unique controls and declare current/new-password autofill intent.
+- Disable credential inputs while their host owns a pending change. Controlled bindings and four Company-free exports remain unchanged.
+
+## 0.2.2 (unpublished)
+
+- Associate all default profile labels with unique controls and disable inputs while saving.
+- Retain host form/navigation/phone slots and Company-free exports.
+
+## 0.2.3 (unpublished)
+
+- Associate member/invitation controls and role checkboxes with unique accessible labels.
+- Disable member controls while saving and wrap shared member/profile actions on narrow screens.
+- Retain host permissions, transactions and Company-free portable exports.
+
+- Repair npm peer-range syntax (space-separated comparisons instead of rejected comma syntax), preserving the same supported peer versions.

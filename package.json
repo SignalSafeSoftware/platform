@@ -1,0 +1,13 @@
+{
+    "name": "platform-react-workspace",
+    "private": true,
+    "version": "0.0.0",
+    "workspaces": [
+        "typescript"
+    ],
+    "scripts": {
+        "build": "npm run build --workspace @signalsafe/platform-react",
+        "typecheck": "npm run typecheck --workspace @signalsafe/platform-react",
+        "test": "npm run test --workspace @signalsafe/platform-react"
+    }
+}
