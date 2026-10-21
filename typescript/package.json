@@ -1,0 +1,45 @@
+{
+    "name": "@signalsafe/platform-core",
+    "version": "0.1.0",
+    "license": "MIT",
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE",
+        "docs"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        "./profiles": {
+            "types": "./dist/profiles.d.ts",
+            "import": "./dist/profiles.js"
+        },
+        "./invitations": {
+            "types": "./dist/invitations.d.ts",
+            "import": "./dist/invitations.js"
+        }
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "typecheck": "tsc --noEmit",
+        "lint": "oxlint --deny-warnings src",
+        "format:check": "oxfmt --check .",
+        "test": "vitest run --configLoader runner --no-cache",
+        "publish:dry-run": "npm publish --dry-run --ignore-scripts",
+        "prepublishOnly": "npm run build"
+    },
+    "devDependencies": {
+        "@vitest/coverage-v8": "4.1.12",
+        "oxfmt": "0.72.0",
+        "oxlint": "1.76.0",
+        "typescript": "5.9.3",
+        "vitest": "4.1.12"
+    },
+    "engines": {
+        "node": ">=22.12.0"
+    }
+}

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=84.2.1,<85", "wheel>=0.46,<1"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "signalsafe-platform-core"
+version = "0.4.0"
+description = "Shared platform-core domain services and repositories"
+readme = "README.md"
+requires-python = ">=3.12,<4"
+license = "MIT"
+dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.3.4,<0.4", "sqlalchemy>=2,<3"]
+[dependency-groups]
+dev = ["build>=1.6.1,<2", "mypy>=1.17,<2", "pytest>=8.3,<10", "psycopg2-binary>=2.9,<3", "ruff>=0.12,<1"]
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+platform_core = ["py.typed"]
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+[tool.ruff]
+target-version = "py312"
+line-length = 90
+[tool.ruff.lint]
+select = ["E", "F", "I", "ANN", "ARG", "B", "C4", "PIE", "RET", "RUF", "SIM", "UP"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
