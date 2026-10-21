@@ -35,7 +35,7 @@
     "devDependencies": {
         "@vitest/coverage-v8": "4.1.12",
         "oxfmt": "0.72.0",
-        "oxlint": "1.76.0",
+        "oxlint": "1.88.0",
         "typescript": "5.9.3",
         "vitest": "4.1.12"
     },
