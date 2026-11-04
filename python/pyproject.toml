@@ -10,7 +10,7 @@ requires-python = ">=3.12,<4"
 license = "MIT"
 dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.3.4,<0.4", "sqlalchemy>=2,<3"]
 [dependency-groups]
-dev = ["build>=1.6.1,<2", "mypy>=1.17,<2", "pytest>=8.3,<10", "psycopg2-binary>=2.9,<3", "ruff>=0.12,<1"]
+dev = ["build>=1.6.1,<2", "mypy>=1.17,<3", "pytest>=8.3,<10", "psycopg2-binary>=2.9,<3", "ruff>=0.12,<1"]
 [tool.setuptools.packages.find]
 where = ["src"]
 [tool.setuptools.package-data]
