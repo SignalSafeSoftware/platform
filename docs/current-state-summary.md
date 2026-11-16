@@ -1,5 +1,9 @@
 # platform-react current state and identity boundary
 
+## Reconciliation checkpoint — 2026-11-15
+
+TypeScript 0.2.6 is the maintenance candidate. The prior npm 0.2.5 version is publicly available. Public source contracts remain unchanged; compatible dependency PRs are combined with strict checks. See [current release evidence and limits](release-reconciliation-2026-11-15.md). Historical sections below retain their original verification dates and are not current publication or host-adoption claims.
+
 ## Release preparation — 2026-10-21
 
 TypeScript 0.2.5 provides Company-free controlled forms, accessible controls and the shared department selector. Host state, validation, permissions and transport remain external. Current owner builds match the runtime bytes installed in DeliveryPlus. Documentation, tooling and dependency metadata updates do not imply registry publication or production cutover. See [the release gates](release-candidate-2026-10-21.md).

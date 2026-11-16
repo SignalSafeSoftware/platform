@@ -7,3 +7,5 @@ Controlled Company-free profile, password, member/invitation and department form
 See [TypeScript documentation](../typescript/docs/README.md) and [releases](../RELEASING.md).
 
 DeliveryPlus administration owns CompanyForm. Administration and workspace retain shared profile and password forms. Workspace user/invitation pages share MemberForm and department editing uses DepartmentForm. Hosts supply form state, validation feedback, phone integration, submit/cancel actions, choices, permissions and transport. Password hashing and email sending remain outside presentation.
+
+Current versions, registry evidence and open dependency limits: [2026-11-15 reconciliation](release-reconciliation-2026-11-15.md).

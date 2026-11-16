@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/platform-react",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "license": "MIT",
     "files": [
         "dist",
@@ -37,8 +37,8 @@
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
         "test": "vitest run --configLoader runner --no-cache",
-        "publish:dry-run": "npm publish --dry-run --ignore-scripts",
-        "prepublishOnly": "npm run build"
+        "prepublishOnly": "npm run build",
+        "pack:dry-run": "npm pack --dry-run --ignore-scripts"
     },
     "devDependencies": {
         "@signalsafe/platform-core": "0.1.0",
