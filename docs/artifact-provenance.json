@@ -1,13 +1,13 @@
 {
-  "candidate": "0.2.5",
-  "published": false,
-  "artifacts": {
-    "typescript/artifacts/signalsafe-platform-react-0.1.2.tgz": "bf2effdf7842660b7f94b21b3c7607a66ef96542f519da706b543ca128a95cb4",
-    "typescript/artifacts/signalsafe-platform-react-0.2.0.tgz": "6b85108b74d92c3a8c3a84797abd80bf3a16c1cefb645c58078cf4c8dafb363f",
-    "typescript/artifacts/signalsafe-platform-react-0.2.1.tgz": "4a2f5d653010a506313cc7023b96d35bcf77db78611eb471d8ce8d03eb844c5a",
-    "typescript/artifacts/signalsafe-platform-react-0.2.2.tgz": "29cad3ff614a5765c659fc2d9c4472f68589bcf352cee2e5a4d46d2990e69099",
-    "typescript/artifacts/signalsafe-platform-react-0.2.3.tgz": "da5b10f429c28b80b4b0db8e33bf890d238393ead2bfe7c87fe7da6e55af9a81",
-    "typescript/artifacts/signalsafe-platform-react-0.2.4.tgz": "cdc0c0adf269d31171a262c4c410edcb55029ca0b95ae042b813be9274b46a1b",
-    "typescript/artifacts/signalsafe-platform-react-0.2.5.tgz": "c98d002568806466604d64bc30144cbfee3ef02c8dd5f11f5d808602654fa6c5"
-  }
+    "candidate": "0.2.5",
+    "published": false,
+    "artifacts": {
+        "typescript/artifacts/signalsafe-platform-react-0.1.2.tgz": "bf2effdf7842660b7f94b21b3c7607a66ef96542f519da706b543ca128a95cb4",
+        "typescript/artifacts/signalsafe-platform-react-0.2.0.tgz": "6b85108b74d92c3a8c3a84797abd80bf3a16c1cefb645c58078cf4c8dafb363f",
+        "typescript/artifacts/signalsafe-platform-react-0.2.1.tgz": "4a2f5d653010a506313cc7023b96d35bcf77db78611eb471d8ce8d03eb844c5a",
+        "typescript/artifacts/signalsafe-platform-react-0.2.2.tgz": "29cad3ff614a5765c659fc2d9c4472f68589bcf352cee2e5a4d46d2990e69099",
+        "typescript/artifacts/signalsafe-platform-react-0.2.3.tgz": "da5b10f429c28b80b4b0db8e33bf890d238393ead2bfe7c87fe7da6e55af9a81",
+        "typescript/artifacts/signalsafe-platform-react-0.2.4.tgz": "cdc0c0adf269d31171a262c4c410edcb55029ca0b95ae042b813be9274b46a1b",
+        "typescript/artifacts/signalsafe-platform-react-0.2.5.tgz": "c98d002568806466604d64bc30144cbfee3ef02c8dd5f11f5d808602654fa6c5"
+    }
 }
