@@ -1,7 +1,15 @@
 # Changelog
 
-## TypeScript 0.3.0 — 2026-11-15 React compatibility candidate
+## Unreleased — TypeScript 7 compatibility
 
+- Pin the development compiler and normal npm lock to TypeScript 7.0.2.
+- Load only the four Bootstrap components used by the controlled forms through their published component files, normalizing their declared and native CommonJS default exports without casts or wrappers.
+- Retain strict NodeNext checks, including `skipLibCheck: false`, native installed-artifact imports and packed React 18.3.1/19.3.1 consumer checks on Node 22/24.
+- Preserve component identity, props, behavior, peer ranges and host ownership. The published 0.3.0 archive and immutable tag are unchanged; unrelated upstream Navbar/Tabs declarations are not repaired by this change.
+
+## TypeScript 0.3.0 — 2026-11-15 published React compatibility release
+
+- Published through immutable `ts-v0.3.0` after Node 22/24 CI; actual npm archive verification matched all 13 reviewed members.
 - Support coherent React 18.3.1 and 19.3.1 consumers; align development runtime, DOM, renderer and their types.
 - Add strict packed-consumer types and real UI checks for both peer families to the Node 22/24 CI matrix.
 - Retain the existing artifact inventory and immutable-tag publication gates. No production component behavior changes.

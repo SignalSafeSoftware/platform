@@ -1,8 +1,15 @@
 /** Host-controlled user/invitation form; no API, permissions or navigation ownership. */
 import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from 'react';
-import { Alert, Button, Form } from 'react-bootstrap';
+import AlertModule from 'react-bootstrap/cjs/Alert.js';
+import ButtonModule from 'react-bootstrap/cjs/Button.js';
+import FormModule from 'react-bootstrap/cjs/Form.js';
 import { useId } from 'react';
 import { DepartmentSelect } from './DepartmentForm.js';
+// Normalize the declared default wrapper and native CommonJS default.
+const Alert = AlertModule.default ?? AlertModule;
+const Button = ButtonModule.default ?? ButtonModule;
+const Form = FormModule.default ?? FormModule;
+
 export interface MemberFormValues {
     email: string;
     first_name: string;

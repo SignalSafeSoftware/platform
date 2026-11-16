@@ -1,8 +1,20 @@
 # platform-react current state and identity boundary
 
-## Reconciliation checkpoint — 2026-11-15
+## TypeScript 7 development source — 2026-11-16
 
-TypeScript 0.3.0 is the React compatibility candidate. Matching React/DOM/runtime types and normal packed consumers verify React 18.3.1 and 19.3.1 without changing public component behavior. See [current release evidence and limits](release-reconciliation-2026-11-15.md). Historical sections below retain their original dates and are not current publication or adoption claims.
+The development compiler is pinned to TypeScript 7.0.2. The four controlled forms import only Alert, Button, Card and Form from the published `react-bootstrap/cjs/<Component>.js` files targeted by Bootstrap's component entrypoints. Local default-export normalization preserves the same runtime components under native Node ESM and bundler interop. No compiler flags, casts, ambient declarations, dependency overrides or component contracts change.
+
+The full Bootstrap barrel also loads unused Navbar/Tabs declarations that fail TypeScript 7's inherited-property checks. Those upstream declarations remain incompatible; this change checks the actual form dependency graph with `strict` and `skipLibCheck: false`. The owning gates retain clean installed native imports and strict packed React 18.3.1/19.3.1 consumers on Node 22/24. See the [dependency diagnosis](release-reconciliation-2026-11-15.md#dependency-decisions).
+
+This is an unreleased development follow-up. The published 0.3.0 archive, immutable tag and existing host pins remain unchanged. The checkpoint below describes their original verification.
+
+## Published checkpoint — 2026-11-15
+
+`@signalsafe/platform-react@0.3.0` is published. Immutable [`ts-v0.3.0`](https://github.com/SignalSafeSoftware/platform-react/tree/ts-v0.3.0) identifies source `7e46e0a9e4c912ecdae6c09622b688ef240d8647`; its [Node 22/24 checks and publisher](https://github.com/SignalSafeSoftware/platform-react/actions/runs/43804434062) succeeded. The actual npm archive matched all 13 members of the reviewed pack, including the runtime and declarations. See [registry identity and compatibility evidence](release-reconciliation-2026-11-15.md).
+
+The canonical owning checkout passed a fresh committed-lock `npm ci --ignore-scripts` on Node 24.16.0/npm 11.21.2, audit with zero vulnerabilities, strict types, lint, formatting, 11 component tests, build, pack dry-run, installed-artifact checks and normal strict React 18.3.1/19.3.1 consumer types and UI checks. Original ignored environments and artifacts were preserved before regeneration; authored source, locks and index remained unchanged. Application deployment is verified separately from package publication.
+
+Historical sections below retain their original dates and are not current publication or adoption claims. This documentation follow-up does not change or republish the immutable archive.
 
 ## Release preparation — 2026-10-21
 
