@@ -1,13 +1,13 @@
 {
-  "name": "platform-core-workspace",
-  "version": "0.0.0",
-  "private": true,
-  "workspaces": [
-    "typescript"
-  ],
-  "scripts": {
-    "build": "npm run build --workspace @signalsafe/platform-core",
-    "typecheck": "npm run typecheck --workspace @signalsafe/platform-core",
-    "test": "npm run test --workspace @signalsafe/platform-core"
-  }
+    "name": "platform-core-workspace",
+    "private": true,
+    "version": "0.0.0",
+    "workspaces": [
+        "typescript"
+    ],
+    "scripts": {
+        "build": "npm run build --workspace @signalsafe/platform-core",
+        "typecheck": "npm run typecheck --workspace @signalsafe/platform-core",
+        "test": "npm run test --workspace @signalsafe/platform-core"
+    }
 }

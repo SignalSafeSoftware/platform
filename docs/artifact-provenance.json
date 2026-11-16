@@ -1,16 +1,16 @@
 {
-  "versions": {
-    "python": "0.4.0",
-    "typescript": "0.1.0"
-  },
-  "dependencies": {
-    "servicephilosophy": ">=0.1.1,<0.2",
-    "sqlphilosophy": ">=0.3.2,<0.4"
-  },
-  "published": false,
-  "artifacts": {
-    "typescript/artifacts/signalsafe-platform-core-0.1.0.tgz": "cc1762f4b6919fcb1db056a10b62caea6d3b4bc11eba44fff55916ad62e9c71e",
-    "python/dist/signalsafe_platform_core-0.4.0.tar.gz": "e692704a2bcffcb956147784ba9fd7d6b683dd8d71f2a05a43f8dfe5afe23716",
-    "python/dist/signalsafe_platform_core-0.4.0-py3-none-any.whl": "756f676f3da0b676304900a6a619cb97f9d6adafc10210bd63cf8e1b8a8a136a"
-  }
+    "versions": {
+        "python": "0.4.0",
+        "typescript": "0.1.0"
+    },
+    "dependencies": {
+        "servicephilosophy": ">=0.1.1,<0.2",
+        "sqlphilosophy": ">=0.3.2,<0.4"
+    },
+    "published": false,
+    "artifacts": {
+        "typescript/artifacts/signalsafe-platform-core-0.1.0.tgz": "cc1762f4b6919fcb1db056a10b62caea6d3b4bc11eba44fff55916ad62e9c71e",
+        "python/dist/signalsafe_platform_core-0.4.0.tar.gz": "e692704a2bcffcb956147784ba9fd7d6b683dd8d71f2a05a43f8dfe5afe23716",
+        "python/dist/signalsafe_platform_core-0.4.0-py3-none-any.whl": "756f676f3da0b676304900a6a619cb97f9d6adafc10210bd63cf8e1b8a8a136a"
+    }
 }
