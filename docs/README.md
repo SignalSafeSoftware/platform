@@ -11,3 +11,5 @@ the prior adopted artifacts. TypeScript remains independently versioned at 0.1.0
 
 Services compose repositories on a caller-owned session. Domain code does not choose
 databases, verify tokens, authorize host roles or serialize HTTP responses.
+
+Current versions, registry evidence and open dependency limits: [2026-11-15 reconciliation](release-reconciliation-2026-11-15.md).

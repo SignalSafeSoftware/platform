@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/platform-core",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "license": "MIT",
     "files": [
         "dist",
@@ -29,15 +29,15 @@
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
         "test": "vitest run --configLoader runner --no-cache",
-        "publish:dry-run": "npm publish --dry-run --ignore-scripts",
-        "prepublishOnly": "npm run build"
+        "prepublishOnly": "npm run build",
+        "pack:dry-run": "npm pack --dry-run --ignore-scripts"
     },
     "devDependencies": {
-        "@vitest/coverage-v8": "4.1.12",
-        "oxfmt": "0.72.0",
-        "oxlint": "1.76.0",
-        "typescript": "5.9.3",
-        "vitest": "4.1.12"
+        "@vitest/coverage-v8": "5.0.5",
+        "oxfmt": "0.73.0",
+        "oxlint": "1.88.0",
+        "typescript": "7.0.2",
+        "vitest": "5.0.5"
     },
     "engines": {
         "node": ">=22.12.0"

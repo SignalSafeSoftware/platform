@@ -1,6 +1,6 @@
 # Platform models and services
 
-Python 0.4.0 is an unpublished breaking candidate. It owns four Company-free defaults:
+Python 0.4.1 is the maintenance candidate for the published Company-free API. It owns four Company-free defaults:
 User, Profile, Department and SignupInvitation. Company models, company repositories and
 company services have moved out of this portable package. No compatibility aliases remain.
 TypeScript remains independently versioned at 0.1.0 and its form contracts are unchanged.

@@ -1,5 +1,5 @@
-# @signalsafe/platform-core
+# platform-core TypeScript
 
-Unpublished 0.1.0 candidate. Public modules are explicit export subpaths; hosts own routing, HTTP and product-specific policy.
+Version 0.1.1 is the verified maintenance candidate. The prior version 0.1.0 is publicly available on npm; publication of this new version uses the existing immutable `ts-v0.1.1` tag workflow after the combined checks and review. See [usage and boundaries](docs/README.md) and [current reconciliation](../docs/release-reconciliation-2026-11-15.md).
 
-Release preparation on 2026-10-21 preserves the existing public exports. Version 0.1.0 is approved for first publication on 2026-10-21. See [release gates](docs/release-candidate-2026-10-21.md); local application archives do not establish registry publication.
+Public exports and compatibility ranges remain unchanged. Hosts own their state, transport, permissions and product rules.
