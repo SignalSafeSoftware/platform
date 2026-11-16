@@ -1,6 +1,6 @@
 # Changelog
 
-## TypeScript 0.1.1 / Python 0.4.1 — 2026-11-15 maintenance candidate
+## TypeScript 0.1.1 / Python 0.4.1 — 2026-11-15 published maintenance release
 
 - Combine compatible dependency updates with strict checks; retain unsupported major updates as open PRs.
 - Replace registry-sensitive publication dry runs with package-content dry runs while preserving installed artifact and immutable release checks.

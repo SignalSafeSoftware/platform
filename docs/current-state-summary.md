@@ -1,6 +1,14 @@
 # platform-core current state and planned identity boundary
 
-## Reconciliation checkpoint — 2026-11-15
+## Published release checkpoint — 2026-11-15
+
+`@signalsafe/platform-core@0.1.1` is public on npm and `signalsafe-platform-core@0.4.1` is public on PyPI. The immutable [`ts-v0.1.1`](https://github.com/SignalSafeSoftware/platform-core/tree/ts-v0.1.1) and [`py-v0.4.1`](https://github.com/SignalSafeSoftware/platform-core/tree/py-v0.4.1) tags identify reviewed source `34e8b4ad6917e7b4efffe7a820ec1b2d0465a851`. The existing [npm publisher](https://github.com/SignalSafeSoftware/platform-core/actions/runs/43798486711) and [PyPI publisher](https://github.com/SignalSafeSoftware/platform-core/actions/runs/43798490464) passed their required checks.
+
+The downloaded public npm archive has SHA-256 `2eca7dd4a573f85b866e272d89d8884964426d6f6b797086b1acdddcc444638a`; all 9 members match the reviewed source pack. The public Python wheel has SHA-256 `7583361fa22b8163a43b629edef30480c3988526407f10f0e821c8535479cae1`; all 19 runtime members match the tagged source. These are publication receipts; the older extraction and preparation notes below retain their historical dates.
+
+The normal canonical checkout now uses committed-lock npm and UV installations. All 15 owning local checks passed: strict TypeScript types, lint, formatting, tests, build and packed-artifact validation; Python Ruff, formatting, strict mypy, all 21 tests with zero skips against disposable PostgreSQL 17, build and installed-wheel validation. Original ignored environments and outputs were inventoried and preserved before replacement; source, locks, file modes, index and release refs stayed unchanged. The temporary databases and credential files were removed. Host adoption and application deployment remain separate checks.
+
+## Historical reconciliation checkpoint — 2026-11-15 (before publication)
 
 TypeScript 0.1.1 and Python 0.4.1 are maintenance candidates. The prior npm 0.1.0 and PyPI 0.4.0 versions are publicly available. Public source contracts remain unchanged; compatible dependency PRs are combined with strict checks. See [current release evidence and limits](release-reconciliation-2026-11-15.md). Historical sections below retain their original verification dates and are not current publication or host-adoption claims.
 
