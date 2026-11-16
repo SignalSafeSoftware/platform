@@ -33,11 +33,11 @@
         "prepublishOnly": "npm run build"
     },
     "devDependencies": {
-        "@vitest/coverage-v8": "4.1.12",
+        "@vitest/coverage-v8": "5.0.5",
         "oxfmt": "0.73.0",
-        "oxlint": "1.76.0",
-        "typescript": "5.9.3",
-        "vitest": "4.1.12"
+        "oxlint": "1.88.0",
+        "typescript": "7.0.2",
+        "vitest": "5.0.5"
     },
     "engines": {
         "node": ">=22.12.0"
