@@ -1,5 +1,11 @@
 # Changelog
 
+## TypeScript 0.1.1 / Python 0.4.1 — 2026-11-15 maintenance candidate
+
+- Combine compatible dependency updates with strict checks; retain unsupported major updates as open PRs.
+- Replace registry-sensitive publication dry runs with package-content dry runs while preserving installed artifact and immutable release checks.
+- Refresh current registry, verification and compatibility documentation; public source contracts are unchanged.
+
 ## Coordinated release — approved 2026-10-21
 
 - Refresh README and release instructions against current source version authorities; preserve historical verification dates.
