@@ -4,7 +4,7 @@ The current follow-on candidate is `@signalsafe/platform-react@0.3.0`. It expand
 
 ## Dependency decisions
 
-The maintenance consolidation retained the ancestry of compatible dependency PRs and the existing immutable-tag publisher. This follow-on also includes original [PR #5](https://github.com/SignalSafeSoftware/platform-react/pull/5) and aligns development React, React DOM and renderer at 19.3.1, with their matching 19.3.0 types. A fresh normal lock resolves one React runtime; neither forced resolution nor legacy peer bypass is used.
+The maintenance consolidation retained the ancestry of compatible dependency PRs and the existing immutable-tag publisher. This follow-on also includes original [PR #5](https://github.com/SignalSafeSoftware/platform-react/pull/5) and aligns development React, React DOM and renderer at 19.3.1, with React/DOM types 19.3.0 and renderer types 19.3.1. A fresh normal lock resolves one React runtime; neither forced resolution nor legacy peer bypass is used.
 
 TypeScript remains 5.9.3: open [PR #3](https://github.com/SignalSafeSoftware/platform-react/pull/3) produces three TS2320 inherited-property conflicts in the published React Bootstrap 2.10.10 declarations, including on the coherent React 19 graph. No suppression, `skipLibCheck`, patched dependency or prerelease is used. Its head is deliberately not merged.
 
@@ -17,3 +17,5 @@ The prior 0.2.6 maintenance tag and this candidate are separate immutable releas
 ## Release and host boundaries
 
 Use the established trusted `ts-v0.3.0` workflow only after independent review and passing combined CI. Do not publish from a developer machine, move tags, weaken strictness or alter package ownership, authorization or persistence. Python publication is not part of either UI package.
+
+The refreshed original dependency PR head is also reconciled with this tested main graph. Its ancestry is retained without reverting matching React peers or the cross-platform lock.
