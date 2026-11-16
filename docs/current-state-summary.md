@@ -1,12 +1,12 @@
 # platform-react current state and identity boundary
 
-## TypeScript 0.3.1 — 2026-11-16
+## TypeScript 0.3.2 — 2026-11-16
 
-The development compiler is pinned to TypeScript 7.0.2. The four controlled forms import only Alert, Button, Card and Form from the published `react-bootstrap/cjs/<Component>.js` files targeted by Bootstrap's component entrypoints. Local default-export normalization preserves the same runtime components under native Node ESM and bundler interop. No compiler flags, casts, ambient declarations, dependency overrides or component contracts change.
+Version 0.3.2 preserves strict TypeScript 7 controlled-form compatibility while sharing Bootstrap provider context with the host. A private package import map resolves shipped CJS components in native Node and shipped ESM components in normal browser bundles. Local default normalization supports the corresponding declared/runtime shapes. The four form implementations, public declarations and peer ranges remain unchanged.
 
-The full Bootstrap barrel also loads unused Navbar/Tabs declarations that fail TypeScript 7's inherited-property checks. Those upstream declarations remain incompatible; this change checks the actual form dependency graph with `strict` and `skipLibCheck: false`. The owning gates retain clean installed native imports and strict packed React 18.3.1/19.3.1 consumers on Node 22/24. See the [dependency diagnosis](release-reconciliation-2026-11-15.md#dependency-decisions).
+The 0.3.1 release is superseded: its unconditional CJS component imports fixed the strict form dependency graph but separated browser ThemeProvider context from the normal ESM host. A clean production browser control demonstrated the lost custom prefixes with no host aliases. The package-owned conditional resolution corrects that defect; DeliveryPlus's separate pre-existing barrel-file alias also required a package-directory correction.
 
-Version 0.3.1 packages this repair through immutable `ts-v0.3.1` and the existing gated publisher. See [release and host adoption](release-reconciliation-2026-11-16.md). The 0.3.0 archive and tag remain immutable; the historical checkpoint below describes their original verification.
+The development compiler remains TypeScript 7.0.2 with strict NodeNext checks and `skipLibCheck: false`. Native installed-artifact and packed React 18/19 checks remain required. The packed gate now also checks native providers and a normal client-target production bundle's shared context across all forms. See [release and compatibility evidence](release-0.3.2-provider-context.md). The 0.3.0 and 0.3.1 archives/tags remain immutable.
 
 ## Published checkpoint — 2026-11-15
 

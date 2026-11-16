@@ -1,5 +1,7 @@
 # platform-react 0.3.1 — 2026-11-16
 
+Historical release: superseded by [0.3.2](release-0.3.2-provider-context.md). A normal browser consumer exposed a shared ThemeProvider context regression from unconditional CJS imports; 0.3.2 corrects it in the owning package. The immutable 0.3.1 archive and tag remain retained.
+
 `@signalsafe/platform-react@0.3.1` packages the strict TypeScript 7 controlled-form repair from [PR #3](https://github.com/SignalSafeSoftware/platform-react/pull/3). Release tags use the established immutable [`ts-v0.3.1`](https://github.com/SignalSafeSoftware/platform-react/tree/ts-v0.3.1) target and gated npm publisher. The [registry metadata](https://registry.npmjs.org/@signalsafe/platform-react/0.3.1) identifies the published archive and integrity; consumers must adopt that archive only after publication and member-by-member provenance verification.
 
 The four forms import the shipped Alert, Button, Card and Form component files with cast-free default normalization. Unused Bootstrap Navbar/Tabs declarations no longer enter the form dependency graph. Strict NodeNext checking and `skipLibCheck: false` remain enabled. The four public declaration files, component identity, callbacks, props and React/Bootstrap/core peer ranges are unchanged. Bootstrap's unrelated full-barrel declaration conflicts remain an upstream limit.

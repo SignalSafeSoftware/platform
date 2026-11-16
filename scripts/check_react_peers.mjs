@@ -68,6 +68,7 @@ try {
           "@testing-library/react": "16.3.3",
           jsdom: "30.1.3",
           vitest: "5.0.5",
+          vite: "8.3.8",
         },
       }),
     );
@@ -139,7 +140,21 @@ try {
       ],
       { cwd: consumer, stdio: "pipe" },
     );
-    console.log(`${manifest.name}: normal packed React ${peer.react} consumer types and UI passed`);
+    writeFileSync(
+      join(consumer, "bootstrap-provider-consumer.jsx"),
+      readFileSync(join(root, "scripts/fixtures/bootstrap-provider-consumer.jsx")),
+    );
+    writeFileSync(
+      join(consumer, "check-bootstrap-provider.mjs"),
+      readFileSync(join(root, "scripts/fixtures/check-bootstrap-provider.mjs")),
+    );
+    execFileSync(process.execPath, [join(consumer, "check-bootstrap-provider.mjs")], {
+      cwd: consumer,
+      stdio: "inherit",
+    });
+    console.log(
+      `${manifest.name}: normal packed React ${peer.react} strict UI and client-bundle provider context passed`,
+    );
   }
 } finally {
   rmSync(temporary, { recursive: true, force: true });
