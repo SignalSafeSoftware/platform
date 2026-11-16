@@ -1,7 +1,8 @@
 # Changelog
 
-## TypeScript 0.3.0 — 2026-11-15 React compatibility candidate
+## TypeScript 0.3.0 — 2026-11-15 published React compatibility release
 
+- Published through immutable `ts-v0.3.0` after Node 22/24 CI; actual npm archive verification matched all 13 reviewed members.
 - Support coherent React 18.3.1 and 19.3.1 consumers; align development runtime, DOM, renderer and their types.
 - Add strict packed-consumer types and real UI checks for both peer families to the Node 22/24 CI matrix.
 - Retain the existing artifact inventory and immutable-tag publication gates. No production component behavior changes.
