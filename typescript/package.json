@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/platform-react",
-    "version": "0.2.6",
+    "version": "0.3.0",
     "license": "MIT",
     "files": [
         "dist",
@@ -38,7 +38,8 @@
         "format:check": "oxfmt --check .",
         "test": "vitest run --configLoader runner --no-cache",
         "prepublishOnly": "npm run build",
-        "pack:dry-run": "npm pack --dry-run --ignore-scripts"
+        "pack:dry-run": "npm pack --dry-run --ignore-scripts",
+        "check:peers": "node ../scripts/check_react_peers.mjs"
     },
     "devDependencies": {
         "@signalsafe/platform-core": "0.1.1",

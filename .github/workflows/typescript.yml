@@ -30,6 +30,7 @@ jobs:
       - run: npm run build
       - run: npm run pack:dry-run --workspace @signalsafe/platform-react
       - run: node scripts/check_npm_artifact.mjs
+      - run: node scripts/check_react_peers.mjs
       - run: git diff --check
   publish:
     needs: checks

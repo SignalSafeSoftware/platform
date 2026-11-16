@@ -33,7 +33,7 @@ try {
         react: '18.3.1',
         'react-dom': '18.3.1',
         'react-bootstrap': '2.10.10',
-        '@signalsafe/platform-core': `file:${join(root, 'vendor/npm/signalsafe-platform-core-0.1.0.tgz')}`,
+        '@signalsafe/platform-core': '0.1.1',
     };
     writeFileSync(join(temporary, 'package.json'), JSON.stringify({
         private: true, type: 'module', dependencies,
