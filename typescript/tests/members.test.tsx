@@ -40,12 +40,12 @@ it('preserves create, user edit and invite edit field availability', () => {
     const user = renderToStaticMarkup(createElement(Example, { mode: 'edit-user' }));
     const invite = renderToStaticMarkup(createElement(Example, { mode: 'edit-invite' }));
     expect(create).toContain('Send an invite');
-    expect(create).not.toContain('readonly');
+    expect(create).not.toMatch(/\sreadonly=/i);
     expect(create).not.toContain('name="department"');
-    expect(user).toContain('readonly');
+    expect(user).toMatch(/\sreadonly=/i);
     expect(user).toContain('name="department"');
     expect(user).toContain('HR');
-    expect(invite).not.toContain('readonly');
+    expect(invite).not.toMatch(/\sreadonly=/i);
     expect(invite).not.toContain('name="department"');
     expect(invite).not.toContain('Send an invite');
     for (const html of [create, user, invite]) {

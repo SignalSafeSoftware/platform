@@ -1,23 +1,19 @@
 # Release reconciliation — 2026-11-15
 
-This maintenance candidate is `@signalsafe/platform-react@0.2.6`.
+The current follow-on candidate is `@signalsafe/platform-react@0.3.0`. It expands the supported React peer range to `^18.3.1 || ^19.3.1`, with no public production component changes.
 
-An anonymous current npm lookup verified the prior `0.2.5` release. Earlier October candidate reports are historical. These notes do not claim that the new candidate has been published or adopted by any host.
+## Dependency decisions
 
-## Combined dependency decisions
+The maintenance consolidation retained the ancestry of compatible dependency PRs and the existing immutable-tag publisher. This follow-on also includes original [PR #5](https://github.com/SignalSafeSoftware/platform-react/pull/5) and aligns development React, React DOM and renderer at 19.3.1, with their matching 19.3.0 types. A fresh normal lock resolves one React runtime; neither forced resolution nor legacy peer bypass is used.
 
-Included original pull requests: #1, #2, #4. Their head ancestry is retained in the consolidation branch; publication still requires successful trusted CI.
-
-Vitest and its coverage provider use matching 5.0.5 versions. Package-content dry runs use `npm pack --dry-run --ignore-scripts`, which does not reject an already-published version as `npm publish --dry-run` now does. The installed artifact check and actual immutable tag/version publication workflow remain required.
-
-Open PR #3: TypeScript 7 exposes incompatible unused React Bootstrap 2.10.10 Navbar/Tabs declarations with strict library checking. Public ESM declaring-module alternatives also fail upstream typing or native resolution; strict checking remains enabled.
-
-Open PR #5: The isolated renderer/type upgrade to React 19 does not align the React 18 runtime, DOM and public peer contract. Keep this PR open until a complete supported peer migration is verified.
+TypeScript remains 5.9.3: open [PR #3](https://github.com/SignalSafeSoftware/platform-react/pull/3) produces three TS2320 inherited-property conflicts in the published React Bootstrap 2.10.10 declarations, including on the coherent React 19 graph. No suppression, `skipLibCheck`, patched dependency or prerelease is used. Its head is deliberately not merged.
 
 ## Verification and compatibility
 
-Strict source types, lint, formatting, tests, build, pack dry-run and package artifact checks remain enabled. React packages retain the tested React 18 peers; no unsupported React 19 range is declared. No public production source was changed in this reconciliation.
+Both React 18.3.1 and 19.3.1 are tested through normal strict-peer installs of the packed archive. Each clean consumer checks strict public TypeScript declarations with `skipLibCheck: false`, one React runtime and actual component editing, save/cancel and disabled behavior. The learning consumer also loads the actual MDX editor. The CI checks use published npm 11.21.2, compatible with the existing Node minimum, because Node 22's bundled npm 10.9.9 crashes internally in the strict MDX peer resolver (`edgesOut`). Both packed peer consumers also passed on an isolated actual Node 22.19.0/npm 11.21.2 toolchain. No resolver flag bypass is used. The permanent `scripts/check_react_peers.mjs` gate runs in the existing Node 22/24 CI matrix, alongside source types, lint, formatting, tests, build and the existing installed-artifact check.
+
+The prior 0.2.6 maintenance tag and this candidate are separate immutable releases. Publication and host adoption must be verified independently; a local candidate or older provenance record is not a publication receipt. Existing historical archive hashes remain unchanged.
 
 ## Release and host boundaries
 
-Use the existing trusted tag workflow after independent review and combined CI. Do not publish from a developer machine, move an existing tag, force dependency resolution or weaken strictness. Existing package ownership, host authorization and persistence remain unchanged. Current host adoption is a separate verified step; older artifact provenance files retain their recorded hashes.
+Use the established trusted `ts-v0.3.0` workflow only after independent review and passing combined CI. Do not publish from a developer machine, move tags, weaken strictness or alter package ownership, authorization or persistence. Python publication is not part of either UI package.

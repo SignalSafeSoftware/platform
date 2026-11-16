@@ -1,5 +1,11 @@
 # Changelog
 
+## TypeScript 0.3.0 — 2026-11-15 React compatibility candidate
+
+- Support coherent React 18.3.1 and 19.3.1 consumers; align development runtime, DOM, renderer and their types.
+- Add strict packed-consumer types and real UI checks for both peer families to the Node 22/24 CI matrix.
+- Retain the existing artifact inventory and immutable-tag publication gates. No production component behavior changes.
+
 ## TypeScript 0.2.6 — 2026-11-15 maintenance candidate
 
 - Combine compatible dependency updates with strict checks; retain unsupported major updates as open PRs.

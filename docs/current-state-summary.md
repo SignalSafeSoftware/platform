@@ -2,7 +2,7 @@
 
 ## Reconciliation checkpoint — 2026-11-15
 
-TypeScript 0.2.6 is the maintenance candidate. The prior npm 0.2.5 version is publicly available. Public source contracts remain unchanged; compatible dependency PRs are combined with strict checks. See [current release evidence and limits](release-reconciliation-2026-11-15.md). Historical sections below retain their original verification dates and are not current publication or host-adoption claims.
+TypeScript 0.3.0 is the React compatibility candidate. Matching React/DOM/runtime types and normal packed consumers verify React 18.3.1 and 19.3.1 without changing public component behavior. See [current release evidence and limits](release-reconciliation-2026-11-15.md). Historical sections below retain their original dates and are not current publication or adoption claims.
 
 ## Release preparation — 2026-10-21
 
