@@ -28,7 +28,7 @@ jobs:
       - run: npm run format:check --workspace @signalsafe/platform-react
       - run: npm run test --workspace @signalsafe/platform-react
       - run: npm run build
-      - run: npm run publish:dry-run --workspace @signalsafe/platform-react
+      - run: npm run pack:dry-run --workspace @signalsafe/platform-react
       - run: node scripts/check_npm_artifact.mjs
       - run: git diff --check
   publish:

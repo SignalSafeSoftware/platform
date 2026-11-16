@@ -1,3 +1,11 @@
+# Changelog
+
+## TypeScript 0.2.6 — 2026-11-15 maintenance candidate
+
+- Combine compatible dependency updates with strict checks; retain unsupported major updates as open PRs.
+- Replace registry-sensitive publication dry runs with package-content dry runs while preserving installed artifact and immutable release checks.
+- Refresh current registry, verification and compatibility documentation; public source contracts are unchanged.
+
 # 0.2.5 — release approved 2026-10-21
 
 ## Coordinated release — approved 2026-10-21
