@@ -4,6 +4,9 @@ import { DepartmentForm, DepartmentSelect } from "@signalsafe/platform-react/dep
 import { ProfileFormSection } from "@signalsafe/platform-react/profiles";
 import { PasswordFormSection } from "@signalsafe/platform-react/passwords";
 import { MemberForm } from "@signalsafe/platform-react/members";
+import ThemeProviderModule from "react-bootstrap/cjs/ThemeProvider.js";
+
+const ThemeProvider = ThemeProviderModule.default ?? ThemeProviderModule;
 
 afterEach(cleanup);
 it("renders packed department controls and proposes edits through host callbacks", () => {
@@ -41,4 +44,23 @@ it("keeps full-width identities and disabled selection in the packed department 
   const select = screen.getByRole("combobox");
   expect(select instanceof HTMLSelectElement && select.value).toBe(identity);
   expect(select instanceof HTMLSelectElement && select.disabled).toBe(true);
+});
+
+it("shares the native Node Bootstrap provider context", () => {
+  render(
+    <ThemeProvider
+      prefixes={{ "form-label": "provider-label", "form-control": "provider-control" }}
+    >
+      <DepartmentForm
+        form={{ name: "Synthetic", external_id: "" }}
+        busy={false}
+        onChange={() => {}}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    </ThemeProvider>,
+  );
+  const input = screen.getByLabelText("Name");
+  expect(input.classList.contains("provider-control")).toBe(true);
+  expect(document.querySelector("label.provider-label")).not.toBeNull();
 });

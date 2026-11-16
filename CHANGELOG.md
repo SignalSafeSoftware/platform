@@ -1,5 +1,12 @@
 # Changelog
 
+## TypeScript 0.3.2 — 2026-11-16
+
+- Preserve the host Bootstrap ThemeProvider context with package-owned conditional component imports: native Node uses the shipped CJS build; normal browser bundles use the shipped ESM build.
+- Retain one authored implementation, strict TypeScript 7 checks, existing peers and public declarations.
+- Extend the existing packed React 18/19 gate with native provider checks and a normal client-target production bundle covering every form, Card, Alert, Button and department selector.
+- Supersede 0.3.1, whose unconditional CJS component imports split browser provider context. Its published archive and tag remain immutable.
+
 ## TypeScript 0.3.1 — 2026-11-16
 
 - Pin the development compiler and normal npm lock to TypeScript 7.0.2.

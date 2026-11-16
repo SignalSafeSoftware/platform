@@ -1,7 +1,7 @@
 /** Controlled department editing; validation and persistence stay with the host. */
 import { useId, type ChangeEventHandler, type FocusEventHandler, type ReactNode } from 'react';
-import ButtonModule from 'react-bootstrap/cjs/Button.js';
-import FormModule from 'react-bootstrap/cjs/Form.js';
+import ButtonModule from '#bootstrap/Button';
+import FormModule from '#bootstrap/Form';
 // Normalize the declared default wrapper and native CommonJS default.
 const Button = ButtonModule.default ?? ButtonModule;
 const Form = FormModule.default ?? FormModule;

@@ -2,9 +2,9 @@
  * Profile information form section (username, email, name, phone).
  * Used by ProfilePage; form state and submit logic remain in the page.
  */
-import ButtonModule from 'react-bootstrap/cjs/Button.js';
-import CardModule from 'react-bootstrap/cjs/Card.js';
-import FormModule from 'react-bootstrap/cjs/Form.js';
+import ButtonModule from '#bootstrap/Button';
+import CardModule from '#bootstrap/Card';
+import FormModule from '#bootstrap/Form';
 import { useId } from 'react';
 import type { ReactNode, ChangeEvent, FocusEvent, FormEvent } from 'react';
 import type { ProfileFormValues } from '@signalsafe/platform-core/profiles';
