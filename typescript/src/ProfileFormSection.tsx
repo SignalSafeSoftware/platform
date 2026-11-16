@@ -2,10 +2,17 @@
  * Profile information form section (username, email, name, phone).
  * Used by ProfilePage; form state and submit logic remain in the page.
  */
-import { Form, Button, Card } from 'react-bootstrap';
+import ButtonModule from 'react-bootstrap/cjs/Button.js';
+import CardModule from 'react-bootstrap/cjs/Card.js';
+import FormModule from 'react-bootstrap/cjs/Form.js';
 import { useId } from 'react';
 import type { ReactNode, ChangeEvent, FocusEvent, FormEvent } from 'react';
 import type { ProfileFormValues } from '@signalsafe/platform-core/profiles';
+// Normalize the declared default wrapper and native CommonJS default.
+const Button = ButtonModule.default ?? ButtonModule;
+const Card = CardModule.default ?? CardModule;
+const Form = FormModule.default ?? FormModule;
+
 export interface ProfileFormBinding {
     values: ProfileFormValues;
     errors: Partial<Record<keyof ProfileFormValues, string>>;

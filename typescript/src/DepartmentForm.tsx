@@ -1,6 +1,11 @@
 /** Controlled department editing; validation and persistence stay with the host. */
 import { useId, type ChangeEventHandler, type FocusEventHandler, type ReactNode } from 'react';
-import { Button, Form } from 'react-bootstrap';
+import ButtonModule from 'react-bootstrap/cjs/Button.js';
+import FormModule from 'react-bootstrap/cjs/Form.js';
+// Normalize the declared default wrapper and native CommonJS default.
+const Button = ButtonModule.default ?? ButtonModule;
+const Form = FormModule.default ?? FormModule;
+
 export interface DepartmentFormValues {
     name: string;
     external_id: string;

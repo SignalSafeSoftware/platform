@@ -1,9 +1,18 @@
 /**
  * Change password form section. Used by ProfilePage; form state and submit logic remain in the page.
  */
-import { Form, Button, Alert, Card } from 'react-bootstrap';
+import AlertModule from 'react-bootstrap/cjs/Alert.js';
+import ButtonModule from 'react-bootstrap/cjs/Button.js';
+import CardModule from 'react-bootstrap/cjs/Card.js';
+import FormModule from 'react-bootstrap/cjs/Form.js';
 import { useId } from 'react';
 import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from 'react';
+
+// Normalize the declared default wrapper and native CommonJS default.
+const Alert = AlertModule.default ?? AlertModule;
+const Button = ButtonModule.default ?? ButtonModule;
+const Card = CardModule.default ?? CardModule;
+const Form = FormModule.default ?? FormModule;
 
 export interface PasswordFormValues {
     current_password: string;
