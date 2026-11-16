@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+      - run: npm install --global --ignore-scripts npm@11.21.2
       - run: npm ci --ignore-scripts
       - run: npm run typecheck --workspace @signalsafe/platform-react
       - run: npm run lint --workspace @signalsafe/platform-react
