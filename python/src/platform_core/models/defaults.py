@@ -10,6 +10,7 @@ from platform_core.models.contracts import (
     SignupInvitationModel,
     UserModel,
 )
+from platform_core.models.person import PersonModel
 
 
 class Department(PlatformBase, DepartmentModel):
@@ -54,3 +55,9 @@ class User(PlatformBase, UserModel):
     profiles: Mapped[list["Profile"]] = relationship(
         "Profile", back_populates="user", foreign_keys="[Profile.user_id]"
     )
+
+
+class Person(PlatformBase, PersonModel):
+    """Unified identity with optional login credentials."""
+
+    __tablename__ = "management_person"
