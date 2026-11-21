@@ -63,6 +63,7 @@ from platform_core.services.invitations import InvitationService
 from platform_core.services.profiles import ProfileService
 from sqlalchemy.orm import Session
 from platform_core.models.defaults import Department, Profile, SignupInvitation, User
+from platform_core.models.defaults import Person
 from platform_core.models.base import PlatformBase
 from importlib.util import find_spec
 PlatformBase.registry.configure()
@@ -76,7 +77,12 @@ signup = SignupService(
     UserRepository(User, session), ProfileRepository(Profile, session),
     password_hash=lambda value: value,
 )
-assert len(PlatformBase.metadata.tables) == 4
+assert set(PlatformBase.metadata.tables) == {
+    'management_department', 'management_person', 'management_profile',
+    'management_signupinvite', 'management_user',
+}
+assert Person.__table__.c.username.nullable
+assert Person.__table__.c.password.nullable
 assert find_spec('learning_core') is None
 assert find_spec('platform_core.repositories.companies') is None
 assert find_spec('platform_core.services.companies') is None
