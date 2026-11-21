@@ -14,6 +14,7 @@ from platform_core.models.contracts import (
     UserModel,
 )
 from platform_core.models.defaults import Department, Profile, User
+from platform_core.models.person import PersonModel
 
 
 class HostBase(DeclarativeBase):
@@ -36,6 +37,10 @@ class HostInvitation(HostBase, SignupInvitationModel):
     __tablename__ = "management_signupinvite"
 
 
+class HostPerson(HostBase, PersonModel):
+    __tablename__ = "management_person"
+
+
 def test_defaults_and_contracts_are_company_free() -> None:
     assert find_spec("learning_core") is None
     PlatformBase.registry.configure()
@@ -43,6 +48,7 @@ def test_defaults_and_contracts_are_company_free() -> None:
     assert HostBase.registry is not PlatformBase.registry
     assert HostBase.metadata is not PlatformBase.metadata
     expected = {
+        "management_person",
         "management_user",
         "management_department",
         "management_profile",
