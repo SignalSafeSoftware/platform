@@ -63,7 +63,7 @@ function Password() {
 }
 it('preserves the three password fields and host-controlled submission', () => {
     const html = renderToStaticMarkup(createElement(Password));
-    expect((html.match(/type="password"/g) ?? []).length).toBe(3);
+    expect(html.match(/type="password"/g) ?? []).toHaveLength(3);
     expect(html).toContain('Change Password');
 });
 

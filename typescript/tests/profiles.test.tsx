@@ -37,7 +37,7 @@ it('retains profile fields and delegates navigation to the host action slot', ()
 it('uses a single host phone control while retaining package fields and actions', () => {
     const html = renderToStaticMarkup(createElement(Example, { customPhone: true }));
     expect(html).toContain('aria-label="Host phone"');
-    expect((html.match(/name="phone_number"/g) ?? []).length).toBe(1);
+    expect(html.match(/name="phone_number"/g) ?? []).toHaveLength(1);
     expect(html).toContain('name="username"');
     expect(html).toContain('href="/host"');
     expect(html).toContain('Save Profile');

@@ -16,7 +16,7 @@ it('associates department fields with labels and disables all actions while savi
     expect(labels).toHaveLength(2);
     expect(new Set(labels).size).toBe(2);
     for (const id of labels) expect(html).toContain(`id="${id}"`);
-    expect((html.match(/disabled=""/g) ?? []).length).toBe(4);
+    expect(html.match(/disabled=""/g) ?? []).toHaveLength(4);
     expect(html).toContain('flex-wrap');
 });
 
