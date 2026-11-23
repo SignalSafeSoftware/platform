@@ -71,7 +71,8 @@ def test_denial_precedes_security_and_persistence(
             password="secret",
             area=[ProfileArea.EMPLOYEE],
         )
-    assert not events and users.count() == initial
+    assert not events
+    assert users.count() == initial
 
 
 @pytest.mark.parametrize("roles", [[], [ProfileArea.OWNER], [ProfileArea.EMPLOYEE]])
@@ -111,7 +112,8 @@ def test_local_signup_roles_invite_reuse_and_rollback(
     invite = service.reuse_or_create_invite(
         email="owner@test.example", first_name="First", last_name="Last"
     )
-    assert invite.id != old_id and invite.expiration == NOW + timedelta(days=7)
+    assert invite.id != old_id
+    assert invite.expiration == NOW + timedelta(days=7)
     assert invitations.count() == 1
     user_id, finished, member = service.complete_signup(
         token=invite.token,
@@ -120,32 +122,27 @@ def test_local_signup_roles_invite_reuse_and_rollback(
         area=roles,
     )
     assert finished is invite
-    assert (
-        member is not None
-        and member.area == [role.value for role in roles]
-        and member.kind == "user"
-        and member.status == "active"
-    )
+    assert member is not None
+    assert member.area == [role.value for role in roles]
+    assert member.kind == "user"
+    assert member.status == "active"
     assert profiles.get_active_for_user(user_id=user_id) is member
     user = users.get(user_id)
-    assert user is not None and user.password == "host-hash" and events == ["secret"]
-    assert (
-        invitations.find_pending_by_token(invite.token) is None
-        and invite.completed_at == NOW
-    )
+    assert user is not None
+    assert user.password == "host-hash"
+    assert events == ["secret"]
+    assert invitations.find_pending_by_token(invite.token) is None
+    assert invite.completed_at == NOW
     session.rollback()
     assert users.count() == profiles.count() == invitations.count() == 0
 
 
 def test_repository_transaction_mismatch_is_rejected() -> None:
-    with (
-        Session() as own,
-        Session() as foreign,
-        pytest.raises(ValueError, match="same session"),
-    ):
-        SignupService(
-            SignupInvitationRepository[SignupInvitation](SignupInvitation, own),
-            UserRepository[User](User, foreign),
-            ProfileRepository[Profile](Profile, own),
-            password_hash=lambda password: password,
-        )
+    with Session() as own, Session() as foreign:
+        invitations = SignupInvitationRepository[SignupInvitation](SignupInvitation, own)
+        users = UserRepository[User](User, foreign)
+        profiles = ProfileRepository[Profile](Profile, own)
+        with pytest.raises(ValueError, match="same session"):
+            SignupService(
+                invitations, users, profiles, password_hash=lambda password: password
+            )

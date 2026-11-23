@@ -37,8 +37,6 @@ class ProfileRepository[T: ProfileModel](BaseRepository[T, RepositoryFactory]):
         return self.get_active_for_user(user_id=user_id) is not None
 
     def list_active_ids(self, *, profile_ids: list[int]) -> list[int]:
-        from sqlalchemy import bindparam
-
         rows = (
             self.statement()
             .select_columns(self.model.id)

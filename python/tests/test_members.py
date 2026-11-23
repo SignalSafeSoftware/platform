@@ -23,11 +23,9 @@ def test_missing_scoped_profile_prevents_all_writes(
         )
         is None
     )
-    assert (
-        profile.area == []
-        and profile.status == "active"
-        and profile.department_id is None
-    )
+    assert profile.area == []
+    assert profile.status == "active"
+    assert profile.department_id is None
 
 
 def test_clear_department_wins_and_empty_area_is_written(
@@ -49,12 +47,10 @@ def test_clear_department_wins_and_empty_area_is_written(
             clear_department=True,
         ),
     )
-    assert (
-        result is profile
-        and profile.area == []
-        and profile.department_id is None
-        and profile.title == ""
-    )
+    assert result is profile
+    assert profile.area == []
+    assert profile.department_id is None
+    assert profile.title == ""
 
 
 def test_omitted_fields_do_not_write_and_department_can_be_assigned(
@@ -72,7 +68,8 @@ def test_omitted_fields_do_not_write_and_department_can_be_assigned(
         )
         is profile
     )
-    assert profile.department_id == department.id and profile.area == []
+    assert profile.department_id == department.id
+    assert profile.area == []
 
 
 def invitation_fields() -> InvitationFields:
@@ -88,17 +85,13 @@ def test_invitation_preserves_host_values_and_result(session: Session) -> None:
         token="opaque-host-token",
         expiration=expiration,
     )
-    assert (
-        created.email == fields.email
-        and created.token == "opaque-host-token"
-        and created.expiration == expiration
-    )
+    assert created.email == fields.email
+    assert created.token == "opaque-host-token"
+    assert created.expiration == expiration
     assert service.update_invitation(profile_id=created.id, fields=fields) is created
-    assert (
-        created.area == []
-        and created.first_name == "First"
-        and created.last_name == "Last"
-    )
+    assert created.area == []
+    assert created.first_name == "First"
+    assert created.last_name == "Last"
 
 
 def test_missing_invitation_rejects_update_and_failed_insert_projection(
@@ -112,9 +105,11 @@ def test_missing_invitation_rejects_update_and_failed_insert_projection(
     service = InvitationService(Missing(Profile, session))
     assert service.update_invitation(profile_id=9999, fields=invitation_fields()) is None
     assert ProfileRepository[Profile](Profile, session).count_invites() == 0
+    fields = invitation_fields()
+    expiration = datetime(2026, 10, 14, tzinfo=UTC)
     with pytest.raises(RuntimeError, match="invite row missing after insert"):
         service.create_invitation(
-            fields=invitation_fields(),
+            fields=fields,
             token="opaque-host-token",
-            expiration=datetime(2026, 10, 14, tzinfo=UTC),
+            expiration=expiration,
         )
