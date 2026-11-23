@@ -21,3 +21,43 @@ jobs:
       publish: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/py-v') }}
     secrets:
       PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+
+  sonar:
+    name: SonarCloud coverage analysis
+    needs: [typescript, python]
+    if: >-
+      github.ref_type != 'tag' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage-typescript-${{ github.sha }}
+          path: .
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage-python-${{ github.sha }}
+          path: .
+      - name: Verify exact source revision and coverage reports
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -n "$SONAR_TOKEN"
+          test "$(cat coverage/typescript-revision.txt)" = "$GITHUB_SHA"
+          test "$(cat coverage/python-revision.txt)" = "$GITHUB_SHA"
+      - name: Install locked dependencies for imported TypeScript analysis
+        run: npm ci --ignore-scripts
+      - name: SonarCloud scan
+        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        with:
+          args: -Dsonar.qualitygate.wait=true

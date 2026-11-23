@@ -31,6 +31,46 @@ jobs:
       - run: npm run pack:dry-run --workspace @signalsafe/platform-core
       - run: node scripts/check_npm_artifact.mjs
       - run: git diff --check
+      - name: Normalize coverage source paths without changing hits
+        if: matrix.node == '24'
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+          import path from 'node:path';
+          const root = realpathSync(process.cwd());
+          assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
+          const reports = [["typescript/coverage/lcov.info", "typescript"]];
+          for (const [filename, workspace] of reports) {
+            const original = readFileSync(filename, 'utf8').split('\n');
+            let sources = 0;
+            const normalized = original.map((line) => {
+              if (!line.startsWith('SF:')) return line;
+              const resolved = realpathSync(path.resolve(root, workspace, line.slice(3)));
+              const relative = path.relative(root, resolved);
+              assert.ok(relative && !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
+              assert.ok(existsSync(resolved));
+              sources += 1;
+              return `SF:${relative.split(path.sep).join('/')}`;
+            });
+            assert.ok(sources > 0, `${filename} contains no source records`);
+            assert.deepEqual(normalized.filter((line) => !line.startsWith('SF:')), original.filter((line) => !line.startsWith('SF:')));
+            writeFileSync(filename, normalized.join('\n'));
+          }
+          mkdirSync('coverage', { recursive: true });
+          writeFileSync('coverage/typescript-revision.txt', `${process.env.GITHUB_SHA}\n`);
+          NODE
+      - name: Upload exact-SHA coverage
+        if: matrix.node == '24'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-typescript-${{ github.sha }}
+          path: |
+            typescript/coverage/lcov.info
+            coverage/typescript-revision.txt
+          if-no-files-found: error
+          retention-days: 3
   publish:
     needs: checks
     if: inputs.publish
