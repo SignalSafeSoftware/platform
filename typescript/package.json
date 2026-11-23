@@ -45,7 +45,8 @@
         "test": "vitest run --configLoader runner --no-cache",
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts",
-        "check:peers": "node ../scripts/check_react_peers.mjs"
+        "check:peers": "node ../scripts/check_react_peers.mjs",
+        "test:coverage": "npm run test -- --coverage"
     },
     "devDependencies": {
         "@signalsafe/platform-core": "0.1.1",
