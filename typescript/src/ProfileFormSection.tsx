@@ -6,7 +6,7 @@ import ButtonModule from '#bootstrap/Button';
 import CardModule from '#bootstrap/Card';
 import FormModule from '#bootstrap/Form';
 import { useId } from 'react';
-import type { ReactNode, ChangeEvent, FocusEvent, FormEvent } from 'react';
+import type { ReactNode, ChangeEvent, FocusEvent, SyntheticEvent } from 'react';
 import type { ProfileFormValues } from '@signalsafe/platform-core/profiles';
 // Normalize the declared default wrapper and native CommonJS default.
 const Button = ButtonModule.default ?? ButtonModule;
@@ -18,7 +18,7 @@ export interface ProfileFormBinding {
     errors: Partial<Record<keyof ProfileFormValues, string>>;
     touched: Partial<Record<keyof ProfileFormValues, boolean>>;
     isSubmitting: boolean;
-    handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    handleSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
     handleChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     handleBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 }

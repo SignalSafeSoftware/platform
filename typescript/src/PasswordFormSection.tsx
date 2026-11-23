@@ -6,7 +6,7 @@ import ButtonModule from '#bootstrap/Button';
 import CardModule from '#bootstrap/Card';
 import FormModule from '#bootstrap/Form';
 import { useId } from 'react';
-import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from 'react';
+import type { ChangeEvent, FocusEvent, SyntheticEvent, ReactNode } from 'react';
 
 // Normalize the declared default wrapper and native CommonJS default.
 const Alert = AlertModule.default ?? AlertModule;
@@ -26,7 +26,7 @@ export interface PasswordFormBinding {
     touched: Partial<Record<keyof PasswordFormValues, boolean>>;
     status?: ReactNode;
     isSubmitting: boolean;
-    handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    handleSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
     handleChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     handleBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 }
