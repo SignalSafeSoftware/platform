@@ -1,5 +1,5 @@
 /** Host-controlled user/invitation form; no API, permissions or navigation ownership. */
-import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from 'react';
+import type { ChangeEvent, FocusEvent, SyntheticEvent, ReactNode } from 'react';
 import AlertModule from '#bootstrap/Alert';
 import ButtonModule from '#bootstrap/Button';
 import FormModule from '#bootstrap/Form';
@@ -25,7 +25,7 @@ export interface MemberFormBinding {
     errors: Partial<Record<FeedbackField, string>>;
     touched: Partial<Record<FeedbackField, boolean>>;
     isSubmitting: boolean;
-    handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    handleSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
     handleChange: (
         event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
     ) => void;
