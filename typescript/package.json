@@ -55,7 +55,7 @@
         "@vitest/coverage-v8": "5.0.5",
         "formik": "2.4.9",
         "oxfmt": "0.78.0",
-        "oxlint": "1.76.0",
+        "oxlint": "1.93.0",
         "react": "19.3.1",
         "react-bootstrap": "2.10.10",
         "react-dom": "19.3.1",
