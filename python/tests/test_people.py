@@ -27,7 +27,8 @@ def test_person_has_one_identity_and_no_profile_link() -> None:
     columns = Person.__table__.columns
     assert "user_id" not in columns
     assert "profile_id" not in columns
-    assert columns.username.nullable and columns.password.nullable
+    assert columns.username.nullable
+    assert columns.password.nullable
     assert columns.date_joined.nullable
     assert [column.key for column in inspect(Person).primary_key] == ["id"]
 
@@ -65,9 +66,10 @@ def test_deleted_person_cannot_login_or_appear_as_active(session: Session) -> No
 
 def test_incomplete_credentials_are_rejected_by_database(session: Session) -> None:
     people = PersonRepository[Person](Person, session)
-    with pytest.raises(IntegrityError), session.begin_nested():
-        people.create(**person_fields("invalid@example.test"), username="incomplete")
-        session.flush()
+    fields = person_fields("invalid@example.test")
+    savepoint = session.begin_nested()
+    with pytest.raises(IntegrityError), savepoint:
+        people.create(**fields, username="incomplete")
 
 
 def test_username_cannot_identify_two_people(session: Session) -> None:
@@ -79,14 +81,13 @@ def test_username_cannot_identify_two_people(session: Session) -> None:
         date_joined=datetime.now(UTC),
     )
     session.flush()
-    with pytest.raises(IntegrityError), session.begin_nested():
+    fields = person_fields("second@example.test")
+    joined_at = datetime.now(UTC)
+    savepoint = session.begin_nested()
+    with pytest.raises(IntegrityError), savepoint:
         people.create(
-            **person_fields("second@example.test"),
-            username="unique-person",
-            password="hash",
-            date_joined=datetime.now(UTC),
+            **fields, username="unique-person", password="hash", date_joined=joined_at
         )
-        session.flush()
 
 
 def test_disabled_login_retains_the_person_and_history_subject(session: Session) -> None:
@@ -105,6 +106,7 @@ def test_disabled_login_retains_the_person_and_history_subject(session: Session)
 
 def test_login_cannot_be_enabled_without_credentials(session: Session) -> None:
     people = PersonRepository[Person](Person, session)
-    with pytest.raises(IntegrityError), session.begin_nested():
-        people.create(**person_fields("pending@example.test"), login_enabled=True)
-        session.flush()
+    fields = person_fields("pending@example.test")
+    savepoint = session.begin_nested()
+    with pytest.raises(IntegrityError), savepoint:
+        people.create(**fields, login_enabled=True)

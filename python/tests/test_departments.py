@@ -23,7 +23,8 @@ def test_scoped_department_workflow(session: Session, profile: Profile) -> None:
         department_id=department.id,
         patch={"name": "IT", "id": str(missing_id)},
     )
-    assert result is department and department.name == "IT"
+    assert result is department
+    assert department.name == "IT"
     assert not service.delete_department(department_id=missing_id)
     assert service.assign_department(department_id=department.id, profile_ids=[]) == 0
     assert (
@@ -43,11 +44,11 @@ def test_missing_insert_is_failure(session: Session) -> None:
             assert department_id > 0
             return None
 
+    service = DepartmentService(
+        Missing(Department, session), ProfileRepository[Profile](Profile, session)
+    )
     with pytest.raises(RuntimeError, match="department row missing after insert"):
-        DepartmentService(
-            Missing(Department, session),
-            ProfileRepository[Profile](Profile, session),
-        ).create_department(name="HR")
+        service.create_department(name="HR")
 
 
 def test_department_repositories_must_share_transaction() -> None:

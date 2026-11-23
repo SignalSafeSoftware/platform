@@ -28,16 +28,14 @@
         "typecheck": "tsc --noEmit",
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
-        "test": "vitest run --configLoader runner --no-cache",
+        "test": "vitest run --configLoader runner --no-cache --coverage",
         "prepublishOnly": "npm run build",
         "pack:dry-run": "npm pack --dry-run --ignore-scripts"
     },
     "devDependencies": {
-        "@vitest/coverage-v8": "5.1.0",
         "oxfmt": "0.78.0",
         "oxlint": "1.93.0",
-        "typescript": "7.0.2",
-        "vitest": "5.1.0"
+        "typescript": "7.0.2"
     },
     "engines": {
         "node": ">=22.12.0"

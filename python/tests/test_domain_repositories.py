@@ -56,15 +56,16 @@ def test_user_seed_upsert_password_and_edit_rules_preserve_existing_values(
     user_id, created = users.upsert_seed_user(**args)
     assert created
     same_id, created = users.upsert_seed_user(**args)
-    assert same_id == user_id and not created
+    assert same_id == user_id
+    assert not created
     assert users.get_id_by_email("seed@host.test") == user_id
     users.set_password_hash(user_id, "new-hash")
     row = UserService(users).update_user(
         user_id, {"email": "edited@host.test", "password": "denied"}
     )
-    assert (
-        row is not None and row.password == "new-hash" and row.email == "edited@host.test"
-    )
+    assert row is not None
+    assert row.password == "new-hash"
+    assert row.email == "edited@host.test"
     users.delete_by_usernames([])
     assert users.get(user_id) is not None
 
@@ -125,4 +126,5 @@ def test_deleted_by_relationship_updates_target_only(
     assert target is not None
     target.deleted_by_profile = profile
     session.flush()
-    assert target.deleted_by_id == profile.id and profile.deleted_by_id is None
+    assert target.deleted_by_id == profile.id
+    assert profile.deleted_by_id is None

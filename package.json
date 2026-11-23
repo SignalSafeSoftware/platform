@@ -9,5 +9,9 @@
         "build": "npm run build --workspace @signalsafe/platform-core",
         "typecheck": "npm run typecheck --workspace @signalsafe/platform-core",
         "test": "npm run test --workspace @signalsafe/platform-core"
+    },
+    "devDependencies": {
+        "@vitest/coverage-v8": "5.1.0",
+        "vitest": "5.1.0"
     }
 }
