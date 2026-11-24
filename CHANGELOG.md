@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-11-23
+
+- Publish npm releases through GitHub Actions OIDC trusted publishing.
+- Document the designated publisher, validation and token retirement process.
+
 ## TypeScript 0.1.1 / Python 0.4.1 — 2026-11-15 published maintenance release
 
 - Combine compatible dependency updates with strict checks; retain unsupported major updates as open PRs.
