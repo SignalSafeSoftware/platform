@@ -1,5 +1,11 @@
 # Changelog
 
+## Python 0.5.1 — prepared 2026-11-24
+
+- Allow SQLPhilosophy 0.4 alongside the supported 0.3 series without changing domain models, services or serialized contracts.
+- Verify SQLPhilosophy 0.3.6/SQLAlchemy 2.0.58 and SQLPhilosophy 0.4.0/SQLAlchemy 2.1.9 across all supported Python versions with strict typing and the existing 100% coverage requirement.
+- Publication and host adoption remain separate verified steps.
+
 ## 0.1.2 — 2026-11-23
 
 - Publish npm releases through GitHub Actions OIDC trusted publishing.
