@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3 — 2026-11-23
+
+- Publish npm releases through GitHub Actions OIDC trusted publishing.
+- Document the designated publisher, validation and token retirement process.
+
 ## TypeScript 0.3.2 — 2026-11-16
 
 - Preserve the host Bootstrap ThemeProvider context with package-owned conditional component imports: native Node uses the shipped CJS build; normal browser bundles use the shipped ESM build.
