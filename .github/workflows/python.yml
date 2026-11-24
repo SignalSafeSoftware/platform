@@ -15,6 +15,7 @@ defaults:
     working-directory: python
 jobs:
   checks:
+    name: ${{ matrix.cohort.repository == '0.4.0' && 'checks' || 'legacy checks' }} (${{ matrix.python }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
