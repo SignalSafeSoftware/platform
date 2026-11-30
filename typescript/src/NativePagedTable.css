@@ -1,0 +1,48 @@
+.native-paged-table--fit-rows .data-table-grid {
+    height: var(--native-table-content-height, 8rem);
+    max-height: min(32rem, 65vh);
+    min-height: 0;
+}
+
+/* Keep overflow controls discoverable when system scrollbars auto-hide. */
+.native-paged-table--fit-rows {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.native-paged-table--fit-rows .ag-body-horizontal-scroll {
+    position: relative;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.native-paged-table--fit-rows .ag-body-horizontal-scroll-viewport {
+    visibility: visible !important;
+    scrollbar-width: thin;
+    scrollbar-color: #737373 #eeeeee;
+}
+
+.native-paged-table--fit-rows .ag-body-horizontal-scroll-viewport::-webkit-scrollbar {
+    height: 12px;
+}
+
+.native-paged-table--fit-rows .ag-body-horizontal-scroll-viewport::-webkit-scrollbar-track {
+    background: #eeeeee;
+}
+
+.native-paged-table--fit-rows .ag-body-horizontal-scroll-viewport::-webkit-scrollbar-thumb {
+    background: #737373;
+    border: 2px solid #eeeeee;
+    border-radius: 6px;
+}
+
+/* Host toolbar actions must wrap when enlarged text makes the group wider than its page. */
+.native-paged-table .data-table-tools,
+.native-paged-table .data-table-button-group {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.native-paged-table .data-table-button-group {
+    flex-wrap: wrap;
+}

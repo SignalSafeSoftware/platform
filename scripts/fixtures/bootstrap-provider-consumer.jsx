@@ -2,8 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { Form, ThemeProvider } from "react-bootstrap";
 import { DepartmentForm, DepartmentSelect } from "@signalsafe/platform-react/departments";
-import { ProfileFormSection } from "@signalsafe/platform-react/profiles";
-import { PasswordFormSection } from "@signalsafe/platform-react/passwords";
+import { AccountFormFields } from "@signalsafe/platform-react/AccountFormFields";
 import { MemberForm } from "@signalsafe/platform-react/members";
 
 const noop = () => {};
@@ -43,28 +42,18 @@ document.body.innerHTML = renderToStaticMarkup(
         onCancel={noop}
       />
     </section>
-    <section id="profile">
-      <ProfileFormSection
-        formik={{
-          ...binding,
-          values: {
-            username: "synthetic",
-            email: "synthetic@example.invalid",
-            first_name: "",
-            last_name: "",
-            phone_number: "",
+    <section id="account">
+      <AccountFormFields
+        fields={[
+          {
+            name: "username",
+            label: "Username",
+            value: "synthetic",
+            maxLength: 128,
+            onChange: noop,
+            onBlur: noop,
           },
-        }}
-        cancelAction={<button type="button">Host cancel</button>}
-      />
-    </section>
-    <section id="password">
-      <PasswordFormSection
-        formik={{
-          ...binding,
-          values: { current_password: "", new_password: "", confirm_password: "" },
-          status: "Synthetic feedback",
-        }}
+        ]}
       />
     </section>
     <section id="member">

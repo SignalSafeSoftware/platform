@@ -1,5 +1,11 @@
 # platform-react current state and identity boundary
 
+## Version 0.4.0 — release authorized 2026-11-29
+
+Version 0.4.0 replaces superseded profile/password sections with AccountFormFields, gives MemberForm explicit sections/actions, and owns generic presentation primitives formerly duplicated in DeliveryPlus. Value-only password/profile contracts remain at their defining owners. It requires the locally qualified data-table 0.1.9 release for React 19. See the root README for explicit public imports and retirement boundaries; no forwarding aliases are introduced. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+
+The dated release/adoption evidence below is historical.
+
 ## TypeScript 0.3.2 — 2026-11-16
 
 Version 0.3.2 preserves strict TypeScript 7 controlled-form compatibility while sharing Bootstrap provider context with the host. A private package import map resolves shipped CJS components in native Node and shipped ESM components in normal browser bundles. Local default normalization supports the corresponding declared/runtime shapes. The four form implementations, public declarations and peer ranges remain unchanged.

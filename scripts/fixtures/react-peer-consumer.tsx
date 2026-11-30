@@ -1,8 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { DepartmentForm, DepartmentSelect } from "@signalsafe/platform-react/departments";
-import { ProfileFormSection } from "@signalsafe/platform-react/profiles";
-import { PasswordFormSection } from "@signalsafe/platform-react/passwords";
+import { AccountFormFields } from "@signalsafe/platform-react/AccountFormFields";
 import { MemberForm } from "@signalsafe/platform-react/members";
 import ThemeProviderModule from "react-bootstrap/cjs/ThemeProvider.js";
 
@@ -28,7 +27,7 @@ it("renders packed department controls and proposes edits through host callbacks
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(save).toHaveBeenCalledOnce();
   expect(cancel).toHaveBeenCalledOnce();
-  for (const component of [ProfileFormSection, PasswordFormSection, MemberForm, DepartmentSelect])
+  for (const component of [AccountFormFields, MemberForm, DepartmentSelect])
     expect(typeof component).toBe("function");
 });
 it("keeps full-width identities and disabled selection in the packed department selector", () => {

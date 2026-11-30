@@ -1,11 +1,9 @@
-# platform-react adoption
+# Platform React documentation
 
-[Current state and planned customer-database migration](current-state-summary.md) is the current architecture/disposition summary. The usage and adoption descriptions below document the existing artifacts; 0.3.2 retains the Company-free presentation boundary. Legacy consumers may retain the explicitly compatible 0.1.2 archive until their migration completes.
+The current unpublished 0.4.0 extraction candidate is documented in [public API and retirement boundaries](../README.md), [composition](../typescript/docs/README.md) and [verification with release-order limits](domain-extraction-2026-11-29.md).
 
-Controlled Company-free profile, password, member/invitation and department forms. Requires the TypeScript platform-core peer for profile values; never imports learning packages. Profile phone fields accept host slots.
+Controlled account, member/invitation and department fields compose generic presentation primitives. Hosts own validation state, transport, permissions, submit/cancel/recovery policy and persistence. This package has no platform-core or learning dependency. Value-only profile form contracts remain in platform-core for hosts that use them.
 
-See [TypeScript documentation](../typescript/docs/README.md) and [releases](../RELEASING.md).
+DeliveryPlus administration owns CompanyForm. Its current account screens use the package-owned AccountFormFields directly. Workspace member/invitation flows use explicit MemberForm sections/actions, and department controls remain shared. Generic host presentation imports its defining platform subpath; routing, tenant application shell and domain workflows remain host-owned.
 
-DeliveryPlus administration owns CompanyForm. Current workspace runtime consumers use MemberForm for invitation/member editing and DepartmentForm/DepartmentSelect for department controls. Its password screen imports the value type; current profile/password screens use host-owned AccountFormFields. Administration retains package component integration tests. Hosts supply form state, validation feedback, phone integration, submit/cancel actions, choices, permissions and transport. Password hashing and email sending remain outside presentation.
-
-Current versions, registry evidence and open dependency limits: [2026-11-16 release](release-0.3.2-provider-context.md).
+Historical receipts are retained for their original immutable versions: [0.3.2 shared provider context](release-0.3.2-provider-context.md), [prior reconciliation](release-reconciliation-2026-11-16.md), and [original artifact provenance](artifact-provenance.json). They are not claims that the current candidate has been published. [Current state](current-state-summary.md) marks older architecture sections as historical. Release operations follow [RELEASING.md](../RELEASING.md) only after explicit authorization.

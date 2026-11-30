@@ -1,0 +1,71 @@
+.dialog-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.dialog-footer-actions > *,
+.editor-dialog form,
+.editor-dialog fieldset {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.dialog-owned-footer {
+    max-height: 50dvh;
+    overflow: auto;
+    flex-shrink: 0;
+}
+
+.dialog-owned-footer .btn {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.editor-dialog .modal-header,
+.confirmation-dialog .modal-header,
+.history-detail-dialog .modal-header {
+    max-height: 30dvh;
+    overflow: auto;
+}
+
+.editor-dialog .modal-body,
+.confirmation-dialog .modal-body,
+.history-detail-dialog .modal-body {
+    overflow-wrap: anywhere;
+}
+
+.editor-dialog pre,
+.history-detail-dialog pre {
+    max-width: 100%;
+    overflow: auto;
+}
+
+.history-detail-dialog .modal-body > *,
+.history-detail-dialog form,
+.history-detail-dialog fieldset {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.editor-dialog .modal-title,
+.confirmation-dialog .modal-title,
+.history-detail-dialog .modal-title {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Detail dialogs keep their Close control alongside workflow-owned actions. */
+.dialog-owned-footer > .dialog-footer-actions {
+    width: auto;
+    max-width: 100%;
+}

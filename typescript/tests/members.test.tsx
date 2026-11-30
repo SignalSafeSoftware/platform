@@ -2,21 +2,22 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useFormik } from 'formik';
 import { expect, it } from 'vitest';
-import { MemberForm } from '../src/MemberForm.js';
-import type { MemberFormProps, MemberFormValues } from '../src/MemberForm.js';
-import { PasswordFormSection } from '../src/PasswordFormSection.js';
-import type { PasswordFormValues } from '../src/PasswordFormSection.js';
+import { MemberForm, type MemberFormProps, type MemberFormValues } from '../src/MemberForm.js';
 
-function Example({ mode, showDetails }: Pick<MemberFormProps, 'mode' | 'showDetails'>) {
+function Example({
+    mode,
+    section,
+    actions,
+}: Pick<MemberFormProps, 'mode' | 'section' | 'actions'>) {
     const formik = useFormik<MemberFormValues>({
         initialValues: {
-            email: 'person@example.com',
+            email: 'person@example.test',
             first_name: 'First',
             last_name: 'Last',
             status: 'active',
-            area: ['owner'],
+            area: ['employee'],
             title: 'Manager',
-            department: 2,
+            department: 'dept',
         },
         onSubmit: () => {},
     });
@@ -24,64 +25,58 @@ function Example({ mode, showDetails }: Pick<MemberFormProps, 'mode' | 'showDeta
         <MemberForm
             formik={formik}
             mode={mode}
-            showDetails={showDetails}
-            departments={[{ id: 2, name: 'HR' }]}
-            areaOptions={[{ value: 'owner', label: 'Owner' }]}
+            {...(section === undefined ? {} : { section })}
+            actions={actions}
+            departments={[{ id: 'dept', name: 'Finance' }]}
+            areaOptions={[{ value: 'employee', label: 'Employee' }]}
+            titleHelp={<small>Host title explanation</small>}
+            departmentHelp={<small>Host department explanation</small>}
             activeStatus="active"
             inactiveStatus="inactive"
-            statusMessage="Host error"
+            statusMessage=""
             onAreaChange={() => {}}
             onCancel={() => {}}
         />
     );
 }
-it('preserves create, user edit and invite edit field availability', () => {
-    const create = renderToStaticMarkup(createElement(Example, { mode: 'create' }));
-    const user = renderToStaticMarkup(createElement(Example, { mode: 'edit-user' }));
-    const invite = renderToStaticMarkup(createElement(Example, { mode: 'edit-invite' }));
-    expect(create).toContain('Send an invite');
-    expect(create).not.toMatch(/\sreadonly=/i);
-    expect(create).not.toContain('name="department"');
-    expect(user).toMatch(/\sreadonly=/i);
-    expect(user).toContain('name="department"');
-    expect(user).toContain('HR');
-    expect(invite).not.toMatch(/\sreadonly=/i);
-    expect(invite).not.toContain('name="department"');
-    expect(invite).not.toContain('Send an invite');
-    for (const html of [create, user, invite]) {
-        expect(html).toContain('Owner');
-        expect(html).toContain('Host error');
-        expect(html).toContain('Cancel');
-    }
-});
-function Password() {
-    const formik = useFormik<PasswordFormValues>({
-        initialValues: { current_password: '', new_password: '', confirm_password: '' },
-        onSubmit: () => {},
-    });
-    return <PasswordFormSection formik={formik} />;
-}
-it('preserves the three password fields and host-controlled submission', () => {
-    const html = renderToStaticMarkup(createElement(Password));
-    expect(html.match(/type="password"/g) ?? []).toHaveLength(3);
-    expect(html).toContain('Change Password');
-});
-
-it('gives invitation fields and role checkboxes unique accessible control identities', () => {
-    const html = renderToStaticMarkup(createElement(Example, { mode: 'create' }));
-    const ids = [...html.matchAll(/id="([^"]+)"/g)].map((match) => match[1]);
-    const labels = [...html.matchAll(/for="([^"]+)"/g)].map((match) => match[1]);
-    expect(labels).toHaveLength(5);
-    expect(new Set(labels).size).toBe(5);
-    for (const id of labels) expect(ids.filter((candidate) => candidate === id)).toHaveLength(1);
-    expect(html).toContain('<legend');
-});
-
-it('allows hosts to opt invitation forms into the shared title and department fields', () => {
-    const html = renderToStaticMarkup(
-        createElement(Example, { mode: 'edit-invite', showDetails: true }),
+it('renders explicit wizard sections and delegates actions without hidden duplicate controls', () => {
+    const personal = renderToStaticMarkup(
+        createElement(Example, { mode: 'create', section: 'personal', actions: null }),
     );
-    expect(html).toContain('name="department"');
-    expect(html).toContain('name="title"');
-    expect(html).toContain('HR');
+    expect(personal).toContain('name="email"');
+    expect(personal).toContain('name="title"');
+    expect(personal).not.toContain('name="department"');
+    expect(personal).not.toContain('name="status"');
+    expect(personal).not.toContain('<button');
+    expect(personal).toContain('Host title explanation');
+    const membership = renderToStaticMarkup(
+        createElement(Example, {
+            mode: 'edit-invite',
+            section: 'membership',
+            actions: <button>Host save</button>,
+        }),
+    );
+    expect(membership).not.toContain('name="email"');
+    expect(membership).toContain('name="department"');
+    expect(membership).toContain('name="status"');
+    expect(membership).toContain('Employee');
+    expect(membership).toContain('Host department explanation');
+    expect(membership).toContain('Host save');
+    expect(membership).not.toContain('Cancel');
+});
+it('keeps the complete standalone controlled form with unique accessible identities', () => {
+    for (const mode of ['create', 'edit-invite'] as const) {
+        const html = renderToStaticMarkup(createElement(Example, { mode }));
+        expect(html).toContain('name="email"');
+        expect(html).toContain('name="department"');
+        expect(html.includes('Send an invite')).toBe(mode === 'create');
+        expect(html).toContain('Cancel');
+        expect(html).toContain('Save');
+        const ids = [...html.matchAll(/id="([^" ]+)"/g)].map((match) => match[1]);
+        const labels = [...html.matchAll(/for="([^" ]+)"/g)].map((match) => match[1]);
+        expect(labels.length).toBeGreaterThan(5);
+        expect(new Set(labels).size).toBe(labels.length);
+        for (const id of labels)
+            expect(ids.filter((candidate) => candidate === id)).toHaveLength(1);
+    }
 });

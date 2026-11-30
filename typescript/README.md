@@ -1,5 +1,5 @@
-# platform-react TypeScript
+# @signalsafe/platform-react
 
-Version 0.3.2 supports React 18.3.1 and 19.3.1 with strict TypeScript 7 compatibility and shared Bootstrap provider context for the controlled forms. Releases use the established immutable `ts-v0.3.2` workflow. See [usage and boundaries](docs/README.md) and [current reconciliation](../docs/release-0.3.2-provider-context.md).
+Version 0.4.0 owns controlled account/member/department forms and shared application presentation. See [current public API and retirements](../README.md) and [verification evidence](../docs/domain-extraction-2026-11-29.md).
 
-Public exports and compatibility ranges remain unchanged. Hosts own their state, transport, permissions and product rules.
+Hosts supply state, data, events, permissions and surrounding layout. This intentional minor-version contract retirement removes profile/password presentation wrappers and `edit-user` without aliases; defining value types remain available. No publication, deployment or registry adoption is implied.
