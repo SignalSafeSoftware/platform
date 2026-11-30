@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DepartmentForm, type DepartmentFormValues } from '../src/DepartmentForm.js';
 import { MemberForm, type MemberFormBinding, type MemberFormProps } from '../src/MemberForm.js';
-import { PasswordFormSection, type PasswordFormBinding } from '../src/PasswordFormSection.js';
-import { ProfileFormSection, type ProfileFormBinding } from '../src/ProfileFormSection.js';
 
 const mounted: ReactTestRenderer[] = [];
 afterEach(async () => {
@@ -41,7 +39,7 @@ function member(): MemberFormBinding {
 function memberProps(formik: MemberFormBinding): MemberFormProps {
     return {
         formik,
-        mode: 'edit-user',
+        mode: 'edit-invite',
         departments: [{ id: 'department', name: 'Finance' }],
         areaOptions: [
             { value: 'owner', label: 'Owner' },
@@ -54,35 +52,6 @@ function memberProps(formik: MemberFormBinding): MemberFormProps {
         onCancel: vi.fn(),
     };
 }
-function password(): PasswordFormBinding {
-    return {
-        values: { current_password: 'old', new_password: 'new', confirm_password: 'new' },
-        errors: {},
-        touched: {},
-        isSubmitting: false,
-        handleSubmit: vi.fn(),
-        handleChange: vi.fn(),
-        handleBlur: vi.fn(),
-    };
-}
-function profile(): ProfileFormBinding {
-    return {
-        values: {
-            username: 'user',
-            email: 'user@example.test',
-            first_name: 'First',
-            last_name: 'Last',
-            phone_number: '123',
-        },
-        errors: {},
-        touched: {},
-        isSubmitting: false,
-        handleSubmit: vi.fn(),
-        handleChange: vi.fn(),
-        handleBlur: vi.fn(),
-    };
-}
-
 it('delegates department changes and submission without mutating host form state', async () => {
     const form = { name: 'Finance', external_id: 'finance' };
     const onChange = vi.fn();
@@ -159,21 +128,15 @@ it.each(['untouched', 'touched-empty', 'invalid'] as const)(
     'shows only host-validated member feedback: %s',
     (state) => {
         const formik = member();
-        for (const field of ['email', 'first_name', 'last_name', 'status'] as const) {
+        for (const field of ['email', 'first_name', 'last_name', 'title', 'status'] as const) {
             formik.touched[field] = state !== 'untouched';
             formik.errors[field] = state === 'touched-empty' ? '' : `Invalid ${field}`;
         }
         const props = memberProps(formik);
         const html = renderToStaticMarkup(<MemberForm {...props} />);
-        for (const field of ['email', 'first_name', 'last_name', 'status']) {
+        for (const field of ['email', 'first_name', 'last_name', 'title', 'status']) {
             expect(html.includes(`Invalid ${field}`)).toBe(state === 'invalid');
         }
-        const invite = renderToStaticMarkup(
-            <MemberForm {...props} mode="edit-invite" showDetails={false} />,
-        );
-        expect(invite).not.toContain('Invalid first_name');
-        expect(invite).not.toContain('Invalid last_name');
-        expect(invite).not.toContain('Invalid status');
     },
 );
 it('preserves member detail slots and pending-state controls', () => {
@@ -191,42 +154,3 @@ it('preserves member detail slots and pending-state controls', () => {
     expect(html).toContain('Saving…');
     expect(html).toContain('Failed');
 });
-it.each(['untouched', 'touched-empty', 'invalid'] as const)(
-    'renders password feedback from the host: %s',
-    (state) => {
-        const formik = password();
-        formik.status = 'Change failed';
-        for (const field of ['current_password', 'new_password', 'confirm_password'] as const) {
-            formik.touched[field] = state !== 'untouched';
-            formik.errors[field] = state === 'touched-empty' ? '' : `Invalid ${field}`;
-        }
-        const html = renderToStaticMarkup(<PasswordFormSection formik={formik} />);
-        expect(html).toContain('Change failed');
-        for (const field of ['current_password', 'new_password', 'confirm_password'])
-            expect(html.includes(`Invalid ${field}`)).toBe(state === 'invalid');
-    },
-);
-it.each(['untouched', 'touched-empty', 'invalid'] as const)(
-    'renders profile feedback and host pending state: %s',
-    (state) => {
-        const formik = profile();
-        formik.isSubmitting = true;
-        for (const field of [
-            'username',
-            'email',
-            'first_name',
-            'last_name',
-            'phone_number',
-        ] as const) {
-            formik.touched[field] = state !== 'untouched';
-            formik.errors[field] = state === 'touched-empty' ? '' : `Invalid ${field}`;
-        }
-        const html = renderToStaticMarkup(
-            <ProfileFormSection formik={formik} cancelAction={<button>Host cancel</button>} />,
-        );
-        expect(html).toContain('Saving…');
-        expect(html).toContain('Host cancel');
-        for (const field of ['username', 'email', 'first_name', 'last_name', 'phone_number'])
-            expect(html.includes(`Invalid ${field}`)).toBe(state === 'invalid');
-    },
-);

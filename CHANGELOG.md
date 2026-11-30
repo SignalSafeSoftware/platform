@@ -1,5 +1,12 @@
 # Changelog
 
+## TypeScript 0.4.0 — authorized breaking release (2026-11-29)
+
+- Add AccountFormFields, explicit MemberForm sections/action slots and defining presentation modules for tables, dialogs, form steps, focus and breadcrumbs. Hosts retain state, transport, authorization and persistence.
+- Retire `/profiles`, ProfileFormSection, PasswordFormSection and unused edit-user mode without aliases; preserve value-only password contracts at `/passwords` and profile values in platform-core.
+- Require the qualified data-table 0.1.9 candidate for React 19; platform-core is no longer a package peer. Preserve strict React 18/19, Bootstrap context and 100% per-file coverage gates.
+- Publication requires registry dependencies and normal lock regeneration. See [current npm release preparation](typescript/docs/release-preparation.md). Matching CI and registry archive receipts establish the authorized release.
+
 ## 0.3.3 — 2026-11-23
 
 - Publish npm releases through GitHub Actions OIDC trusted publishing.

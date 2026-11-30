@@ -8,6 +8,7 @@ import console from 'node:console';
 const state = vi.hoisted(() => ({ run: vi.fn(), duplicate: false }));
 vi.mock('node:child_process', () => ({ execFileSync: state.run }));
 vi.mock('node:module', () => ({
+    register: vi.fn(),
     createRequire: (location) => ({
         resolve: (name) =>
             name === 'react' &&
@@ -24,6 +25,7 @@ let files;
 let installedOverride;
 let failCommand;
 let importedSource;
+let typeSource;
 
 function fixture(name = '@signalsafe/platform-react') {
     const root = mkdtempSync(join(tmpdir(), 'platform-tooling-test-'));
@@ -69,14 +71,19 @@ function command(_executable, args, options) {
             join(installedRoot, 'package.json'),
             JSON.stringify(installedOverride ?? rootManifest),
         );
-        for (const entry of Object.values(rootManifest.exports)) {
+        for (const [specifier, entry] of Object.entries(rootManifest.exports)) {
             if (typeof entry === 'string') writeFileSync(join(installedRoot, entry), 'body {}');
             else {
                 writeFileSync(
                     join(installedRoot, entry.types),
                     'export declare function Form(): void;',
                 );
-                writeFileSync(join(installedRoot, entry.import), importedSource);
+                writeFileSync(
+                    join(installedRoot, entry.import),
+                    specifier === './passwords' || specifier === './LayoutTypes'
+                        ? typeSource
+                        : importedSource,
+                );
             }
         }
     } else if (failCommand === 'types' && args[0].endsWith('/tsc')) {
@@ -91,6 +98,7 @@ beforeEach(() => {
     installedOverride = undefined;
     failCommand = undefined;
     importedSource = 'export function Form() {}';
+    typeSource = 'export {};';
     state.duplicate = false;
     state.run.mockReset().mockImplementation(command);
     vi.spyOn(console, 'log').mockImplementation(() => {});

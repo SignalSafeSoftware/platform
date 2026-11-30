@@ -43,20 +43,23 @@ const browser = new JSDOM("", {
 try {
   browser.window.eval(chunks[0].code);
   const document = browser.window.document;
-  for (const section of ["reference", "department", "profile", "password", "member"]) {
+  for (const section of ["reference", "department", "member"]) {
     const node = document.getElementById(section);
     assert.ok(node?.querySelector("label.provider-label"), `${section}: shared label context`);
     assert.ok(node.querySelector("input.provider-control"), `${section}: shared control context`);
   }
-  for (const section of ["department", "profile", "password", "member"]) {
+  for (const section of ["department", "member"]) {
     assert.ok(document.querySelector(`#${section} .provider-button`), `${section}: button context`);
   }
-  for (const section of ["profile", "password"]) {
-    assert.ok(document.querySelector(`#${section} .provider-card`), `${section}: card context`);
-  }
-  for (const section of ["password", "member"]) {
-    assert.ok(document.querySelector(`#${section} .provider-alert`), `${section}: alert context`);
-  }
+  assert.ok(document.querySelector("#member .provider-alert"), "member: shared alert context");
+  assert.ok(
+    document.querySelector("#account label.form-label"),
+    "Account fields retain semantic markup",
+  );
+  assert.ok(
+    document.querySelector("#account input.form-control"),
+    "Account controls retain shared styling",
+  );
   const select = document.querySelector("#selector select.provider-select");
   assert.ok(select, "Shared select context");
   assert.equal(select.value, "9223372036854775000");

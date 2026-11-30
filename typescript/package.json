@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/platform-react",
-    "version": "0.3.3",
+    "version": "0.4.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -13,7 +13,9 @@
         "docs"
     ],
     "type": "module",
-    "sideEffects": false,
+    "sideEffects": [
+        "**/*.css"
+    ],
     "imports": {
         "#bootstrap/*": {
             "node": "react-bootstrap/cjs/*.js",
@@ -21,13 +23,9 @@
         }
     },
     "exports": {
-        "./profiles": {
-            "types": "./dist/ProfileFormSection.d.ts",
-            "import": "./dist/ProfileFormSection.js"
-        },
         "./passwords": {
-            "types": "./dist/PasswordFormSection.d.ts",
-            "import": "./dist/PasswordFormSection.js"
+            "types": "./dist/passwords.d.ts",
+            "import": "./dist/passwords.js"
         },
         "./members": {
             "types": "./dist/MemberForm.d.ts",
@@ -36,13 +34,76 @@
         "./departments": {
             "types": "./dist/DepartmentForm.d.ts",
             "import": "./dist/DepartmentForm.js"
+        },
+        "./AccountFormFields": {
+            "types": "./dist/AccountFormFields.d.ts",
+            "import": "./dist/AccountFormFields.js"
+        },
+        "./DetailActionGroup": {
+            "types": "./dist/DetailActionGroup.d.ts",
+            "import": "./dist/DetailActionGroup.js"
+        },
+        "./DialogFooter": {
+            "types": "./dist/DialogFooter.d.ts",
+            "import": "./dist/DialogFooter.js"
+        },
+        "./FormSteps": {
+            "types": "./dist/FormSteps.d.ts",
+            "import": "./dist/FormSteps.js"
+        },
+        "./HistoryDetailDialog": {
+            "types": "./dist/HistoryDetailDialog.d.ts",
+            "import": "./dist/HistoryDetailDialog.js"
+        },
+        "./NativePagedTable": {
+            "types": "./dist/NativePagedTable.d.ts",
+            "import": "./dist/NativePagedTable.js"
+        },
+        "./PropertyTable": {
+            "types": "./dist/PropertyTable.d.ts",
+            "import": "./dist/PropertyTable.js"
+        },
+        "./detailBreadcrumbs": {
+            "types": "./dist/detailBreadcrumbs.d.ts",
+            "import": "./dist/detailBreadcrumbs.js"
+        },
+        "./dialogFocus": {
+            "types": "./dist/dialogFocus.d.ts",
+            "import": "./dist/dialogFocus.js"
+        },
+        "./useTableActionFocus": {
+            "types": "./dist/useTableActionFocus.d.ts",
+            "import": "./dist/useTableActionFocus.js"
+        },
+        "./useTableContentHeight": {
+            "types": "./dist/useTableContentHeight.d.ts",
+            "import": "./dist/useTableContentHeight.js"
+        },
+        "./LayoutTypes": {
+            "types": "./dist/LayoutTypes.d.ts",
+            "import": "./dist/LayoutTypes.js"
+        },
+        "./DialogFooter.css": "./dist/DialogFooter.css",
+        "./NativePagedTable.css": "./dist/NativePagedTable.css",
+        "./PropertyTable.css": "./dist/PropertyTable.css",
+        "./tableColumns": {
+            "types": "./dist/tableColumns.d.ts",
+            "import": "./dist/tableColumns.js"
+        },
+        "./useCommittedCallback": {
+            "types": "./dist/useCommittedCallback.d.ts",
+            "import": "./dist/useCommittedCallback.js"
+        },
+        "./EditorDialog": {
+            "types": "./dist/EditorDialog.d.ts",
+            "import": "./dist/EditorDialog.js"
         }
     },
     "publishConfig": {
         "access": "public"
     },
     "scripts": {
-        "build": "tsc -p tsconfig.json",
+        "build": "node ../scripts/build.mjs",
         "typecheck": "tsc --noEmit",
         "lint": "oxlint --deny-warnings src",
         "format:check": "oxfmt --check .",
@@ -52,13 +113,20 @@
         "check:peers": "node ../scripts/check_react_peers.mjs",
         "test:coverage": "npm run test -- --coverage"
     },
+    "dependencies": {
+        "@signalsafe/data-table": "^0.1.9",
+        "@tanstack/react-query": "^5.90.21",
+        "zod": "4.6.7"
+    },
     "devDependencies": {
-        "@signalsafe/platform-core": "0.1.1",
-        "@types/react": "19.3.0",
-        "@types/react-dom": "19.3.0",
-        "@types/react-test-renderer": "19.3.1",
+        "@testing-library/jest-dom": "6.9.1",
+        "@testing-library/react": "16.3.0",
+        "@types/react": "18.3.31",
+        "@types/react-dom": "18.3.7",
+        "@types/react-test-renderer": "18.3.1",
         "@vitest/coverage-v8": "5.1.0",
         "formik": "2.4.9",
+        "jsdom": "26.1.0",
         "oxfmt": "0.78.0",
         "oxlint": "1.93.0",
         "react": "19.3.1",
@@ -69,11 +137,11 @@
         "vitest": "5.1.0"
     },
     "peerDependencies": {
-        "@signalsafe/platform-core": "^0.1.0",
         "react": "^18.3.1 || ^19.3.1",
-        "react-bootstrap": ">=2.10 <3"
+        "react-bootstrap": ">=2.10 <3",
+        "react-dom": "^18.3.1 || ^19.3.1"
     },
     "engines": {
-        "node": ">=22.12.0"
+        "node": ">=24"
     }
 }
