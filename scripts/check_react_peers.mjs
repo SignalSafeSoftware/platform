@@ -108,7 +108,7 @@ export function checkReactPeers(
             skipLibCheck: false,
             jsx: "react-jsx",
             noEmit: true,
-            types: ["node", "react", "react-dom"],
+            types: ["node", "react", "react-dom", "vite/client"],
             lib: ["ES2022", "DOM", "DOM.Iterable", "ESNext.Disposable"],
           },
           include: ["consumer.test.tsx"],
@@ -118,7 +118,7 @@ export function checkReactPeers(
         join(consumer, "vitest.config.mjs"),
         `export default {
             test: { environment: 'jsdom', include: ['consumer.test.tsx'],
-                server: { deps: { inline: ['${manifest.name}', '@mdxeditor/editor'] } } },
+                server: { deps: { inline: ['${manifest.name}', '@signalsafe/data-table', '@mdxeditor/editor'] } } },
         };`,
       );
       execFileSync(

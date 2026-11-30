@@ -1,9 +1,18 @@
+import { useEffect, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { DepartmentForm, DepartmentSelect } from "@signalsafe/platform-react/departments";
 import { AccountFormFields } from "@signalsafe/platform-react/AccountFormFields";
 import { MemberForm } from "@signalsafe/platform-react/members";
 import ThemeProviderModule from "react-bootstrap/cjs/ThemeProvider.js";
+import { DetailActionGroup, DetailActionButton } from "@signalsafe/platform-react/DetailActionGroup";
+import { DialogFooter } from "@signalsafe/platform-react/DialogFooter";
+import { FormSteps } from "@signalsafe/platform-react/FormSteps";
+import { HistoryDetailDialog } from "@signalsafe/platform-react/HistoryDetailDialog";
+import { NativePagedTable } from "@signalsafe/platform-react/NativePagedTable";
+import { PropertyTable } from "@signalsafe/platform-react/PropertyTable";
+import { EditorDialog } from "@signalsafe/platform-react/EditorDialog";
+import { useTableContentHeight } from "@signalsafe/platform-react/useTableContentHeight";
 
 const ThemeProvider = ThemeProviderModule.default ?? ThemeProviderModule;
 
@@ -62,4 +71,49 @@ it("shares the native Node Bootstrap provider context", () => {
   const input = screen.getByLabelText("Name");
   expect(input.classList.contains("provider-control")).toBe(true);
   expect(document.querySelector("label.provider-label")).not.toBeNull();
+});
+
+
+/** Compile real public JSX uses against each consumer's React type floor. */
+export function PublicPresentation(props: Readonly<{
+  button: ComponentProps<typeof DetailActionButton>;
+  footer: ComponentProps<typeof DialogFooter>;
+  steps: ComponentProps<typeof FormSteps>;
+  history: ComponentProps<typeof HistoryDetailDialog>;
+  table: ComponentProps<typeof NativePagedTable>;
+  properties: ComponentProps<typeof PropertyTable>;
+  editor: ComponentProps<typeof EditorDialog>;
+}>) {
+  const container = useTableContentHeight(false);
+  return <DetailActionGroup label="Public presentation">
+    <div ref={container}>
+      <DetailActionButton {...props.button} />
+      <DialogFooter {...props.footer} />
+      <FormSteps {...props.steps} />
+      <HistoryDetailDialog {...props.history} />
+      <NativePagedTable {...props.table} />
+      <PropertyTable {...props.properties} />
+      <EditorDialog {...props.editor} />
+    </div>
+  </DetailActionGroup>;
+}
+
+function PackedActions({ onContainer }: Readonly<{
+  onContainer: (node: HTMLDivElement | null) => void;
+}>) {
+  const container = useTableContentHeight(false);
+  useEffect(() => { onContainer(container.current); }, [container, onContainer]);
+  return <DetailActionGroup label="Packed actions">
+    <div ref={container} data-packed-container><button type="button">Inspect</button></div>
+  </DetailActionGroup>;
+}
+
+it("renders packed detail actions and exposes a DOM-compatible object ref", () => {
+  const unmounted: ReturnType<typeof useTableContentHeight> = { current: null };
+  expect(unmounted.current).toBeNull();
+  const onContainer = vi.fn();
+  render(<PackedActions onContainer={onContainer} />);
+  const group = screen.getByRole("group", { name: "Packed actions" });
+  expect(group.contains(screen.getByRole("button", { name: "Inspect" }))).toBe(true);
+  expect(onContainer).toHaveBeenCalledWith(group.querySelector("[data-packed-container]"));
 });

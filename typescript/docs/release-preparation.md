@@ -55,3 +55,15 @@ The reviewed cohort passed 109 owner tests with unchanged 100% per-file coverage
 The immutable 15-package local review manifest has SHA-256 `468d82186ad1e32e6f836b2951cb00504ffed65a0a69d42a8b45bcc919becf81`; learning-react's sealed archive has SHA-256 `8f8cdbfd913668258bc923873f54d1a585300f6144015115cbe79d55c4abf588`. This preparation does not modify either archive or its receipts. The local cohort proves candidate behavior; it does not resolve the missing registry dependencies or repair canonical locks.
 
 A future archive containing finalized release documentation or lock metadata receives a new reviewed identity. Compare every runtime JavaScript, declaration, CSS and resource byte with the sealed candidate and record the new archive hash; never overwrite or relabel the preserved cohort.
+
+## Supported Node floor
+
+Normal installation and release tooling require Node 24 or newer, matching the declared dependency graph. Existing Node 22 CI jobs are supplemental compatibility checks; they do not advertise supported strict installation on Node 22. React 18/19 browser support and every existing CI gate remain unchanged.
+
+## Current registry lock and owner verification
+
+The data-table 0.1.9 prerequisite is published and anonymously verified. The current lock resolves that exact registry version, records its real integrity and identifies this workspace as 0.4.0. Normal Node 24 strict-peer/engine installation passed; no local sibling artifact, source alias or dependency-resolution bypass is used. The owner suite passes all 109 tests at the unchanged per-file 100% statement, branch, function and line thresholds. The release still requires fresh packed artifact/React 18–19 checks, all required PR/default-branch CI and final registry archive verification.
+
+## Portable declaration build floor
+
+Build declarations with `@types/react@18.3.31` and matching React DOM 18 types, while preserving the actual React 19 owner runtime and packed React 18/19 consumer gates. Inferring public declarations from React 19 alone expands child returns and changes ref variance incompatibly with React 18. The table-height hook explicitly includes its actual initial null in its ref value type; packed consumers verify both JSX ref assignment and nullable current. Runtime JavaScript and CSS remain unchanged from the reviewed candidate.

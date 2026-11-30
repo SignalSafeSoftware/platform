@@ -4,7 +4,7 @@ const MIN_TABLE_BODY_HEIGHT = 48;
 
 /** Bridge the installed grid's measured content into the host's bounded layout. */
 export function useTableContentHeight(enabled: boolean) {
-    const container = useRef<HTMLDivElement>(null);
+    const container = useRef<HTMLDivElement | null>(null);
     useEffect(() => {
         const root = container.current;
         if (!enabled || !root) return;

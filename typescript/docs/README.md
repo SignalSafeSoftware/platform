@@ -5,4 +5,4 @@ Version 0.4.0 provides Person account fields, explicit invitation form
 sections/action slots and application presentation primitives. Host transport, state,
 authorization and persistence stay external. It contains no Python implementation.
 
-See [current npm release preparation](release-preparation.md) for registry blockers, stale locks and the exact pending release gates.
+See [current npm release preparation](release-preparation.md) for the registry dependency requirements, current lock verification and exact release gates.

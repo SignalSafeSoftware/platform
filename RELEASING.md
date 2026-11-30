@@ -10,7 +10,7 @@ The historical preparation recorded unavailable dependencies and a stale lock; t
 
 ## Release gates
 
-Use the repository's current `.github/workflows/typescript.yml`: normal frozen npm installation on Node 22/24, strict types, lint, formatting, unchanged per-file 100% coverage, build, package-content dry run, installed-artifact checks and real packed React 18/19 consumers. The learning-react peer fixture also checks Bootstrap provider context and production Select2 initialization, validated fixture responses and cleanup. Prior isolated cohort evidence does not substitute for the pending registry-backed lock and CI jobs.
+Use the repository's current `.github/workflows/typescript.yml`: normal frozen npm installation on supported Node 24 or newer (with the retained Node 22 job providing supplemental compatibility coverage), strict types, lint, formatting, unchanged per-file 100% coverage, build, package-content dry run, installed-artifact checks and real packed React 18/19 consumers. The learning-react peer fixture also checks Bootstrap provider context and production Select2 initialization, validated fixture responses and cleanup. Prior isolated cohort evidence does not substitute for the pending registry-backed lock and CI jobs.
 
 A future authorized npm release is built from `typescript/` and uses the exact matching `ts-v0.4.0` tag after required CI passes. The historical read-only preparation did not run tag or publish actions. These UI packages contain no Python implementation; Python distributions release independently in their owning repositories. Host adoption follows actual dependency availability and separately authorized integration verification.
 
@@ -40,6 +40,8 @@ connection must publish within npm's two-day validation window. Retain existing
 token access until OIDC publishing is verified; disabling token publishing and
 removing unused secrets is a separate follow-up. Never log credentials or OIDC tokens.
 
+
+## Historical pre-0.4 preparation
 
 Publish npm from typescript/ using a matching ts-v<version> tag; core Python packages publish from python/ using py-v<version>. Registry versions are independent. No publication is authorized by extraction work.
 Run the applicable TypeScript checks and installed artifact tests before release. Publish the TypeScript platform-core package before platform-react, which declares it as a peer. Learning-react has no core dependency or core publication ordering requirement. Python distributions release independently from npm. Replace local pilot artifacts with registry versions only after the requested packages and dependencies are published.
