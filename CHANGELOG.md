@@ -1,5 +1,14 @@
 # Changelog
 
+## Python 0.6.0 / TypeScript 0.1.3 — prepared 2026-11-29
+
+- Complete Person persistence and Person-backed department composition; retire the
+  obsolete separate customer User/Profile services and repositories without aliases.
+- Preserve independent staff User/signup-history contracts and all host authorization,
+  locking, transactions, notification and assignment integration.
+- Add direct TypeScript helpers for PostgreSQL-safe text, operation UUIDs and exact microsecond timestamps.
+- Require SQL Philosophy >=0.4,<0.5 for Python 0.6.0; the earlier 0.3.6 compatibility cohort is no longer supported by this breaking release. Keep Python 3.12–3.15 and SQLAlchemy 2.1 qualification.
+
 ## Python 0.5.1 — prepared 2026-11-24
 
 - Allow SQLPhilosophy 0.4 alongside the supported 0.3 series without changing domain models, services or serialized contracts.

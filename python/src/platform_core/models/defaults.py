@@ -1,4 +1,4 @@
-"""Ready-to-use domain models on the default package registry."""
+"""Ready-to-use Person identities and administration records on one registry."""
 
 from sqlalchemy import BigInteger, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -6,7 +6,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from platform_core.models.base import PlatformBase
 from platform_core.models.contracts import (
     DepartmentModel,
-    ProfileModel,
     SignupInvitationModel,
     UserModel,
 )
@@ -17,47 +16,34 @@ class Department(PlatformBase, DepartmentModel):
     __tablename__ = "management_department"
 
     deleted_by_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("management_profile.id", use_alter=True), nullable=True
+        BigInteger, ForeignKey("management_person.id", use_alter=True), nullable=True
     )
-
-    profiles: Mapped[list["Profile"]] = relationship(
-        "Profile", back_populates="department", foreign_keys="[Profile.department_id]"
+    people: Mapped[list["Person"]] = relationship(
+        "Person", back_populates="department", foreign_keys="[Person.department_id]"
     )
-
-    deleted_by_profile: Mapped["Profile | None"] = relationship(
-        "Profile", foreign_keys="[Department.deleted_by_id]"
-    )
-
-
-class Profile(PlatformBase, ProfileModel):
-    __tablename__ = "management_profile"
-
-    deleted_by_profile: Mapped["Profile | None"] = relationship(
-        "Profile", foreign_keys="[Profile.deleted_by_id]", remote_side="[Profile.id]"
-    )
-
-    user: Mapped["User | None"] = relationship(
-        "User", back_populates="profiles", foreign_keys="[Profile.user_id]"
-    )
-
-    department: Mapped["Department | None"] = relationship(
-        "Department", back_populates="profiles", foreign_keys="[Profile.department_id]"
-    )
-
-
-class SignupInvitation(PlatformBase, SignupInvitationModel):
-    __tablename__ = "management_signupinvite"
-
-
-class User(PlatformBase, UserModel):
-    __tablename__ = "management_user"
-
-    profiles: Mapped[list["Profile"]] = relationship(
-        "Profile", back_populates="user", foreign_keys="[Profile.user_id]"
+    deleted_by_person: Mapped["Person | None"] = relationship(
+        "Person", foreign_keys="[Department.deleted_by_id]"
     )
 
 
 class Person(PlatformBase, PersonModel):
-    """Unified identity with optional login credentials."""
-
     __tablename__ = "management_person"
+
+    department: Mapped["Department | None"] = relationship(
+        "Department", back_populates="people", foreign_keys="[Person.department_id]"
+    )
+    deleted_by_person: Mapped["Person | None"] = relationship(
+        "Person", foreign_keys="[Person.deleted_by_id]", remote_side="[Person.id]"
+    )
+
+
+class SignupInvitation(PlatformBase, SignupInvitationModel):
+    """Retained signup history; customer invitation capabilities remain host-owned."""
+
+    __tablename__ = "management_signupinvite"
+
+
+class User(PlatformBase, UserModel):
+    """Separate staff account contract; never a second customer Person identity."""
+
+    __tablename__ = "management_user"

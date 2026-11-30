@@ -26,8 +26,9 @@ class DepartmentRepository[T: DepartmentModel](BaseRepository[T, RepositoryFacto
         if not department_ids:
             return {}
         rows = (
-            self.statement()
-            .select_columns(self.model.id, self.model.name)
+            self.apply_scope(
+                self.statement().select_columns(self.model.id, self.model.name)
+            )
             .where(
                 self.model.deleted_on.is_(None),
                 self.model.id.in_(bindparam("dept_ids", expanding=True)),
@@ -39,10 +40,12 @@ class DepartmentRepository[T: DepartmentModel](BaseRepository[T, RepositoryFacto
         return {row_int(row, "id"): row_opt_str(row, "name") or "" for row in rows}
 
     def get_active(self, department_id: int) -> T | None:
-        department = self.get_by_id(department_id)
-        if department is None or department.deleted_on is not None:
-            return None
-        return department
+        return self.find_entity(
+            criteria=[self.model.id == department_id, self.model.deleted_on.is_(None)]
+        )
+
+    def get_retained(self, department_id: int) -> T | None:
+        return self.find_entity(criteria=[self.model.id == department_id])
 
     def create_department(self, *, name: str, external_id: str = "") -> T:
         now = datetime.now(UTC)
@@ -51,5 +54,8 @@ class DepartmentRepository[T: DepartmentModel](BaseRepository[T, RepositoryFacto
         )
 
     def soft_delete(self, department_id: int) -> None:
-        soft_delete(self.get(department_id))
+        department = self.get_retained(department_id)
+        if department is None:
+            raise LookupError("Department is unavailable in the repository scope")
+        soft_delete(department)
         self._session.flush()
