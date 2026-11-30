@@ -6,12 +6,8 @@
 [![PyPI version](https://img.shields.io/pypi/v/signalsafe-platform-core?logo=pypi)](https://pypi.org/project/signalsafe-platform-core/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/platform-core/blob/main/LICENSE)
 
-[Current state and planned customer-database migration](docs/current-state-summary.md) separates the implemented package/adopted pins from future breaking changes.
+Python 0.6.0 owns Person-centric identity and department contracts/persistence. The independently versioned TypeScript 0.1.3 release owns portable platform values/helpers. See [current package state](docs/current-state-summary.md), [Python ownership and retirements](python/docs/README.md), and [TypeScript exports](typescript/docs/README.md).
 
-Python 0.4.1 is the Company-free release approved on 2026-10-21 that owns domain models, repositories and services. TypeScript remains 0.1.1; versions and releases are independent.
+Hosts supply their model registry, trusted customer database, credentials, authorization, notification/assignment workflows, API contracts and transaction boundary. Independent staff User and retained SignupInvitation mappings remain; the superseded separate customer Profile/signup services are removed without aliases.
 
-See [documentation](docs/README.md) and [Python usage](python/docs/README.md). Maintained code and build outputs live under their language folders. Application permissions, HTTP contracts, providers and transaction commits stay in the host.
-
-[Coordinated release preparation](docs/release-candidate-2026-10-21.md) records current publication and host-adoption gates.
-
-Current reconciliation and verification: [2026-11-15 release notes](docs/release-reconciliation-2026-11-15.md).
+[Candidate and historical documentation](docs/README.md) distinguishes current source from dated release receipts. Local sealed artifacts support explicit review without changing host registry defaults. Maintained code lives under each language folder; no publication, deployment or push is implied.

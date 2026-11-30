@@ -1,15 +1,11 @@
 # platform-core documentation
 
-Python 0.4.0 is the locally implemented Company-free release approved on 2026-10-21. See
-[Python models and services](../python/docs/README.md) for the new API and its adoption gate.
-Existing hosts retain their prior compatible wheels until tenant-bound sessions and auth are
-ready. [Current-state summary](current-state-summary.md) distinguishes the new source from
-the prior adopted artifacts. TypeScript remains independently versioned at 0.1.0.
+The current source is the Python 0.6.0 Person-centric release and independently versioned TypeScript 0.1.3 release. [Current package state](current-state-summary.md) is the authority for ownership, explicit retirements and verified candidate gates.
 
-- [TypeScript documentation](../typescript/docs/README.md)
+- [Python models, repositories and department service](../python/docs/README.md)
+- [TypeScript values/helpers and direct exports](../typescript/docs/README.md)
 - [Release procedure](../RELEASING.md)
 
-Services compose repositories on a caller-owned session. Domain code does not choose
-databases, verify tokens, authorize host roles or serialize HTTP responses.
+Hosts retain trusted database selection, account authentication, permissions, HTTP contracts, assigned-course/notification workflows and transaction commits. Services compose repositories on one caller-owned session; no application credential provider or Company ownership is moved into the package.
 
-Current versions, registry evidence and open dependency limits: [2026-11-15 reconciliation](release-reconciliation-2026-11-15.md).
+Dated evidence is retained separately: [identity observations through 2026-11-15](history/identity-observations-through-2026-11-15.md), [2026-11-15 release reconciliation](release-reconciliation-2026-11-15.md), and [original release candidate](release-candidate-2026-10-21.md). Those older Company/Profile migration descriptions are historical. Local candidate work does not repin host registry dependencies or publish either language distribution.

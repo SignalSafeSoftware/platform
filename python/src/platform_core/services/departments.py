@@ -2,27 +2,28 @@
 
 from collections.abc import Mapping
 
+from servicephilosophy import ServiceRepository
 from sqlphilosophy.sync.protocols import RepositoryFactory
 
-from platform_core.models.contracts import DepartmentModel, ProfileModel
+from platform_core.models.contracts import DepartmentModel
+from platform_core.models.person import PersonModel
 from platform_core.repositories.departments import DepartmentRepository
-from platform_core.repositories.profiles import ProfileRepository
-from platform_core.services.base import PlatformService
+from platform_core.repositories.people import PersonRepository
 
 DEPARTMENT_WRITABLE_FIELDS = frozenset({"name", "external_id"})
 
 
-class DepartmentService[D: DepartmentModel, P: ProfileModel](
-    PlatformService[RepositoryFactory]
+class DepartmentService[D: DepartmentModel, P: PersonModel](
+    ServiceRepository[RepositoryFactory]
 ):
     def __init__(
-        self, repository: DepartmentRepository[D], profiles: ProfileRepository[P]
+        self, repository: DepartmentRepository[D], people: PersonRepository[P]
     ) -> None:
-        if repository.session is not profiles.session:
+        if repository.session is not people.session:
             raise ValueError("Department repositories must share the same session")
         super().__init__(repository.maybe_factory)
         self.repository = repository
-        self.profiles = profiles
+        self.people = people
 
     def get_department(self, *, department_id: int) -> D | None:
         return self.repository.get_active(department_id)
@@ -47,7 +48,7 @@ class DepartmentService[D: DepartmentModel, P: ProfileModel](
         return self.get_department(department_id=department_id)
 
     def delete_department(self, *, department_id: int) -> bool:
-        department = self.repository.get_by_id(department_id)
+        department = self.repository.get_retained(department_id)
         if department is None:
             return False
         if department.deleted_on is not None:
@@ -58,6 +59,6 @@ class DepartmentService[D: DepartmentModel, P: ProfileModel](
     def assign_department(self, *, department_id: int, profile_ids: list[int]) -> int:
         if not profile_ids or self.repository.get_active(department_id) is None:
             return 0
-        return self.profiles.assign_department(
+        return self.people.assign_department(
             department_id=department_id, profile_ids=profile_ids
         )

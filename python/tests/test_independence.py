@@ -9,11 +9,10 @@ from sqlalchemy.schema import CreateTable
 from platform_core.models.base import PlatformBase
 from platform_core.models.contracts import (
     DepartmentModel,
-    ProfileModel,
     SignupInvitationModel,
     UserModel,
 )
-from platform_core.models.defaults import Department, Profile, User
+from platform_core.models.defaults import Department, Person
 from platform_core.models.person import PersonModel
 
 
@@ -27,10 +26,6 @@ class HostUser(HostBase, UserModel):
 
 class HostDepartment(HostBase, DepartmentModel):
     __tablename__ = "management_department"
-
-
-class HostProfile(HostBase, ProfileModel):
-    __tablename__ = "management_profile"
 
 
 class HostInvitation(HostBase, SignupInvitationModel):
@@ -51,7 +46,6 @@ def test_defaults_and_contracts_are_company_free() -> None:
         "management_person",
         "management_user",
         "management_department",
-        "management_profile",
         "management_signupinvite",
     }
     assert set(PlatformBase.metadata.tables) == set(HostBase.metadata.tables) == expected
@@ -65,7 +59,19 @@ def test_defaults_and_contracts_are_company_free() -> None:
             assert "management_company" not in ddl
             for foreign_key in table.foreign_keys:
                 assert foreign_key.column.table.metadata is metadata
-    assert Profile.user_id.property.columns[0].references(User.id.property.columns[0])
-    assert Profile.department_id.property.columns[0].references(
+    assert Person.department_id.property.columns[0].references(
         Department.id.property.columns[0]
     )
+    assert Department.deleted_by_id.property.columns[0].references(
+        Person.id.property.columns[0]
+    )
+    for module in (
+        "repositories.profiles",
+        "repositories.users",
+        "repositories.signup",
+        "services.signup",
+        "services.profiles",
+        "services.users",
+        "services.invitations",
+    ):
+        assert find_spec("platform_core." + module) is None

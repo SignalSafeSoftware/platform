@@ -1,9 +1,7 @@
 # platform-core TypeScript
 
-This guide documents the current TypeScript candidate. See [current release gates](release-candidate-2026-10-21.md) for publication and adoption status.
+The 0.1.3 release keeps portable value contracts and helpers in their defining modules. Profile form values include empty numeric input strings as UI state; they are not HTTP schemas. Invitation expiry is a clock-driven value helper. `nativeText` validates PostgreSQL-compatible strings, `operationId` creates operation identities using secure randomness where available, and `timestampMicros` compares authored microsecond timestamps without losing precision to JavaScript Date milliseconds.
 
-Version 0.1.1 is the maintenance release candidate prepared on 2026-11-15. Framework-independent profile form values and invitation expiry logic. No dependency on learning-core or React.
+Hosts own permissions, HTTP contracts, validation policy, navigation and persistence. The package has no learning-core or React dependency. Direct public imports are `/profiles`, `/invitations`, `/nativeText`, `/operationId` and `/timestampMicros`; no re-export barrel is added.
 
-Hosts own permissions, HTTP contracts, validation policy, navigation and persistence. React components accept controlled values, feedback and events; they do not fetch data. Form values (including empty numeric input strings) are UI state, not generated HTTP schemas.
-
-Run root npm typecheck, tests and build, plus the workspace lint, format:check and pack:dry-run commands. Run scripts/check_npm_artifact.mjs after building. Publishing requires an explicit release request.
+Strict types, lint, formatting, unchanged per-file 100% coverage, build and packed artifact checks are required. Publishing requires an explicit release request; local candidate verification does not publish or repin hosts.

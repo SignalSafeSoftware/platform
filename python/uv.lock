@@ -540,7 +540,7 @@ wheels = [
 
 [[package]]
 name = "signalsafe-platform-core"
-version = "0.5.1"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "servicephilosophy" },
@@ -562,7 +562,7 @@ dev = [
 requires-dist = [
     { name = "servicephilosophy", specifier = ">=0.1.2,<0.2" },
     { name = "sqlalchemy", specifier = ">=2,<3" },
-    { name = "sqlphilosophy", specifier = ">=0.3.4,<0.5" },
+    { name = "sqlphilosophy", specifier = ">=0.4,<0.5" },
 ]
 
 [package.metadata.requires-dev]
