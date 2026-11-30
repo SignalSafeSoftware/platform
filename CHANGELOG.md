@@ -7,6 +7,11 @@
 - Require the qualified data-table 0.1.9 candidate for React 19; platform-core is no longer a package peer. Preserve strict React 18/19, Bootstrap context and 100% per-file coverage gates.
 - Publication requires registry dependencies and normal lock regeneration. See [current npm release preparation](typescript/docs/release-preparation.md). Matching CI and registry archive receipts establish the authorized release.
 
+## 0.3.3 — 2026-11-23
+
+- Publish npm releases through GitHub Actions OIDC trusted publishing.
+- Document the designated publisher, validation and token retirement process.
+
 ## TypeScript 0.3.2 — 2026-11-16
 
 - Preserve the host Bootstrap ThemeProvider context with package-owned conditional component imports: native Node uses the shipped CJS build; normal browser bundles use the shipped ESM build.

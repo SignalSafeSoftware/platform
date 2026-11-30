@@ -1,4 +1,20 @@
-# platform-react current state and identity boundary
+# Current npm release: @signalsafe/platform-react 0.3.3
+
+The trusted-publishing migration prepares patch `0.3.3` under immutable
+GitHub tag `ts-v0.3.3`. Current release and authentication instructions are in
+[RELEASING.md](../RELEASING.md); the migration uses GitHub Actions OIDC rather than
+a permanent npm publishing token. Runtime exports and dependency ranges are
+unchanged by this patch. Host adoption and Python releases remain independent.
+
+The release workflow is the source of publication evidence. This documentation
+follow-up does not reseal or republish an immutable package archive or move a tag.
+
+## Historical release and state record
+
+The previous snapshot below is retained for context; its version and publication
+status statements apply to that earlier snapshot.
+
+### platform-react current state and identity boundary
 
 ## Version 0.4.0 — release authorized 2026-11-29
 

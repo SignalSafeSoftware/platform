@@ -1,5 +1,10 @@
 # @signalsafe/platform-react
 
+[![Build](https://github.com/SignalSafeSoftware/platform-react/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/platform-react/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@signalsafe/platform-react?logo=npm)](https://www.npmjs.com/package/@signalsafe/platform-react)
+[![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/platform-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/platform-react)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/platform-react/blob/main/LICENSE)
+
 Version 0.4.0 owns controlled account/invitation/department fields
 and reusable application presentation. Hosts own routing, API contracts, permissions,
 provider state, transactions and save/recovery workflows. It has no learning-domain dependency.
