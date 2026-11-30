@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12, <4"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -531,11 +531,11 @@ wheels = [
 
 [[package]]
 name = "servicephilosophy"
-version = "0.1.2"
+version = "0.1.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/86/1a/878b7922221729357e6e95950311818d739fa0412d842b447f5eb08d351a/servicephilosophy-0.1.2.tar.gz", hash = "sha256:1e615744d8109e18b33804644f988b8af0158ed122892db591bbeaec32a3500f", size = 5599, upload-time = "2026-10-21T22:08:52.474Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e7/ce/20727eab3b99c9b3fba62b596566fd30fe2651bb9e29bc34687c0f69791a/servicephilosophy-0.1.3.tar.gz", hash = "sha256:51effc8878c385c94522bb0e79bd55eca61d0e2e38022472e8eda84c074912f5", size = 5641, upload-time = "2026-11-16T03:14:23.002Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f2/28/1dafbe6eec03da9a0a40a99426255165d5ed85c7d87a447bb8322ccc4412/servicephilosophy-0.1.2-py3-none-any.whl", hash = "sha256:97588644657f1637b9de303f8e0f7a7a6aafef5ac3097c6b4e2d19d19cd5d807", size = 6056, upload-time = "2026-10-21T22:08:51.401Z" },
+    { url = "https://files.pythonhosted.org/packages/15/46/e625bfc8832f1e4945371de2646e39c78b50cdeda36955896d580e89e68c/servicephilosophy-0.1.3-py3-none-any.whl", hash = "sha256:84805a4cbcc19df83e0fa806e6c90cacf15a2001c1cf0a7e12f5ea09307c3550", size = 6093, upload-time = "2026-11-16T03:14:21.808Z" },
 ]
 
 [[package]]
