@@ -4,6 +4,7 @@ import {
     createContext,
     forwardRef,
     useCallback,
+    useMemo,
     useContext,
     useEffect,
     useId,
@@ -78,6 +79,7 @@ export function HistoryDetailDialog({
             return next;
         });
     }, []);
+    const footerContext = useMemo(() => ({ target: footer, register: registerFooter }), [footer]);
     const blocked = closeDisabled || blocks.size > 0;
     useDetailDialogNavigationBlock(blocked);
     return (
@@ -99,7 +101,7 @@ export function HistoryDetailDialog({
                 <Modal.Header>
                     <Modal.Title id={id}>{title}</Modal.Title>
                 </Modal.Header>
-                <DialogFooterContext.Provider value={{ target: footer, register: registerFooter }}>
+                <DialogFooterContext.Provider value={footerContext}>
                     <Modal.Body>
                         <DetailBreadcrumbContext.Provider value={undefined}>
                             {children}

@@ -133,30 +133,30 @@ export function NativePagedTable<Row>({
             filterMode,
             ...base
         } = config;
+        const effectiveFilterMode = queryControls ? (filterMode ?? 'popup') : filterMode;
         return {
             ...base,
             messages: { ...config.messages, empty: 'No rows', noMatch: 'No rows' },
             defaultSort: queryControls ? (config.defaultSort ?? []) : [],
-            ...(queryControls
-                ? { filterMode: filterMode ?? 'popup' }
-                : filterMode === undefined
-                  ? {}
-                  : { filterMode }),
+            ...(effectiveFilterMode === undefined ? {} : { filterMode: effectiveFilterMode }),
             advancedFilters: queryControls ? (config.advancedFilters ?? true) : false,
             persistQuery: querySession !== undefined,
             ...(querySession ? { preferences: querySession.preferences } : {}),
             pageSizes: config.pageSizes ?? PAGE_SIZES,
-            columns: config.columns.map(({ description, operators, ...column }) => ({
-                ...column,
-                autoSize: column.autoSize ?? true,
-                sortable: queryControls && column.sortable !== false,
-                ...(description !== undefined
-                    ? { description }
-                    : queryControls
-                      ? {}
-                      : { description: 'Sorting is unavailable for this list.' }),
-                ...(queryControls && operators !== undefined ? { operators } : {}),
-            })),
+            columns: config.columns.map(({ description, operators, ...column }) => {
+                const effectiveDescription =
+                    description ??
+                    (queryControls ? undefined : 'Sorting is unavailable for this list.');
+                return {
+                    ...column,
+                    autoSize: column.autoSize ?? true,
+                    sortable: queryControls && column.sortable !== false,
+                    ...(effectiveDescription === undefined
+                        ? {}
+                        : { description: effectiveDescription }),
+                    ...(queryControls && operators !== undefined ? { operators } : {}),
+                };
+            }),
         };
     }, [config, queryControls, querySession]);
     return (

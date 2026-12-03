@@ -114,12 +114,11 @@ function restoreLauncher(target: DialogLauncher): () => void {
     const attempt = () => {
         if (stopped) return;
         const active = document.activeElement;
-        const matchesLauncher = (element: HTMLElement) =>
-            target.id
-                ? element.id === target.id
-                : target.label
-                  ? element.getAttribute('aria-label') === target.label
-                  : element.textContent?.trim() === target.text;
+        const matchesLauncher = (element: HTMLElement) => {
+            if (target.id) return element.id === target.id;
+            if (target.label) return element.getAttribute('aria-label') === target.label;
+            return element.textContent?.trim() === target.text;
+        };
         if (
             active instanceof HTMLElement &&
             active !== document.body &&
@@ -132,13 +131,7 @@ function restoreLauncher(target: DialogLauncher): () => void {
         const element = target.element.isConnected
             ? target.element
             : Array.from(document.querySelectorAll('button,a,[role="button"]')).find(
-                  (candidate) =>
-                      candidate instanceof HTMLElement &&
-                      (target.id
-                          ? candidate.id === target.id
-                          : target.label
-                            ? candidate.getAttribute('aria-label') === target.label
-                            : candidate.textContent?.trim() === target.text),
+                  (candidate) => candidate instanceof HTMLElement && matchesLauncher(candidate),
               );
         const topDialog = Array.from(document.querySelectorAll('[role="dialog"]')).at(-1);
         if (topDialog && (!(element instanceof HTMLElement) || !topDialog.contains(element))) {

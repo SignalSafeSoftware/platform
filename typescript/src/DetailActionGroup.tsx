@@ -21,13 +21,9 @@ export function DetailActionGroup({
             className={`signalsafe-data-table ${inline ? 'mb-0 flex-shrink-0' : 'mb-3'}${align === 'end' ? ' text-end' : ''}`}
             style={{ ...tableThemeStyle(theme), ...(inline ? { containerType: 'normal' } : {}) }}
         >
-            <div
-                className="data-table-tools data-table-button-group"
-                role="group"
-                aria-label={label}
-            >
+            <fieldset className="data-table-tools data-table-button-group" aria-label={label}>
                 {children}
-            </div>
+            </fieldset>
         </div>
     );
 }

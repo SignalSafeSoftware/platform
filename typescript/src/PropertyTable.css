@@ -28,6 +28,10 @@
     align-items: center;
     gap: 0;
     flex-shrink: 0;
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-left: auto;
+    row-gap: 0.25rem;
 }
 
 .property-edit-action .data-table-icon {
@@ -92,13 +96,6 @@
 
 .property-table-header > span {
     min-width: 0;
-}
-
-.property-table-actions {
-    flex-wrap: wrap;
-    max-width: 100%;
-    margin-left: auto;
-    row-gap: 0.25rem;
 }
 
 @media (max-width: 36rem) {

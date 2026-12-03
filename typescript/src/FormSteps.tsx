@@ -1,3 +1,4 @@
+import { validateFormStep } from './formStepValidation.js';
 import { DialogFooter } from './DialogFooter.js';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -26,7 +27,7 @@ export function FormSteps({
     allVisible?: boolean;
 }>) {
     const [step, setStep] = useState(0);
-    const root = useRef<HTMLDivElement>(null);
+    const root = useRef<HTMLFieldSetElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const invalidControl = useRef<HTMLElement | null>(null);
     useEffect(() => {
@@ -55,27 +56,12 @@ export function FormSteps({
     }, [validationAttempt, disabled]);
     function next() {
         if (disabled) return;
-        const controls = root.current?.querySelectorAll<
-            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-        >(
-            `[data-form-step="${step}"] input, [data-form-step="${step}"] select, [data-form-step="${step}"] textarea`,
-        );
-        for (const control of controls ?? []) {
-            if (control.matches('[aria-invalid="true"],.is-invalid')) {
-                control.focus();
-                return;
-            }
-            if (!control.checkValidity()) {
-                control.focus();
-                control.reportValidity();
-                return;
-            }
-        }
+        if (!validateFormStep(root.current, step)) return;
         setStep((value) => Math.min(value + 1, steps.length - 1));
     }
     if (allVisible)
         return (
-            <div ref={root} role="group" aria-label="Form sections">
+            <fieldset ref={root} aria-label="Form sections">
                 {steps.map((item, index) => (
                     <section key={item.title} className="mb-4">
                         {!item.hideHeading && (
@@ -99,12 +85,11 @@ export function FormSteps({
                         {navigationActions}
                     </DialogFooter>
                 </div>
-            </div>
+            </fieldset>
         );
     return (
-        <div
+        <fieldset
             ref={root}
-            role="group"
             aria-label="Form steps"
             onKeyDownCapture={(event) => {
                 if (
@@ -183,6 +168,6 @@ export function FormSteps({
                 )}
                 {navigationActions}
             </DialogFooter>
-        </div>
+        </fieldset>
     );
 }

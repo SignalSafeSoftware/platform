@@ -101,7 +101,11 @@ it.each(['ag-center-cols-container', 'ag-grid-scrolling-container'])(
                         {frame && (
                             <div
                                 className="ag-root-wrapper"
-                                style={{ borderTopWidth: '1px', borderBottomWidth: '2px' }}
+                                style={{
+                                    borderStyle: 'solid',
+                                    borderTopWidth: '1px',
+                                    borderBottomWidth: '2px',
+                                }}
                             />
                         )}
                     </div>

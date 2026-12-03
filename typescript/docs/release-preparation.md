@@ -1,3 +1,7 @@
+# Current quality release: 0.4.2
+
+Compatible patch based on published 0.4.1. Dialog/footer contexts are stable, semantic groups retain shared styling, and focus/controlled-boundary behavior is covered through DOM tests. Unexpected console errors and warnings fail tests. Vitest uses its native loader and a single private-workspace runner; jsdom is updated to remove the old parse5 subtree. Publication is authorized by the current package-quality request and remains behind remote gates and immutable-tag publication. Verify registry archive bytes before dependent adoption.
+
 # @signalsafe/platform-react 0.4.0 npm release preparation
 
 Release version: `0.4.0`. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.

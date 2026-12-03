@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 — 2026-12-03
+
+- Stabilize dialog contexts and focus restoration, and use native fieldset groups with the existing shared styles.
+- Simplify table/property rendering without changing controlled values or callbacks.
+- Fail tests on unexpected console output, replace deprecated renderer tooling, update jsdom, and bound CI jobs.
+
 ## TypeScript 0.4.0 — authorized breaking release (2026-11-29)
 
 - Add AccountFormFields, explicit MemberForm sections/action slots and defining presentation modules for tables, dialogs, form steps, focus and breadcrumbs. Hosts retain state, transport, authorization and persistence.
