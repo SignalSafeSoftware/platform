@@ -132,10 +132,11 @@ def test_missing_department_insert_is_not_silently_accepted(session: Session) ->
         def get_active(self, _department_id: int) -> Department | None:
             return None
 
+    service = DepartmentService(
+        Missing(Department, session), PersonRepository(Person, session)
+    )
     with pytest.raises(RuntimeError, match="missing after insert"):
-        DepartmentService(
-            Missing(Department, session), PersonRepository(Person, session)
-        ).create_department(name="Missing")
+        service.create_department(name="Missing")
 
 
 def test_persisted_enum_display_contract() -> None:
@@ -155,8 +156,9 @@ def test_current_rejects_an_incompatible_host_projection(session: Session) -> No
         ) -> StatementQueryBuilder[Person]:
             return statement.select_columns(Person.id)
 
+    invalid = InvalidProjection(Person, session)
     with pytest.raises(TypeError, match="different model"):
-        InvalidProjection(Person, session).current(person.id)
+        invalid.current(person.id)
 
 
 def test_department_reads_and_assignment_preserve_host_scopes(session: Session) -> None:
