@@ -19,7 +19,9 @@ export function useTableContentHeight(enabled: boolean) {
             const grid = root.querySelector('.data-table-grid');
             if (!(grid instanceof HTMLElement)) return;
             const header = grid.querySelector('.ag-header');
-            const rows = grid.querySelector('.ag-center-cols-container');
+            const rows = grid.querySelector(
+                '.ag-center-cols-container, .ag-grid-scrolling-rows .ag-grid-scrolling-container',
+            );
             const scrollbar = grid.querySelector('.ag-body-horizontal-scroll');
             const frame = grid.querySelector('.ag-root-wrapper');
             const emptyState = grid.querySelector('.data-table-empty-state');

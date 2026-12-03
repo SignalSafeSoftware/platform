@@ -41,82 +41,89 @@ it('leaves disabled, absent, foreign and not-yet-visible table roots untouched',
     );
 });
 
-it('measures bounded body/empty-state heights, removes stale observers and cleans all layout state', async () => {
-    const observe = vi.fn(),
-        unobserve = vi.fn(),
-        disconnect = vi.fn();
-    let resized: () => void = () => {};
-    vi.stubGlobal(
-        'ResizeObserver',
-        class {
-            constructor(callback: () => void) {
-                resized = callback;
-            }
-            observe = observe;
-            unobserve = unobserve;
-            disconnect = disconnect;
-        },
-    );
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
-        this: HTMLElement,
-    ) {
-        return new DOMRect(
-            0,
-            0,
-            200,
-            this.classList.contains('ag-header')
-                ? 20
-                : this.classList.contains('ag-center-cols-container')
-                  ? 30
-                  : this.classList.contains('data-table-empty-state')
-                    ? 80
-                    : 5,
+it.each(['ag-center-cols-container', 'ag-grid-scrolling-container'])(
+    'measures %s body/empty-state heights, removes stale observers and cleans all layout state',
+    async (rowClass) => {
+        const observe = vi.fn(),
+            unobserve = vi.fn(),
+            disconnect = vi.fn();
+        let resized: () => void = () => {};
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(callback: () => void) {
+                    resized = callback;
+                }
+                observe = observe;
+                unobserve = unobserve;
+                disconnect = disconnect;
+            },
         );
-    });
-    function Host({
-        rows = true,
-        frame = true,
-        empty = true,
-        scrollbar = true,
-    }: {
-        rows?: boolean;
-        frame?: boolean;
-        empty?: boolean;
-        scrollbar?: boolean;
-    }) {
-        const root = useTableContentHeight(true);
-        return (
-            <div data-testid="root" ref={root}>
-                <div className="data-table-grid">
-                    <div className="ag-header" />
-                    {rows && <div className="ag-center-cols-container" />}
-                    {empty && <div className="data-table-empty-state" />}
-                    {scrollbar && <div className="ag-body-horizontal-scroll" />}
-                    {frame && (
-                        <div
-                            className="ag-root-wrapper"
-                            style={{ borderTopWidth: '1px', borderBottomWidth: '2px' }}
-                        />
-                    )}
+        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+            this: HTMLElement,
+        ) {
+            return new DOMRect(
+                0,
+                0,
+                200,
+                this.classList.contains('ag-header')
+                    ? 20
+                    : this.classList.contains(rowClass)
+                      ? 30
+                      : this.classList.contains('data-table-empty-state')
+                        ? 80
+                        : 5,
+            );
+        });
+        function Host({
+            rows = true,
+            frame = true,
+            empty = true,
+            scrollbar = true,
+        }: {
+            rows?: boolean;
+            frame?: boolean;
+            empty?: boolean;
+            scrollbar?: boolean;
+        }) {
+            const root = useTableContentHeight(true);
+            return (
+                <div data-testid="root" ref={root}>
+                    <div className="data-table-grid">
+                        <div className="ag-header" />
+                        {rows && (
+                            <div className="ag-grid-scrolling-rows">
+                                <div className={rowClass} />
+                            </div>
+                        )}
+                        {empty && <div className="data-table-empty-state" />}
+                        {scrollbar && <div className="ag-body-horizontal-scroll" />}
+                        {frame && (
+                            <div
+                                className="ag-root-wrapper"
+                                style={{ borderTopWidth: '1px', borderBottomWidth: '2px' }}
+                            />
+                        )}
+                    </div>
                 </div>
-            </div>
+            );
+        }
+        const view = render(<Host />),
+            root = view.getByTestId('root');
+        expect(root.style.getPropertyValue('--native-table-content-height')).toBe('108px');
+        expect(observe).toHaveBeenCalledTimes(4);
+        act(() => resized());
+        expect(observe).toHaveBeenCalledTimes(4);
+        view.rerender(<Host rows={false} empty={false} scrollbar={false} frame={false} />);
+        await waitFor(() =>
+            expect(root.style.getPropertyValue('--native-table-content-height')).toBe('68px'),
         );
-    }
-    const view = render(<Host />),
-        root = view.getByTestId('root');
-    expect(root.style.getPropertyValue('--native-table-content-height')).toBe('108px');
-    expect(observe).toHaveBeenCalledTimes(4);
-    act(() => resized());
-    expect(observe).toHaveBeenCalledTimes(4);
-    view.rerender(<Host rows={false} empty={false} scrollbar={false} frame={false} />);
-    await waitFor(() =>
-        expect(root.style.getPropertyValue('--native-table-content-height')).toBe('68px'),
-    );
-    expect(unobserve).toHaveBeenCalledTimes(3);
-    view.unmount();
-    expect(disconnect).toHaveBeenCalledOnce();
-    expect(root.style.getPropertyValue('--native-table-content-height')).toBe('');
-});
+        expect(unobserve).toHaveBeenCalledTimes(3);
+        view.unmount();
+        expect(disconnect).toHaveBeenCalledOnce();
+        expect(root.style.getPropertyValue('--native-table-content-height')).toBe('');
+    },
+);
 
 it('uses mutation/resize measurement even when ResizeObserver is unavailable', () => {
     vi.stubGlobal('ResizeObserver', undefined);
