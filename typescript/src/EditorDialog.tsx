@@ -1,5 +1,5 @@
 import { preserveDialogForPopup, useDialogFocusRestoration } from './dialogFocus.js';
-import { useCallback, useId, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useId, useState, type ReactNode } from 'react';
 import { DialogFooterContext } from './DialogFooter.js';
 import ModalModule from '#bootstrap/Modal';
 const Modal = ModalModule.default ?? ModalModule;
@@ -22,6 +22,7 @@ export function EditorDialog({
             return next;
         });
     }, []);
+    const footerContext = useMemo(() => ({ target, register }), [target, register]);
     return (
         <Modal
             onEscapeKeyDown={preserveDialogForPopup}
@@ -37,7 +38,7 @@ export function EditorDialog({
             <Modal.Header className="visually-hidden">
                 <Modal.Title id={id}>{title}</Modal.Title>
             </Modal.Header>
-            <DialogFooterContext.Provider value={{ target, register }}>
+            <DialogFooterContext.Provider value={footerContext}>
                 <Modal.Body>{children}</Modal.Body>
                 <Modal.Footer
                     ref={setTarget}

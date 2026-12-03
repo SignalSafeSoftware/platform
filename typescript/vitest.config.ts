@@ -3,6 +3,8 @@ export default defineConfig({
     oxc: { jsx: { runtime: 'automatic', development: false } },
     test: {
         environment: 'node',
+        maxWorkers: 2,
+        setupFiles: ['tests/setup.ts'],
         include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx', 'tests/**/*.test.mjs'],
         coverage: {
             provider: 'v8',

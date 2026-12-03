@@ -1,13 +1,17 @@
 {
-    "name": "platform-react-workspace",
-    "private": true,
-    "version": "0.0.0",
-    "workspaces": [
-        "typescript"
-    ],
-    "scripts": {
-        "build": "npm run build --workspace @signalsafe/platform-react",
-        "typecheck": "npm run typecheck --workspace @signalsafe/platform-react",
-        "test": "npm run test --workspace @signalsafe/platform-react"
-    }
+  "name": "platform-react-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "typescript"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @signalsafe/platform-react",
+    "typecheck": "npm run typecheck --workspace @signalsafe/platform-react",
+    "test": "npm run test --workspace @signalsafe/platform-react --"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
 }

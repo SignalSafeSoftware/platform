@@ -1,6 +1,8 @@
-import { act, create } from 'react-test-renderer';
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+afterEach(cleanup);
 import { AccountFormFields, type AccountField } from '../src/AccountFormFields.js';
 
 it('renders field-owned labels, errors, limits and browser completion metadata', () => {
@@ -39,9 +41,7 @@ it('renders field-owned labels, errors, limits and browser completion metadata',
     expect(html).toContain('type="text"');
 });
 it('focuses the first invalid field once validation finishes and cleans input references', async () => {
-    const first = vi.fn(),
-        second = vi.fn(),
-        change = vi.fn();
+    const change = vi.fn();
     const fields = (error?: string): readonly AccountField[] => [
         {
             name: 'first',
@@ -53,32 +53,19 @@ it('focuses the first invalid field once validation finishes and cleans input re
         },
         { name: 'second', label: 'Second', value: '', maxLength: 20, onChange: change },
     ];
-    let view: ReturnType<typeof create> | undefined;
-    await act(() => {
-        view = create(<AccountFormFields fields={fields()} validationAttempt={0} />, {
-            createNodeMock: (element) => ({
-                focus: element.props.name === 'first' ? first : second,
-            }),
-        });
-    });
-    if (!view) throw new Error('Renderer did not mount');
-    const mounted = view;
-    await act(() =>
-        mounted.update(
-            <AccountFormFields fields={fields('Invalid')} validationAttempt={1} validating />,
-        ),
+    const view = render(<AccountFormFields fields={fields()} validationAttempt={0} />);
+    const first = vi.spyOn(screen.getByLabelText('First'), 'focus');
+    const second = vi.spyOn(screen.getByLabelText('Second'), 'focus');
+    view.rerender(
+        <AccountFormFields fields={fields('Invalid')} validationAttempt={1} validating />,
     );
     expect(first).not.toHaveBeenCalled();
-    await act(() =>
-        mounted.update(<AccountFormFields fields={fields('Invalid')} validationAttempt={1} />),
-    );
+    view.rerender(<AccountFormFields fields={fields('Invalid')} validationAttempt={1} />);
     expect(first).toHaveBeenCalledTimes(1);
     expect(second).not.toHaveBeenCalled();
-    await act(() =>
-        mounted.update(<AccountFormFields fields={fields('Invalid')} validationAttempt={1} />),
-    );
+    view.rerender(<AccountFormFields fields={fields('Invalid')} validationAttempt={1} />);
     expect(first).toHaveBeenCalledTimes(1);
-    await act(() => mounted.update(<AccountFormFields fields={fields()} validationAttempt={2} />));
+    view.rerender(<AccountFormFields fields={fields()} validationAttempt={2} />);
     expect(first).toHaveBeenCalledTimes(1);
-    await act(() => mounted.unmount());
+    view.unmount();
 });

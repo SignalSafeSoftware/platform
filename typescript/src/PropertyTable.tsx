@@ -53,9 +53,8 @@ export function PropertyTable({
                             <div className="property-table-header d-flex align-items-center justify-content-between gap-3">
                                 <span>{title}</span>
                                 {(edit || headerActions || (actions?.length ?? 0) > 0) && (
-                                    <div
+                                    <fieldset
                                         className="btn-group property-table-actions"
-                                        role="group"
                                         aria-label={`${title} actions`}
                                     >
                                         <PropertyHeaderActionContext.Provider value={true}>
@@ -65,7 +64,7 @@ export function PropertyTable({
                                             <PropertyActionButton key={action.label} {...action} />
                                         ))}
                                         {edit && <PropertyActionButton icon="edit" {...edit} />}
-                                    </div>
+                                    </fieldset>
                                 )}
                             </div>
                         </th>
@@ -89,17 +88,16 @@ export function PropertyRow({
                 {(actions?.length ?? 0) > 0 ? (
                     <div className="d-flex align-items-center gap-2">
                         <span>{children}</span>
-                        <span className="signalsafe-data-table">
-                            <span
+                        <div className="signalsafe-data-table">
+                            <fieldset
                                 className="data-table-row-actions"
-                                role="group"
                                 aria-label={`${typeof label === 'string' ? label : 'Field'} actions`}
                             >
                                 {actions?.map((action) => (
                                     <IconButton key={action.label} {...action} />
                                 ))}
-                            </span>
-                        </span>
+                            </fieldset>
+                        </div>
                     </div>
                 ) : (
                     children
