@@ -13,9 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text())["project"]
 VERSION = PROJECT["version"]
 DISTRIBUTION = PROJECT["name"].replace("-", "_")
-ARTIFACTS = Path(
-    os.environ.get("PLATFORM_ARTIFACT_DIRECTORY", str(ROOT / "python/dist"))
-)
+ARTIFACTS = Path(os.environ.get("PLATFORM_ARTIFACT_DIRECTORY", str(ROOT / "python/dist")))
 wheel = ARTIFACTS / f"{DISTRIBUTION}-{VERSION}-py3-none-any.whl"
 with zipfile.ZipFile(wheel) as package:
     assert "platform_core/py.typed" in package.namelist()
