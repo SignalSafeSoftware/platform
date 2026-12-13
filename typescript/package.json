@@ -126,7 +126,7 @@
         "formik": "2.4.9",
         "jsdom": "31.0.1",
         "oxfmt": "0.82.0",
-        "oxlint": "1.93.0",
+        "oxlint": "1.97.0",
         "react": "19.3.1",
         "react-bootstrap": "2.10.10",
         "react-dom": "19.3.1",
