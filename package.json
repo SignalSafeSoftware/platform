@@ -11,7 +11,7 @@
         "test": "npm run test --workspace @signalsafe/platform-core"
     },
     "devDependencies": {
-        "@vitest/coverage-v8": "5.1.0",
-        "vitest": "5.1.0"
+        "@vitest/coverage-v8": "5.1.2",
+        "vitest": "5.1.2"
     }
 }
