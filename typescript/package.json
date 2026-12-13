@@ -49,7 +49,7 @@
         "pack:dry-run": "npm pack --dry-run --ignore-scripts"
     },
     "devDependencies": {
-        "oxfmt": "0.78.0",
+        "oxfmt": "0.82.0",
         "oxlint": "1.93.0",
         "typescript": "7.0.2"
     },
