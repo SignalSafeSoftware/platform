@@ -1,5 +1,5 @@
 # platform-core TypeScript
 
-Version 0.1.1 is the verified maintenance candidate. The prior version 0.1.0 is publicly available on npm; publication of this new version uses the existing immutable `ts-v0.1.1` tag workflow after the combined checks and review. See [usage and boundaries](docs/README.md) and [current reconciliation](../docs/release-reconciliation-2026-11-15.md).
+The 0.1.3 release supplies framework-independent profile form values, invitation expiry, native text validation, operation identifiers and exact microsecond timestamp comparison. Use the direct owning exports `/profiles`, `/invitations`, `/nativeText`, `/operationId` and `/timestampMicros`.
 
-Public exports and compatibility ranges remain unchanged. Hosts own their state, transport, permissions and product rules.
+Hosts own state, transport, permissions, persistence and product validation policy. This package depends on neither React nor learning-core. See [usage and boundaries](docs/README.md). No publication or host adoption is implied.

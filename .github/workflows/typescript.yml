@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   checks:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -19,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+      - name: Use the owning npm version
+        run: npm install --global npm@11.21.2 --ignore-scripts
       - run: npm ci --ignore-scripts
       - run: npm run typecheck --workspace @signalsafe/platform-core
       - run: npm run lint --workspace @signalsafe/platform-core
@@ -74,6 +77,7 @@ jobs:
       id-token: write
     needs: checks
     if: inputs.publish
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

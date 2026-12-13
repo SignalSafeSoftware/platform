@@ -9,14 +9,11 @@ from sqlalchemy import (
     ForeignKey,
     String,
 )
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlphilosophy.audit.model import (
     CreatedTimestampModel,
-    SoftDeleteModel,
     SoftDeleteTimestampModel,
 )
-from sqlphilosophy.types import JSONValue
 
 from platform_core.models.base import PlatformContract
 
@@ -27,50 +24,12 @@ class DepartmentModel(SoftDeleteTimestampModel, PlatformContract):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
     deleted_by_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("management_profile.id"), nullable=True
+        BigInteger, ForeignKey("management_person.id", use_alter=True), nullable=True
     )
 
     name: Mapped[str] = mapped_column(String(120))
 
     external_id: Mapped[str] = mapped_column(String(120))
-
-
-class ProfileModel(SoftDeleteModel, PlatformContract):
-    __abstract__ = True
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-
-    deleted_by_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("management_profile.id"), nullable=True
-    )
-
-    kind: Mapped[str] = mapped_column(String(20))
-
-    user_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("management_user.id"), nullable=True
-    )
-
-    department_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("management_department.id"), nullable=True
-    )
-
-    title: Mapped[str] = mapped_column(String(120))
-
-    status: Mapped[str] = mapped_column(String(10))
-
-    area: Mapped[JSONValue | None] = mapped_column(JSONB, nullable=True)
-
-    email: Mapped[str] = mapped_column(String(254))
-
-    first_name: Mapped[str] = mapped_column(String(150))
-
-    last_name: Mapped[str] = mapped_column(String(150))
-
-    token: Mapped[str | None] = mapped_column(String(64), nullable=True)
-
-    expiration: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
 
 
 class SignupInvitationModel(CreatedTimestampModel, PlatformContract):

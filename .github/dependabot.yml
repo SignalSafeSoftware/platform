@@ -8,6 +8,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      vitest:
+        patterns:
+        - vitest
+        - '@vitest/*'
   - package-ecosystem: uv
     directory: /python
     schedule:

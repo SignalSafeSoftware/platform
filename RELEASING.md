@@ -1,5 +1,14 @@
 # Releases
 
+## Platform 0.1.3 npm and 0.6.0 Python
+
+These independently versioned releases use immutable `ts-v0.1.3` and `py-v0.6.0` tags on the reviewed merge commit after every required PR and main check passes. No application deployment is part of either workflow.
+
+Python 0.6.0 deliberately requires SQL Philosophy `>=0.4,<0.5`; the earlier 0.3.6 compatibility cohort does not satisfy this breaking release. The minimum cohort uses SQL Philosophy 0.4.0 and SQLAlchemy 2.1.10; the latest cohort resolves within `>=0.4,<0.5` and `>=2.1.10,<2.2`. The SQLAlchemy minimum includes the maintained fix for GHSA-r8f3-r58r-x62g; SQL Philosophy 0.4.0 already excludes the 2.0 series through its dependency contract. Keep both complete Python 3.12–3.15 matrices, disposable PostgreSQL, strict types/lint/format, installed artifacts and unchanged 100% coverage gates. Preserve the retired API and retained-history guidance in `python/docs/README.md`.
+
+TypeScript 0.1.3 has no runtime package dependencies. Publish it before learning-core 0.2.0 and learning-react 0.3.0, which consume its new direct helpers. Platform-react 0.4.0 no longer declares a platform-core peer; use each consumer's actual manifest as the dependency authority. Verify the registry tarball's runtime/declarations against the reviewed source and record its registry integrity before host adoption.
+
+
 ## Current npm publishing: GitHub Actions OIDC
 
 The npm package `@signalsafe/platform-core` uses trusted publishing from
@@ -9,8 +18,7 @@ Publishing jobs use GitHub-hosted runners, Node 24, npm 11.21.2 and scoped
 `id-token: write` permission. Reusable workflow callers also grant this permission.
 No `NPM_TOKEN` publishing secret or `npm whoami` precheck is required.
 
-For this migration, release `0.1.2` with immutable tag `ts-v0.1.2`
-after the migration PR and all required checks pass. Publish only through the
+The earlier authentication migration released `0.1.2` with immutable tag `ts-v0.1.2`. For current releases, wait for the release PR and all required checks. Publish only through the
 workflow after merging the reviewed commit; do not move an existing release tag.
 Existing quality gates, package smoke checks and approved-archive checks remain
 required wherever configured. Python releases and dependency-install credentials
@@ -22,6 +30,8 @@ connection must publish within npm's two-day validation window. Retain existing
 token access until OIDC publishing is verified; disabling token publishing and
 removing unused secrets is a separate follow-up. Never log credentials or OIDC tokens.
 
+
+## Historical pre-0.6 release preparation
 
 Publish npm from typescript/ using a matching ts-v<version> tag; core Python packages publish from python/ using py-v<version>. Registry versions are independent. No publication is authorized by extraction work.
 Run both language checks and installed artifact tests before release. Publish the TypeScript platform-core package before platform-react, which declares it as a peer. Learning-react has no core dependency or core publication ordering requirement. Python distributions release independently from npm. Replace local pilot artifacts with registry versions only after the requested packages and dependencies are published.

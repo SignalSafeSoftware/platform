@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/platform-core",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -22,6 +22,18 @@
         "./invitations": {
             "types": "./dist/invitations.d.ts",
             "import": "./dist/invitations.js"
+        },
+        "./nativeText": {
+            "types": "./dist/nativeText.d.ts",
+            "import": "./dist/nativeText.js"
+        },
+        "./operationId": {
+            "types": "./dist/operationId.d.ts",
+            "import": "./dist/operationId.js"
+        },
+        "./timestampMicros": {
+            "types": "./dist/timestampMicros.d.ts",
+            "import": "./dist/timestampMicros.js"
         }
     },
     "publishConfig": {
@@ -37,8 +49,8 @@
         "pack:dry-run": "npm pack --dry-run --ignore-scripts"
     },
     "devDependencies": {
-        "oxfmt": "0.78.0",
-        "oxlint": "1.93.0",
+        "oxfmt": "0.82.0",
+        "oxlint": "1.97.0",
         "typescript": "7.0.2"
     },
     "engines": {

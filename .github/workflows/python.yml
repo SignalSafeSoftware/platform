@@ -15,17 +15,20 @@ defaults:
     working-directory: python
 jobs:
   checks:
-    name: ${{ matrix.cohort.repository == '0.4.0' && 'checks' || 'legacy checks' }} (${{ matrix.python }})
+    name: ${{ matrix.cohort.profile == 'minimum' && 'checks' || 'latest checks' }} (${{ matrix.python }})
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python: ["3.12", "3.13", "3.14", "3.15"]
         cohort:
-          - repository: "0.3.6"
-            orm: "2.0.58"
-          - repository: "0.4.0"
-            orm: "2.1.9"
+          - profile: "minimum"
+            repository: "==0.4.0"
+            orm: "==2.1.10"
+          - profile: "latest"
+            repository: ">=0.4,<0.5"
+            orm: ">=2.1.10,<2.2"
     services:
       postgres:
         image: postgres:17
@@ -46,11 +49,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
       - run: uv sync --frozen --group dev --no-build --no-install-project
       - name: Verify the supported repository and ORM cohort
         run: |
-          uv pip install --python .venv/bin/python --only-binary=:all: "sqlphilosophy==${{ matrix.cohort.repository }}" "sqlalchemy==${{ matrix.cohort.orm }}"
+          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "sqlphilosophy${{ matrix.cohort.repository }}" "sqlalchemy${{ matrix.cohort.orm }}"
           uv pip check --python .venv/bin/python
       - run: .venv/bin/ruff check src tests ../scripts
       - run: .venv/bin/ruff format --check src tests ../scripts
@@ -60,7 +63,7 @@ jobs:
       - run: .venv/bin/python ../scripts/check_python_artifact.py
       - run: git diff --check
       - name: Normalize Cobertura source paths without changing hits
-        if: matrix.python == '3.12' && matrix.cohort.repository == '0.4.0'
+        if: matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
         run: |
           .venv/bin/python - <<'PYCODE'
           from pathlib import Path
@@ -103,7 +106,7 @@ jobs:
           (root / 'coverage/python-revision.txt').write_text(os.environ['GITHUB_SHA'] + '\n')
           PYCODE
       - name: Upload exact-SHA coverage
-        if: matrix.python == '3.12' && matrix.cohort.repository == '0.4.0'
+        if: matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
         uses: actions/upload-artifact@v7
         with:
           name: coverage-python-${{ github.sha }}
@@ -115,6 +118,7 @@ jobs:
   publish:
     needs: checks
     if: inputs.publish
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     environment: pypi
     steps:
@@ -122,7 +126,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
       - run: |
           python - <<'PYCODE'
           import os,tomllib
