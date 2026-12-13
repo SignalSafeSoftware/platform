@@ -37,7 +37,6 @@ export function checkReactPeers(
         {
           cwd: root,
           encoding: "utf8",
-          env: { ...process.env, npm_config_cache: join(temporary, "pack-cache") },
         },
       ),
     );
@@ -63,7 +62,7 @@ export function checkReactPeers(
             "@types/node": "24.13.3",
             typescript: manifest.devDependencies.typescript,
             "@testing-library/react": "16.3.3",
-            jsdom: "30.1.3",
+            jsdom: "31.2.0",
             vitest: "5.0.5",
             vite: "8.3.8",
           },
@@ -75,7 +74,6 @@ export function checkReactPeers(
         {
           cwd: consumer,
           stdio: "pipe",
-          env: { ...process.env, npm_config_cache: join(temporary, "consumer-cache") },
         },
       );
       const localRequire = createRequire(join(consumer, "package.json"));
