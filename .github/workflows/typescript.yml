@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+      - name: Use the owning npm version
+        run: npm install --global npm@11.21.2 --ignore-scripts
       - run: npm ci --ignore-scripts
       - run: npm run typecheck --workspace @signalsafe/platform-core
       - run: npm run lint --workspace @signalsafe/platform-core

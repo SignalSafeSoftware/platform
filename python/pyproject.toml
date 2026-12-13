@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=84.2.1,<85", "wheel>=0.46,<1"]
+requires = ["setuptools>=84.2.1,<85", "wheel>=0.46.2,<1"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "signalsafe-platform-core"
@@ -8,7 +8,7 @@ description = "Shared platform-core domain services and repositories"
 readme = "README.md"
 requires-python = ">=3.12,<4"
 license = "MIT"
-dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.4,<0.5", "sqlalchemy>=2,<3"]
+dependencies = ["servicephilosophy>=0.1.2,<0.2", "sqlphilosophy>=0.4,<0.5", "sqlalchemy>=2.1.10,<3"]
 [dependency-groups]
 dev = [
   "build>=1.6.1,<2",
