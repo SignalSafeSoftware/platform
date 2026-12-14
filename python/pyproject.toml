@@ -17,6 +17,8 @@ dev = [
   "pytest-cov>=6,<8",
   "psycopg2-binary>=2.9,<3",
   "ruff>=0.12,<1",
+  "setuptools>=84.2.1,<85",
+  "wheel>=0.46.2,<1",
 ]
 [tool.setuptools.packages.find]
 where = ["src"]

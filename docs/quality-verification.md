@@ -52,6 +52,14 @@ strict mypy, full branch coverage, wheel/sdist builds and installed-artifact
 assertions remain required. Persistence tests use an explicitly disposable
 PostgreSQL database and preserve caller-owned transactions.
 
+Setuptools and wheel are explicit locked development dependencies with the same
+bounds as the declared PEP 517 requirements. All CI and release builds use
+`python -m build --no-isolation`, so both sdist and wheel construction use the
+audited installed toolchain rather than resolving an unrecorded isolated graph.
+The minimum cohort also builds with setuptools 84.2.1 and wheel 0.46.2; the latest
+cohort audits and builds with the latest supported versions. The release lane
+uses the frozen lock. Build checks still reject unmet PEP 517 requirements.
+
 The separate audit inventories every registry version and every artifact hash
 in `python/uv.lock`, the full npm production/development/optional/peer graph, and
 the hash-pinned shared checker tool. No severity threshold hides lower-severity
