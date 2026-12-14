@@ -1,13 +1,6 @@
 name: Python
 on:
   workflow_call:
-    inputs:
-      publish:
-        type: boolean
-        default: false
-    secrets:
-      PYPI_API_TOKEN:
-        required: false
 permissions:
   contents: read
 defaults:
@@ -85,25 +78,3 @@ jobs:
             coverage/python-revision.txt
           if-no-files-found: error
           retention-days: 3
-  publish:
-    needs: checks
-    if: inputs.publish
-    timeout-minutes: 20
-    runs-on: ubuntu-latest
-    environment: pypi
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-      - name: Require the verified default revision and release version
-        run: |
-          git fetch --no-tags origin main
-          python3 ../scripts/ci_quality.py python-release
-      - run: uv sync --frozen --group dev --no-build --no-install-project && .venv/bin/python -m build --no-isolation
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
-        with:
-          packages-dir: python/dist/
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          attestations: false

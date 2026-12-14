@@ -30,6 +30,32 @@ connection must publish within npm's two-day validation window. Retain existing
 token access until OIDC publishing is verified; disabling token publishing and
 removing unused secrets is a separate follow-up. Never log credentials or OIDC tokens.
 
+## Python publishing: GitHub Actions OIDC
+
+The `signalsafe-platform-core` publisher runs directly in `ci.yml`, job
+`publish-python`, on a GitHub-hosted runner with `environment: pypi` and job-scoped
+`id-token: write`. Its PyPI trusted publisher must match owner
+`SignalSafeSoftware`, repository `platform-core`, workflow filename `ci.yml` and
+environment `pypi`. PyPI does not support a reusable workflow as the trusted
+publisher, so `python.yml` owns the reusable checks and `ci.yml` owns publication.
+The npm connection also uses its calling workflow identity, `ci.yml`.
+
+Python publication still requires a matching immutable `py-v<version>` tag on the
+fetched current default revision, successful checks for both languages and all
+supported Python cohorts, complete advisory/Sonar/native coverage qualification,
+and the frozen-lock, non-isolated release build. Pull requests, ordinary main
+pushes, manual check runs and `ts-v*` tags do not publish Python distributions.
+The PyPA action obtains short-lived credentials through OIDC; no
+`PYPI_API_TOKEN` is declared, forwarded or used by these workflows. Dependency
+installation credentials remain separate. Existing registry credentials are not
+revoked by this source migration.
+
+Verify the registry-side trusted connection separately. A successful check-only
+run or skipped publish job establishes no authentication proof. After an
+explicitly authorized release, verify the successful OIDC publisher and downloaded
+wheel/sdist identities before recording end-to-end publication as verified. This
+migration does not change package versions, create tags or authorize publication.
+
 
 ## Historical pre-0.6 release preparation
 
