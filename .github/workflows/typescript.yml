@@ -17,6 +17,8 @@ jobs:
         node: ["22", "24"]
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -37,31 +39,8 @@ jobs:
         if: matrix.node == '24'
         run: |
           node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import { execFileSync } from 'node:child_process';
-          import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-          import path from 'node:path';
-          const root = realpathSync(process.cwd());
-          assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
-          const reports = [["typescript/coverage/lcov.info", "typescript"]];
-          for (const [filename, workspace] of reports) {
-            const original = readFileSync(filename, 'utf8').split('\n');
-            let sources = 0;
-            const normalized = original.map((line) => {
-              if (!line.startsWith('SF:')) return line;
-              const resolved = realpathSync(path.resolve(root, workspace, line.slice(3)));
-              const relative = path.relative(root, resolved);
-              assert.ok(relative && !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
-              assert.ok(existsSync(resolved));
-              sources += 1;
-              return `SF:${relative.split(path.sep).join('/')}`;
-            });
-            assert.ok(sources > 0, `${filename} contains no source records`);
-            assert.deepEqual(normalized.filter((line) => !line.startsWith('SF:')), original.filter((line) => !line.startsWith('SF:')));
-            writeFileSync(filename, normalized.join('\n'));
-          }
-          mkdirSync('coverage', { recursive: true });
-          writeFileSync('coverage/typescript-revision.txt', `${process.env.GITHUB_SHA}\n`);
+          import { normalizeCoverage } from './scripts/ci.mjs';
+          normalizeCoverage(process.cwd(), process.env.GITHUB_SHA);
           NODE
       - name: Upload exact-SHA coverage
         if: matrix.node == '24'
@@ -70,6 +49,7 @@ jobs:
           name: coverage-typescript-${{ github.sha }}
           path: |
             typescript/coverage/lcov.info
+            typescript/coverage/configuration.lcov
             coverage/typescript-revision.txt
           if-no-files-found: error
           retention-days: 3
@@ -83,17 +63,25 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
       - name: Install npm with trusted publishing support
         run: npm install --global npm@11.21.2 --ignore-scripts
-      - run: |
+      - env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
           node --input-type=module - <<'JS'
           import {readFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {verifyRelease} from './scripts/ci.mjs';
           const {version}=JSON.parse(readFileSync('typescript/package.json','utf8'));
-          if(process.env.GITHUB_REF_NAME !== `ts-v${version}`) throw new Error('Release tag/version mismatch');
+          const current=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+          const remote=execFileSync('git',['rev-parse',`origin/${process.env.DEFAULT_BRANCH}`],{encoding:'utf8'}).trim();
+          verifyRelease(process.env.GITHUB_REF_NAME,version,current,remote);
           JS
       - run: npm ci --ignore-scripts && npm run build
       - run: npm publish --access public --ignore-scripts

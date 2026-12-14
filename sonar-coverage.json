@@ -1,0 +1,17 @@
+{
+  "reports": [
+    "typescript/coverage/lcov.info",
+    "typescript/coverage/configuration.lcov",
+    "coverage/sonar-policy.xml"
+  ],
+  "nonExecutable": {
+    "typescript/src/passwords.ts": "Host-owned password draft interfaces only; no executable statements.",
+    "typescript/src/LayoutTypes.ts": "Breadcrumb interface only; no executable statements."
+  },
+  "testHarnesses": {
+    "scripts/fixtures/react-peer-consumer.tsx": "Installed artifact UI integration test fixture; rendered only in disposable peer consumer projects, never package/runtime code.",
+    "scripts/fixtures/bootstrap-provider-consumer.jsx": "Installed Bootstrap provider-context integration test fixture bundled only in disposable consumer projects.",
+    "scripts/fixtures/check-bootstrap-provider.mjs": "Consumer assertion entrypoint checks one shared BootstrapConfigContext across the actual bundled peer artifact; test harness only.",
+    "scripts/fixtures/css-loader.mjs": "Test-only Node loader allows the packed-artifact export test to import CSS resources; not a build or shipped runtime loader."
+  }
+}
