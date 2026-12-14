@@ -1,11 +1,13 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const revision = '1234567890abcdef1234567890abcdef12345678';
-vi.mock('node:child_process', () => ({ execFileSync: () => `${revision}\n` }));
+const commands = vi.hoisted(() => ({ git: vi.fn() }));
+vi.mock('node:child_process', () => ({ execFileSync: commands.git }));
 const roots = [];
+beforeEach(() => commands.git.mockReset().mockReturnValue(`${revision}\n`));
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
 function fixture(source = 'src/component.ts') {
     const root = mkdtempSync(join(tmpdir(), 'platform-ci-'));
@@ -25,6 +27,10 @@ it('normalizes both native reports without changing coverage counters and seals 
     const { normalizeCoverage } = await import('../../scripts/ci.mjs');
     const root = fixture();
     normalizeCoverage(root, revision);
+    expect(commands.git).toHaveBeenCalledExactlyOnceWith('/usr/bin/git', ['rev-parse', 'HEAD'], {
+        cwd: root,
+        encoding: 'utf8',
+    });
     for (const name of ['lcov.info', 'configuration.lcov']) {
         expect(readFileSync(join(root, 'typescript/coverage', name), 'utf8')).toBe(
             'SF:typescript/src/component.ts\nDA:1,1\nend_of_record\n',

@@ -14,6 +14,10 @@ The covered CI helper normalizes source paths without changing any hit counters
 and seals the actual checkout revision. The shared Sonar verifier has its own
 100% branch-covered suite and is indexed as authored Python code.
 
+The CI normalization helper invokes `/usr/bin/git` directly on the owning Ubuntu
+runner (also available for local macOS verification), so its revision seal does
+not depend on executable lookup through `PATH`.
+
 `sonar-coverage.json` inventories all tracked executable JS, TS and Python inputs.
 The password and layout contract interfaces have no executable statements.
 Consumer fixture files are test harnesses, with specific ownership reasons in

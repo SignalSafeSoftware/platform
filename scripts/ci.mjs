@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 export function normalizeCoverage(root, revision) {
-  assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), revision);
+  assert.equal(execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), revision);
   const actualRoot = realpathSync(root);
   for (const filename of ['lcov.info', 'configuration.lcov']) {
     const report = path.join(actualRoot, 'typescript/coverage', filename);
