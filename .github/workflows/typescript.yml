@@ -1,88 +1,165 @@
 name: TypeScript
 on:
-  workflow_call:
-    inputs:
-      publish:
-        type: boolean
-        default: false
+    workflow_call:
+        inputs:
+            publish:
+                type: boolean
+                default: false
 permissions:
-  contents: read
+    contents: read
 jobs:
-  checks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ["22", "24"]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node }}
-      - run: npm install --global --ignore-scripts npm@11.21.2
-      - run: npm ci --ignore-scripts
-      - name: Check strict types
-        timeout-minutes: 5
-        run: npm run typecheck --workspace @signalsafe/platform-react
-      - run: npm run lint --workspace @signalsafe/platform-react
-      - run: npm run format:check --workspace @signalsafe/platform-react
-      - run: npm run test:coverage --workspace @signalsafe/platform-react
-      - run: npm run build
-      - run: npm run pack:dry-run --workspace @signalsafe/platform-react
-      - run: node scripts/check_npm_artifact.mjs
-      - run: node scripts/check_react_peers.mjs
-      - run: git diff --check
-      - name: Normalize coverage source paths without changing hits
-        if: matrix.node == '24'
-        run: |
-          node --input-type=module <<'NODE'
-          import { normalizeCoverage } from './scripts/ci.mjs';
-          normalizeCoverage(process.cwd(), process.env.GITHUB_SHA);
-          NODE
-      - name: Upload exact-SHA coverage
-        if: matrix.node == '24'
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-typescript-${{ github.sha }}
-          path: |
-            typescript/coverage/lcov.info
-            typescript/coverage/configuration.lcov
-            coverage/typescript-revision.txt
-          if-no-files-found: error
-          retention-days: 3
-  publish:
-    permissions:
-      contents: read
-      id-token: write
-    needs: checks
-    if: inputs.publish
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          registry-url: https://registry.npmjs.org
-      - name: Install npm with trusted publishing support
-        run: npm install --global npm@11.21.2 --ignore-scripts
-      - env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          node --input-type=module - <<'JS'
-          import {readFileSync} from 'node:fs';
-          import {execFileSync} from 'node:child_process';
-          import {verifyRelease} from './scripts/ci.mjs';
-          const {version}=JSON.parse(readFileSync('typescript/package.json','utf8'));
-          const current=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-          const remote=execFileSync('git',['rev-parse',`origin/${process.env.DEFAULT_BRANCH}`],{encoding:'utf8'}).trim();
-          verifyRelease(process.env.GITHUB_REF_NAME,version,current,remote);
-          JS
-      - run: npm ci --ignore-scripts && npm run build
-      - run: npm publish --access public --ignore-scripts
-        working-directory: typescript
+    checks:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        strategy:
+            fail-fast: false
+            matrix:
+                node: ['22', '24']
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Enforce OIDC publication source policy
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --policy .github/publishing-policy.json
+                  --repository '${{ github.repository }}'
+            - name: Validate observed publisher configuration (snapshot only)
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}' --configuration-only
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node }}
+            - run: npm install --global --ignore-scripts npm@11.21.2
+            - run: npm ci --ignore-scripts
+            - name: Check strict types
+              timeout-minutes: 5
+              run: npm run typecheck --workspace @signalsafe/platform-react
+            - run: npm run lint --workspace @signalsafe/platform-react
+            - run: npm run format:check --workspace @signalsafe/platform-react
+            - run: npm run test:coverage --workspace @signalsafe/platform-react
+            - run: npm run build
+            - run: npm run pack:dry-run --workspace @signalsafe/platform-react
+            - run: node scripts/check_npm_artifact.mjs
+            - run: node scripts/check_react_peers.mjs
+            - run: git diff --check
+            - name: Normalize coverage source paths without changing hits
+              if: matrix.node == '24'
+              run: |
+                  node --input-type=module <<'NODE'
+                  import { normalizeCoverage } from './scripts/ci.mjs';
+                  normalizeCoverage(process.cwd(), process.env.GITHUB_SHA);
+                  NODE
+            - name: Upload exact-SHA coverage
+              if: matrix.node == '24'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: coverage-typescript-${{ github.sha }}
+                  path: |
+                      typescript/coverage/lcov.info
+                      typescript/coverage/configuration.lcov
+                      coverage/typescript-revision.txt
+                  if-no-files-found: error
+                  retention-days: 3
+    publish:
+        permissions:
+            contents: read
+            id-token: write
+        needs:
+            - checks
+            - publishing-policy
+            - publishing-inventory
+        if: (inputs.publish) && needs.publishing-policy.result == 'success' && needs.publishing-inventory.result == 'success'
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '24'
+                  registry-url: https://registry.npmjs.org
+            - name: Install npm with trusted publishing support
+              run: npm install --global npm@11.21.2 --ignore-scripts
+            - env:
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: |
+                  node --input-type=module - <<'JS'
+                  import {readFileSync} from 'node:fs';
+                  import {execFileSync} from 'node:child_process';
+                  import {verifyRelease} from './scripts/ci.mjs';
+                  const {version}=JSON.parse(readFileSync('typescript/package.json','utf8'));
+                  const current=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+                  const remote=execFileSync('git',['rev-parse',`origin/${process.env.DEFAULT_BRANCH}`],{encoding:'utf8'}).trim();
+                  verifyRelease(process.env.GITHUB_REF_NAME,version,current,remote);
+                  JS
+            - run: npm ci --ignore-scripts && npm run build
+            - run: npm publish --access public --ignore-scripts
+              working-directory: typescript
+
+    publishing-policy:
+        name: OIDC publishing source policy
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Enforce OIDC publication source policy
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --policy .github/publishing-policy.json
+                  --repository '${{ github.repository }}'
+            - name: Validate observed publisher configuration (snapshot only)
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}' --configuration-only
+    publishing-inventory:
+        name: Fresh reviewed publisher inventory
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Require fresh complete publisher inventory
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}'
+        needs:
+            - publishing-policy
+        if: "!cancelled() && needs.publishing-policy.result == 'success' && ((inputs.publish))"
