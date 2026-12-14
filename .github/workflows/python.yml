@@ -26,9 +26,15 @@ jobs:
           - profile: "minimum"
             repository: "==0.4.0"
             orm: "==2.1.10"
+            service: "==0.1.2"
+            builder: "==84.2.1"
+            wheel: "==0.46.2"
           - profile: "latest"
             repository: ">=0.4,<0.5"
-            orm: ">=2.1.10,<2.2"
+            orm: ">=2.1.10,<3"
+            service: ">=0.1.2,<0.2"
+            builder: ">=84.2.1,<85"
+            wheel: ">=0.46.2,<1"
     services:
       postgres:
         image: postgres:17
@@ -51,60 +57,24 @@ jobs:
           python-version: ${{ matrix.python }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
       - run: uv sync --frozen --group dev --no-build --no-install-project
-      - name: Verify the supported repository and ORM cohort
+      - name: Verify the supported runtime and build-tool cohort
         run: |
-          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "sqlphilosophy${{ matrix.cohort.repository }}" "sqlalchemy${{ matrix.cohort.orm }}"
+          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "sqlphilosophy${{ matrix.cohort.repository }}" "sqlalchemy${{ matrix.cohort.orm }}" "servicephilosophy${{ matrix.cohort.service }}" "setuptools${{ matrix.cohort.builder }}" "wheel${{ matrix.cohort.wheel }}"
           uv pip check --python .venv/bin/python
+      - name: Audit the actual supported dependency cohort
+        run: |
+          site_packages="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+          uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --progress-spinner off --path "$site_packages"
       - run: .venv/bin/ruff check src tests ../scripts
       - run: .venv/bin/ruff format --check src tests ../scripts
       - run: .venv/bin/mypy src tests ../scripts
       - run: .venv/bin/python -m pytest --cov --cov-branch --cov-report=xml --cov-report=term-missing
-      - run: .venv/bin/python -m build
+      - run: .venv/bin/python -m build --no-isolation
       - run: .venv/bin/python ../scripts/check_python_artifact.py
       - run: git diff --check
       - name: Normalize Cobertura source paths without changing hits
         if: matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
-        run: |
-          .venv/bin/python - <<'PYCODE'
-          from pathlib import Path
-          import os
-          import subprocess
-          import xml.etree.ElementTree as ET
-
-          workspace = Path.cwd()
-          root = workspace.parent.resolve()
-          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['GITHUB_SHA']
-          for filename in ['python/coverage.xml']:
-              report = root / filename
-              tree = ET.parse(report)
-              document = tree.getroot()
-              sources = document.find('sources')
-              assert sources is not None
-              bases = [workspace, root, *(workspace / (item.text or '') for item in sources)]
-              classes = document.findall('.//class')
-              assert classes
-              before = [(element.tag, dict(element.attrib), element.text) for element in document.iter() if element.tag not in {'sources', 'source'}]
-              for item in classes:
-                  candidates = set()
-                  for base in bases:
-                      candidate = (base / item.attrib['filename']).resolve()
-                      if candidate.is_file() and candidate.is_relative_to(root):
-                          candidates.add(candidate)
-                  assert len(candidates) == 1, (item.attrib['filename'], candidates)
-                  item.set('filename', candidates.pop().relative_to(root).as_posix())
-              sources.clear()
-              ET.SubElement(sources, 'source').text = '.'
-              after = [(element.tag, dict(element.attrib), element.text) for element in document.iter() if element.tag not in {'sources', 'source'}]
-              assert len(before) == len(after)
-              for (old_tag, old_attributes, old_text), (new_tag, new_attributes, new_text) in zip(before, after, strict=True):
-                  if old_tag == 'class':
-                      old_attributes.pop('filename')
-                      new_attributes.pop('filename')
-                  assert (old_tag, old_attributes, old_text) == (new_tag, new_attributes, new_text)
-              tree.write(report, encoding='utf-8', xml_declaration=True)
-          (root / 'coverage').mkdir(exist_ok=True)
-          (root / 'coverage/python-revision.txt').write_text(os.environ['GITHUB_SHA'] + '\n')
-          PYCODE
+        run: .venv/bin/python ../scripts/ci_quality.py python-coverage
       - name: Upload exact-SHA coverage
         if: matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
         uses: actions/upload-artifact@v7
@@ -127,14 +97,11 @@ jobs:
         with:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-      - run: |
-          python - <<'PYCODE'
-          import os,tomllib
-          from pathlib import Path
-          version=tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
-          if os.environ['GITHUB_REF_NAME']!=f'py-v{version}': raise SystemExit('Release tag/version mismatch')
-          PYCODE
-      - run: uv sync --frozen --group dev --no-build --no-install-project && .venv/bin/python -m build
+      - name: Require the verified default revision and release version
+        run: |
+          git fetch --no-tags origin main
+          python3 ../scripts/ci_quality.py python-release
+      - run: uv sync --frozen --group dev --no-build --no-install-project && .venv/bin/python -m build --no-isolation
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: python/dist/

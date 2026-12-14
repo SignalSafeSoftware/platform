@@ -5,6 +5,7 @@ The current source is the Python 0.6.0 Person-centric release and independently 
 - [Python models, repositories and department service](../python/docs/README.md)
 - [TypeScript values/helpers and direct exports](../typescript/docs/README.md)
 - [Release procedure](../RELEASING.md)
+- [Complete package qualification](quality-verification.md)
 
 Hosts retain trusted database selection, account authentication, permissions, HTTP contracts, assigned-course/notification workflows and transaction commits. Services compose repositories on one caller-owned session; no application credential provider or Company ownership is moved into the package.
 
