@@ -36,6 +36,7 @@ function fixture(name = '@signalsafe/platform-react') {
         name,
         version: '1.2.3',
         devDependencies: { typescript: '7.0.2' },
+        peerDependencies: { 'react-bootstrap': '>=2.10.10 <3' },
         exports: {
             './form': { types: './dist/Form.d.ts', import: './dist/Form.js' },
             './styles.css': './dist/styles.css',
@@ -86,6 +87,8 @@ function command(_executable, args, options) {
                 );
             }
         }
+    } else if (failCommand === 'audit' && args[1] === 'audit') {
+        throw new Error('Audit failed');
     } else if (failCommand === 'types' && args[0].endsWith('/tsc')) {
         throw new Error('Type check failed');
     } else if (failCommand === 'tests' && args[0].endsWith('/vitest.mjs')) {
@@ -127,7 +130,7 @@ it('validates every packed module/style export and performs a strict clean insta
     command.rootManifest = manifest;
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
     await checkNpmArtifact(root);
-    expect(state.run).toHaveBeenCalledTimes(2);
+    expect(state.run).toHaveBeenCalledTimes(3);
     expect(state.run.mock.calls[1][1]).toContain('--strict-peer-deps');
 });
 it.each([
@@ -167,7 +170,7 @@ it.each(['version', 'exports', 'runtime'])(
         await expect(checkNpmArtifact(root)).rejects.toThrow();
     },
 );
-it.each(['pack', 'install'])(
+it.each(['pack', 'install', 'audit'])(
     'cleans temporary artifact consumer when %s fails',
     async (failure) => {
         const { root, manifest } = fixture();
@@ -184,12 +187,21 @@ it.each(['@signalsafe/platform-react', '@signalsafe/learning-react'])(
         command.rootManifest = manifest;
         const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
         checkReactPeers(root);
-        expect(state.run).toHaveBeenCalledTimes(9);
+        expect(state.run).toHaveBeenCalledTimes(11);
         expect(state.run.mock.calls.filter((call) => call[1][1] === 'install')).toHaveLength(2);
+        expect(state.run.mock.calls.filter((call) => call[1][1] === 'audit')).toHaveLength(2);
         expect(console.log).toHaveBeenCalledTimes(2);
     },
 );
-it.each(['pack', 'install', 'types', 'tests', 'duplicate'])(
+it('requires the advertised Bootstrap range to match the audited peer cohort', async () => {
+    const { root, manifest } = fixture();
+    manifest.peerDependencies['react-bootstrap'] = '>=2.10 <3';
+    writeFileSync(join(root, 'typescript/package.json'), JSON.stringify(manifest));
+    const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
+    expect(() => checkReactPeers(root)).toThrow('Refresh the audited Bootstrap peer cohort');
+    expect(state.run).not.toHaveBeenCalled();
+});
+it.each(['pack', 'install', 'audit', 'types', 'tests', 'duplicate'])(
     'fails closed and cleans React consumers: %s',
     async (failure) => {
         const { root, manifest } = fixture();

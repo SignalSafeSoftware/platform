@@ -15,6 +15,7 @@ export function checkReactPeers(
 ) {
   const npmCli = npmCliPath();
   const manifest = JSON.parse(readFileSync(join(root, "typescript/package.json"), "utf8"));
+  assert.equal(manifest.peerDependencies["react-bootstrap"], ">=2.10.10 <3", "Refresh the audited Bootstrap peer cohort when its supported range changes");
   const temporary = mkdtempSync(join(tmpdir(), manifest.name.split("/")[1] + "-react-peers-"));
   const peers = [
     { react: "18.3.1", types: "18.3.3", domTypes: "18.3.7" },
@@ -63,8 +64,8 @@ export function checkReactPeers(
             typescript: manifest.devDependencies.typescript,
             "@testing-library/react": "16.3.3",
             jsdom: "31.2.0",
-            vitest: "5.0.5",
-            vite: "8.3.8",
+            vitest: "5.1.2",
+            vite: "8.4.0",
           },
         }),
       );
@@ -75,6 +76,11 @@ export function checkReactPeers(
           cwd: consumer,
           stdio: "pipe",
         },
+      );
+      execFileSync(
+        process.execPath,
+        [npmCli, "audit", "--package-lock-only", "--ignore-scripts", "--audit-level=info", "--include=dev", "--include=optional", "--include=peer"],
+        { cwd: consumer, stdio: "pipe" },
       );
       const localRequire = createRequire(join(consumer, "package.json"));
       const installedRequire = createRequire(
@@ -148,7 +154,7 @@ export function checkReactPeers(
         stdio: "inherit",
       });
       console.log(
-        `${manifest.name}: normal packed React ${peer.react} strict UI and client-bundle provider context passed`,
+        `${manifest.name}: normal packed React ${peer.react}/Bootstrap 2.10.10 audited strict UI and client-bundle provider context passed`,
       );
     }
   } finally {

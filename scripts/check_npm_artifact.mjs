@@ -75,6 +75,11 @@ export async function checkNpmArtifact(
       [npmCli, "install", "--ignore-scripts", "--strict-peer-deps", "--no-audit", "--no-fund"],
       { cwd: temporary, stdio: "pipe" },
     );
+    execFileSync(
+      process.execPath,
+      [npmCli, "audit", "--package-lock-only", "--ignore-scripts", "--audit-level=info", "--include=dev", "--include=optional", "--include=peer"],
+      { cwd: temporary, stdio: "pipe" },
+    );
     const installedRoot = join(temporary, "node_modules", "@signalsafe/platform-react");
     const installed = JSON.parse(readFileSync(join(installedRoot, "package.json"), "utf8"));
     assert.equal(installed.version, manifest.version);

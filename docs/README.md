@@ -1,5 +1,8 @@
 # Platform React documentation
 
+Current completion checks and coverage ownership are described in
+[package completion verification](quality-verification.md).
+
 The current 0.4.0 release source is documented in [public API and retirement boundaries](../README.md), [composition](../typescript/docs/README.md) and [verification with release-order limits](domain-extraction-2026-11-29.md).
 
 Controlled account, member/invitation and department fields compose generic presentation primitives. Hosts own validation state, transport, permissions, submit/cancel/recovery policy and persistence. This package has no platform-core or learning dependency. Value-only profile form contracts remain in platform-core for hosts that use them.
