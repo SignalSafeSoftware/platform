@@ -1,0 +1,53 @@
+{
+    "schemaVersion": 1,
+    "repository": "SignalSafeSoftware/platform-core",
+    "publishers": [
+        {
+            "registry": "npm",
+            "package": "@signalsafe/platform-core",
+            "owner": "SignalSafeSoftware",
+            "repository": "platform-core",
+            "workflow": "ci.yml",
+            "environment": null,
+            "permissions": ["createPackage", "createStagedPackage"]
+        },
+        {
+            "registry": "pypi",
+            "package": "signalsafe-platform-core",
+            "owner": "SignalSafeSoftware",
+            "repository": "platform-core",
+            "workflow": "ci.yml",
+            "environment": "pypi",
+            "permissions": ["upload"]
+        }
+    ],
+    "workflowPolicy": {
+        "sourceGateJob": "publishing-policy",
+        "inventoryGateJob": "publishing-inventory",
+        "workflows": ["ci.yml", "typescript.yml"],
+        "publishers": [
+            {
+                "registry": "npm",
+                "package": "@signalsafe/platform-core",
+                "manifest": "typescript/package.json",
+                "workflow": "typescript.yml",
+                "job": "publish",
+                "caller": {
+                    "workflow": "ci.yml",
+                    "job": "publish-typescript"
+                }
+            },
+            {
+                "registry": "pypi",
+                "package": "signalsafe-platform-core",
+                "manifest": "python/pyproject.toml",
+                "workflow": "ci.yml",
+                "job": "publish-python"
+            }
+        ],
+        "completionJobs": {
+            "typescript.yml": ["checks"]
+        },
+        "nonPublishingOidcJobs": {}
+    }
+}
