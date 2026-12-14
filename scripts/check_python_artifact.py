@@ -1,12 +1,14 @@
 """Check isolated installed Python artifacts without host imports."""
 
 import os
+import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
 import tomllib
 import zipfile
+from email.parser import BytesParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +17,27 @@ VERSION = PROJECT["version"]
 DISTRIBUTION = PROJECT["name"].replace("-", "_")
 ARTIFACTS = Path(os.environ.get("PLATFORM_ARTIFACT_DIRECTORY", str(ROOT / "python/dist")))
 wheel = ARTIFACTS / f"{DISTRIBUTION}-{VERSION}-py3-none-any.whl"
+sdist = ARTIFACTS / f"{DISTRIBUTION}-{VERSION}.tar.gz"
+assert set(ARTIFACTS.iterdir()) == {wheel, sdist}, (
+    "Release directory must contain only the declared wheel and source distribution"
+)
+assert all(
+    artifact.is_file() and not artifact.is_symlink() for artifact in (wheel, sdist)
+), "Release distributions must be regular files"
+identities = []
 with zipfile.ZipFile(wheel) as package:
+    wheel_metadata = [
+        item
+        for item in package.infolist()
+        if item.filename.endswith(".dist-info/METADATA")
+    ]
+    assert len(wheel_metadata) == 1 and wheel_metadata[0].filename == (
+        f"{DISTRIBUTION}-{VERSION}.dist-info/METADATA"
+    ), "Wheel must contain one declared metadata entry"
+    assert stat.S_ISREG(wheel_metadata[0].external_attr >> 16), (
+        "Wheel metadata must be a regular file"
+    )
+    identities.append(package.read(wheel_metadata[0]))
     assert "platform_core/py.typed" in package.namelist()
     module = "platform_core"
     shipped = {
@@ -30,8 +52,28 @@ with zipfile.ZipFile(wheel) as package:
     assert shipped == expected, "Wheel contains stale or missing Python modules"
 
     assert not any(name.endswith((".js", ".ts", ".tsx")) for name in package.namelist())
-with tarfile.open(ARTIFACTS / f"{DISTRIBUTION}-{VERSION}.tar.gz") as package:
+with tarfile.open(sdist) as package:
+    sdist_metadata = [
+        item
+        for item in package.getmembers()
+        if item.name == f"{DISTRIBUTION}-{VERSION}/PKG-INFO"
+    ]
+    assert len(sdist_metadata) == 1 and sdist_metadata[0].isfile(), (
+        "Source distribution must contain one regular declared metadata entry"
+    )
+    metadata_stream = package.extractfile(sdist_metadata[0])
+    assert metadata_stream is not None
+    with metadata_stream:
+        identities.append(metadata_stream.read())
     assert any("/docs/" in name for name in package.getnames())
+for document in identities:
+    metadata = BytesParser().parsebytes(document)
+    assert metadata.get_all("Name") == [PROJECT["name"]], (
+        "Distribution metadata must declare the unique project name"
+    )
+    assert metadata.get_all("Version") == [VERSION], (
+        "Distribution metadata must declare the unique project version"
+    )
 with tempfile.TemporaryDirectory(prefix="platform-core-wheel-") as directory:
     env = Path(directory) / "venv"
     subprocess.run(["uv", "venv", "--python", sys.executable, str(env)], check=True)

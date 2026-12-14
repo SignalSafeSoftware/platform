@@ -34,7 +34,15 @@ removing unused secrets is a separate follow-up. Never log credentials or OIDC t
 
 The `signalsafe-platform-core` publisher runs directly in `ci.yml`, job
 `publish-python`, on a GitHub-hosted runner with `environment: pypi` and job-scoped
-`id-token: write`. Its PyPI trusted publisher must match owner
+`id-token: write`. The separate `build-python-release` job has only read permission;
+it performs the guarded frozen build and installed-artifact checks, requires only
+the declared regular wheel/sdist pair and unique manifest-matching Name/Version
+headers in each archive's regular canonical metadata entry, and uploads an immutable artifact named for
+the exact revision, run and attempt. The publisher downloads that artifact by the
+same-run producer's ID with digest mismatch treated as an error, then runs only
+the PyPA upload action. It does not check out source, install dependencies, build
+distributions or execute package code. The existing `attestations: false` setting
+is retained. Its PyPI trusted publisher must match owner
 `SignalSafeSoftware`, repository `platform-core`, workflow filename `ci.yml` and
 environment `pypi`. PyPI does not support a reusable workflow as the trusted
 publisher, so `python.yml` owns the reusable checks and `ci.yml` owns publication.
