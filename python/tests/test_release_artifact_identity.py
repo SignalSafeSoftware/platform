@@ -50,12 +50,11 @@ def write_wheel(directory: Path, scenario: str) -> None:
         directory / f"{DISTRIBUTION}-{VERSION}-py3-none-any.whl", "w"
     ) as package:
         mode = stat.S_IFLNK if scenario == "symlink-entry" else stat.S_IFREG
-        zip_entry(package, name, metadata_document(scenario), mode | 0o644)
+        document = metadata_document(scenario)
+        zip_entry(package, name, document, mode | 0o644)
         if scenario == "duplicate-entry":
             with pytest.warns(UserWarning, match="Duplicate name"):
-                zip_entry(
-                    package, name, metadata_document(scenario), stat.S_IFREG | 0o644
-                )
+                zip_entry(package, name, document, stat.S_IFREG | 0o644)
         zip_entry(package, "platform_core/py.typed", b"", stat.S_IFREG | 0o644)
         for source in (ROOT / "python/src/platform_core").rglob("*.py"):
             zip_entry(
