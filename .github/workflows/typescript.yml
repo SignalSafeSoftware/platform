@@ -33,34 +33,7 @@ jobs:
       - run: git diff --check
       - name: Normalize coverage source paths without changing hits
         if: matrix.node == '24'
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import { execFileSync } from 'node:child_process';
-          import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-          import path from 'node:path';
-          const root = realpathSync(process.cwd());
-          assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
-          const reports = [["typescript/coverage/lcov.info", "typescript"]];
-          for (const [filename, workspace] of reports) {
-            const original = readFileSync(filename, 'utf8').split('\n');
-            let sources = 0;
-            const normalized = original.map((line) => {
-              if (!line.startsWith('SF:')) return line;
-              const resolved = realpathSync(path.resolve(root, workspace, line.slice(3)));
-              const relative = path.relative(root, resolved);
-              assert.ok(relative && !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
-              assert.ok(existsSync(resolved));
-              sources += 1;
-              return `SF:${relative.split(path.sep).join('/')}`;
-            });
-            assert.ok(sources > 0, `${filename} contains no source records`);
-            assert.deepEqual(normalized.filter((line) => !line.startsWith('SF:')), original.filter((line) => !line.startsWith('SF:')));
-            writeFileSync(filename, normalized.join('\n'));
-          }
-          mkdirSync('coverage', { recursive: true });
-          writeFileSync('coverage/typescript-revision.txt', `${process.env.GITHUB_SHA}\n`);
-          NODE
+        run: python3 scripts/ci_quality.py typescript-coverage
       - name: Upload exact-SHA coverage
         if: matrix.node == '24'
         uses: actions/upload-artifact@v7
@@ -68,6 +41,7 @@ jobs:
           name: coverage-typescript-${{ github.sha }}
           path: |
             typescript/coverage/lcov.info
+            typescript/coverage/config.lcov
             coverage/typescript-revision.txt
           if-no-files-found: error
           retention-days: 3
@@ -87,12 +61,10 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Install npm with trusted publishing support
         run: npm install --global npm@11.21.2 --ignore-scripts
-      - run: |
-          node --input-type=module - <<'JS'
-          import {readFileSync} from 'node:fs';
-          const {version}=JSON.parse(readFileSync('typescript/package.json','utf8'));
-          if(process.env.GITHUB_REF_NAME !== `ts-v${version}`) throw new Error('Release tag/version mismatch');
-          JS
+      - name: Require the verified default revision and release version
+        run: |
+          git fetch --no-tags origin main
+          python3 scripts/ci_quality.py typescript-release
       - run: npm ci --ignore-scripts && npm run build
       - run: npm publish --access public --ignore-scripts
         working-directory: typescript

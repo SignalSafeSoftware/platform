@@ -42,11 +42,12 @@
     "scripts": {
         "build": "tsc -p tsconfig.json",
         "typecheck": "tsc --noEmit",
-        "lint": "oxlint --deny-warnings src",
-        "format:check": "oxfmt --check .",
-        "test": "vitest run --configLoader runner --no-cache --coverage",
+        "lint": "cd .. && oxlint --deny-warnings typescript/src scripts/*.mjs typescript/tests/*.mjs",
+        "format:check": "cd .. && oxfmt --check typescript scripts/*.mjs",
+        "test": "vitest run --configLoader runner --no-cache --coverage && npm run test:configuration",
         "prepublishOnly": "npm run build",
-        "pack:dry-run": "npm pack --dry-run --ignore-scripts"
+        "pack:dry-run": "npm pack --dry-run --ignore-scripts",
+        "test:configuration": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/config.lcov tests/configuration-contract.mjs"
     },
     "devDependencies": {
         "oxfmt": "0.82.0",
