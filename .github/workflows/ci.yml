@@ -1,157 +1,219 @@
 name: CI
 on:
-  push:
-    branches: [main]
-    tags: ["ts-v*", "py-v*"]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+    push:
+        branches: [main]
+        tags: ['ts-v*', 'py-v*']
+    pull_request:
+        branches: [main]
+    workflow_dispatch:
 permissions:
-  contents: read
+    contents: read
 jobs:
-  typescript:
-    uses: ./.github/workflows/typescript.yml
-    with:
-      publish: false
-    permissions:
-      contents: read
-      id-token: write
+    typescript:
+        uses: ./.github/workflows/typescript.yml
+        with:
+            publish: false
+        permissions:
+            contents: read
+            id-token: write
 
-  dependency-audit:
-    name: Full dependency advisory audit
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - name: Use the owning npm version
-        run: npm install --global --ignore-scripts npm@11.21.2
-      - name: Audit the complete locked npm graph
-        run: npm audit --package-lock-only --ignore-scripts --audit-level=info --include=dev --include=optional --include=peer
+    dependency-audit:
+        name: Full dependency advisory audit
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '24'
+            - name: Use the owning npm version
+              run: npm install --global --ignore-scripts npm@11.21.2
+            - name: Audit the complete locked npm graph
+              run: npm audit --package-lock-only --ignore-scripts --audit-level=info --include=dev --include=optional --include=peer
 
-  sonar:
-    name: SonarCloud coverage analysis
-    needs: [typescript, dependency-audit]
-    if: >-
-      ${{ !cancelled() &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    env:
-      SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
-    steps:
-      - name: Require language and complete dependency checks
-        if: needs.typescript.result != 'success' || needs.dependency-audit.result != 'success'
-        run: |
-          echo "::error::Language and complete dependency checks must all succeed."
-          exit 1
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - uses: actions/download-artifact@v8
-        with:
-          name: coverage-typescript-${{ github.sha }}
-          path: .
-      - name: Verify exact source revision and coverage reports
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -n "$SONAR_TOKEN"
-          test "$(cat coverage/typescript-revision.txt)" = "$GITHUB_SHA"
-      - name: Use the owning npm version
-        run: npm install --global --ignore-scripts npm@11.21.2
-      - name: Install locked dependencies for imported TypeScript analysis
-        run: npm ci --ignore-scripts
-      - name: Verify shared completion policy
+    sonar:
+        name: SonarCloud coverage analysis
+        needs: [typescript, dependency-audit]
+        if: >-
+            ${{ !cancelled() &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            pull-requests: read
         env:
-          COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
-        run: |
-          python3 -m venv "$RUNNER_TEMP/sonar-policy"
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_sonar.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p test_verify_sonar.py
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
-          "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
-      - name: Require release analysis at the current default revision
-        if: github.ref_type == 'tag'
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs';
-          import { execFileSync } from 'node:child_process';
-          import { verifyRelease } from './scripts/ci.mjs';
-          const { version } = JSON.parse(readFileSync('typescript/package.json', 'utf8'));
-          const remote = execFileSync('git', ['rev-parse', `origin/${process.env.DEFAULT_BRANCH}`], { encoding: 'utf8' }).trim();
-          verifyRelease(process.env.GITHUB_REF_NAME, version, process.env.GITHUB_SHA, remote);
-          NODE
-      - name: Set exact analysis scope
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            echo "SONAR_SCOPE=-Dsonar.branch.name=$DEFAULT_BRANCH" >> "$GITHUB_ENV"
-          elif [ -n "$PR_NUMBER" ]; then
-            echo "SONAR_SCOPE=-Dsonar.pullrequest.key=$PR_NUMBER" >> "$GITHUB_ENV"
-          else
-            echo "SONAR_SCOPE=-Dsonar.branch.name=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
-          fi
-      - name: SonarCloud scan
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        with:
-          args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ github.sha }} ${{ env.SONAR_SCOPE }}
+            SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+        steps:
+            - name: Require language and complete dependency checks
+              if: needs.typescript.result != 'success' || needs.dependency-audit.result != 'success'
+              run: |
+                  echo "::error::Language and complete dependency checks must all succeed."
+                  exit 1
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '24'
+            - uses: actions/download-artifact@v8
+              with:
+                  name: coverage-typescript-${{ github.sha }}
+                  path: .
+            - name: Verify exact source revision and coverage reports
+              run: |
+                  test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+                  test -n "$SONAR_TOKEN"
+                  test "$(cat coverage/typescript-revision.txt)" = "$GITHUB_SHA"
+            - name: Use the owning npm version
+              run: npm install --global --ignore-scripts npm@11.21.2
+            - name: Install locked dependencies for imported TypeScript analysis
+              run: npm ci --ignore-scripts
+            - name: Verify shared completion policy
+              env:
+                  COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
+              run: |
+                  python3 -m venv "$RUNNER_TEMP/sonar-policy"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_*.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p 'test_verify_*.py'
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
+            - name: Require release analysis at the current default revision
+              if: github.ref_type == 'tag'
+              env:
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: |
+                  node --input-type=module <<'NODE'
+                  import { readFileSync } from 'node:fs';
+                  import { execFileSync } from 'node:child_process';
+                  import { verifyRelease } from './scripts/ci.mjs';
+                  const { version } = JSON.parse(readFileSync('typescript/package.json', 'utf8'));
+                  const remote = execFileSync('git', ['rev-parse', `origin/${process.env.DEFAULT_BRANCH}`], { encoding: 'utf8' }).trim();
+                  verifyRelease(process.env.GITHUB_REF_NAME, version, process.env.GITHUB_SHA, remote);
+                  NODE
+            - name: Set exact analysis scope
+              env:
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  if [ "$GITHUB_REF_TYPE" = tag ]; then
+                    echo "SONAR_SCOPE=-Dsonar.branch.name=$DEFAULT_BRANCH" >> "$GITHUB_ENV"
+                  elif [ -n "$PR_NUMBER" ]; then
+                    echo "SONAR_SCOPE=-Dsonar.pullrequest.key=$PR_NUMBER" >> "$GITHUB_ENV"
+                  else
+                    echo "SONAR_SCOPE=-Dsonar.branch.name=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+                  fi
+            - name: SonarCloud scan
+              uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+              with:
+                  args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ github.sha }} ${{ env.SONAR_SCOPE }}
 
-      - name: Enforce complete native and Sonar inventories
-        env:
-          SONAR_PR: ${{ github.event.pull_request.number }}
-          SONAR_BRANCH: ${{ github.ref_name }}
-          SONAR_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          if [ -n "$SONAR_PR" ]; then
-            python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_platform-react --pull-request "$SONAR_PR" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
-          else
-            if [ "$GITHUB_REF_TYPE" = tag ]; then SONAR_BRANCH="$SONAR_DEFAULT_BRANCH"; fi
-            python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_platform-react --branch "$SONAR_BRANCH" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
-          fi
-      - uses: actions/upload-artifact@v7
+            - name: Enforce complete native and Sonar inventories
+              env:
+                  SONAR_PR: ${{ github.event.pull_request.number }}
+                  SONAR_BRANCH: ${{ github.ref_name }}
+                  SONAR_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: |
+                  if [ -n "$SONAR_PR" ]; then
+                    python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_platform-react --pull-request "$SONAR_PR" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
+                  else
+                    if [ "$GITHUB_REF_TYPE" = tag ]; then SONAR_BRANCH="$SONAR_DEFAULT_BRANCH"; fi
+                    python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_platform-react --branch "$SONAR_BRANCH" --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$GITHUB_SHA"
+                  fi
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: sonar-verification-${{ github.sha }}
+                  path: |
+                      sonar-verification.json
+                      coverage/sonar-policy.xml
+                  if-no-files-found: error
+                  retention-days: 7
+
+    verify:
+        name: Required package completion
         if: always()
+        needs: [typescript, dependency-audit, sonar]
+        runs-on: ubuntu-latest
+        steps:
+            - name: Require all source, dependency and exact-analysis checks
+              env:
+                  TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
+                  DEPENDENCY_RESULT: ${{ needs.dependency-audit.result }}
+                  SONAR_RESULT: ${{ needs.sonar.result }}
+              run: |
+                  test "$TYPESCRIPT_RESULT" = success
+                  test "$DEPENDENCY_RESULT" = success
+                  test "$SONAR_RESULT" = success
+
+    publish-typescript:
+        needs:
+            - verify
+            - publishing-policy
+            - publishing-inventory
+        if:
+            (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ts-v')) && needs.publishing-policy.result
+            == 'success' && needs.publishing-inventory.result == 'success'
+        uses: ./.github/workflows/typescript.yml
         with:
-          name: sonar-verification-${{ github.sha }}
-          path: |
-            sonar-verification.json
-            coverage/sonar-policy.xml
-          if-no-files-found: error
-          retention-days: 7
+            publish: true
+        permissions:
+            contents: read
+            id-token: write
 
-  verify:
-    name: Required package completion
-    if: always()
-    needs: [typescript, dependency-audit, sonar]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require all source, dependency and exact-analysis checks
-        env:
-          TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
-          DEPENDENCY_RESULT: ${{ needs.dependency-audit.result }}
-          SONAR_RESULT: ${{ needs.sonar.result }}
-        run: |
-          test "$TYPESCRIPT_RESULT" = success
-          test "$DEPENDENCY_RESULT" = success
-          test "$SONAR_RESULT" = success
-
-  publish-typescript:
-    needs: verify
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ts-v')
-    uses: ./.github/workflows/typescript.yml
-    with:
-      publish: true
-    permissions:
-      contents: read
-      id-token: write
+    publishing-policy:
+        name: OIDC publishing source policy
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: python -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Enforce OIDC publication source policy
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --policy .github/publishing-policy.json
+                  --repository '${{ github.repository }}'
+            - name: Validate observed publisher configuration (snapshot only)
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}' --configuration-only
+    publishing-inventory:
+        name: Fresh reviewed publisher inventory
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: python -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Require fresh complete publisher inventory
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}'
+        needs:
+            - publishing-policy
+        if:
+            "!cancelled() && needs.publishing-policy.result == 'success' && ((github.event_name == 'push' && startsWith(github.ref,
+            'refs/tags/ts-v')))"
