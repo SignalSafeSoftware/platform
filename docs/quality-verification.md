@@ -35,6 +35,13 @@ severities, typechecked and tested, including the bundled provider-context check
 These consumer audits complement the owning immutable lock audit; the latter
 alone cannot establish the safety of advertised peer minimums.
 
+The development lock uses one React 19 type graph. Public declarations keep
+rendered children expressed as the consumer's `ReactNode` and DOM object refs as
+their nullable `current` shape, so compiling with React 19 types does not expand
+React 19-only node unions or ref generic variance into React 18 consumers. The
+same packed presentation fixture renders the detail actions and attaches the
+table-content ref under both supported React cohorts.
+
 The shared policy requires raw overall/new line and condition counters, all active
 code findings including Accepted, hotspot status and detailed dependency-risk
 inventory. A passing provider gate or rounded coverage badge alone is insufficient.

@@ -12,7 +12,7 @@ export function DetailActionGroup({
     children,
     align,
     inline = false,
-}: Readonly<{ label: string; children: ReactNode; align?: 'end'; inline?: boolean }>) {
+}: Readonly<{ label: string; children: ReactNode; align?: 'end'; inline?: boolean }>): ReactNode {
     const theme = useContext(TableThemeContext);
     const inHeader = useContext(PropertyHeaderActionContext);
     if (inHeader) return children;
