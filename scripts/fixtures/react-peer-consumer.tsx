@@ -111,6 +111,9 @@ function PackedActions({ onContainer }: Readonly<{
 it("renders packed detail actions and exposes a DOM-compatible object ref", () => {
   const unmounted: ReturnType<typeof useTableContentHeight> = { current: null };
   expect(unmounted.current).toBeNull();
+  const detached = document.createElement("div");
+  unmounted.current = detached;
+  expect(unmounted.current).toBe(detached);
   const onContainer = vi.fn();
   render(<PackedActions onContainer={onContainer} />);
   const group = screen.getByRole("group", { name: "Packed actions" });
