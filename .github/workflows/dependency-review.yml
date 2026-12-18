@@ -29,4 +29,4 @@ jobs:
         working-directory: python
         run: uv export --frozen --all-groups --all-extras --no-emit-project --no-header --output-file "$RUNNER_TEMP/python-audit.txt"
       - name: Audit Python lockfile
-        run: uvx --from pip-audit==2.10.1 pip-audit --requirement "$RUNNER_TEMP/python-audit.txt" --disable-pip --no-deps
+        run: uvx --from pip-audit==2.10.1 pip-audit --requirement "$RUNNER_TEMP/python-audit.txt" --disable-pip --require-hashes
