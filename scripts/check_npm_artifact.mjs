@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import process from "node:process";
 import console from "node:console";
-import { register } from "node:module";
+import { registerHooks } from "node:module";
+import { load } from "./fixtures/css-loader.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -84,26 +85,30 @@ export async function checkNpmArtifact(
     const installed = JSON.parse(readFileSync(join(installedRoot, "package.json"), "utf8"));
     assert.equal(installed.version, manifest.version);
     assert.deepEqual(installed.exports, manifest.exports);
-    register(new URL("./fixtures/css-loader.mjs", import.meta.url), import.meta.url);
-    await Object.entries(installed.exports).reduce(async (previous, [specifier, entry]) => {
-      await previous;
-      if (typeof entry === "string") {
-        assert.ok(statSync(join(installedRoot, entry)).isFile());
-      } else {
-        assert.ok(statSync(join(installedRoot, entry.types)).isFile());
-        assert.ok(statSync(join(installedRoot, entry.import)).isFile());
-        const exported = await import(pathToFileURL(join(installedRoot, entry.import)).href);
-        if (specifier === "./passwords" || specifier === "./LayoutTypes") {
-          assert.deepEqual(
-            Object.keys(exported),
-            [],
-            "Value-only contracts must not grow runtime policy",
-          );
+    const hooks = registerHooks({ load });
+    try {
+      await Object.entries(installed.exports).reduce(async (previous, [specifier, entry]) => {
+        await previous;
+        if (typeof entry === "string") {
+          assert.ok(statSync(join(installedRoot, entry)).isFile());
         } else {
-          assert.ok(Object.values(exported).some((value) => typeof value === "function"));
+          assert.ok(statSync(join(installedRoot, entry.types)).isFile());
+          assert.ok(statSync(join(installedRoot, entry.import)).isFile());
+          const exported = await import(pathToFileURL(join(installedRoot, entry.import)).href);
+          if (specifier === "./passwords" || specifier === "./LayoutTypes") {
+            assert.deepEqual(
+              Object.keys(exported),
+              [],
+              "Value-only contracts must not grow runtime policy",
+            );
+          } else {
+            assert.ok(Object.values(exported).some((value) => typeof value === "function"));
+          }
         }
-      }
-    }, Promise.resolve());
+      }, Promise.resolve());
+    } finally {
+      hooks.deregister();
+    }
     console.log("Clean installed artifact boundaries, peers and public exports passed");
   } finally {
     rmSync(temporary, { recursive: true, force: true });

@@ -5,10 +5,10 @@ import { join, resolve } from 'node:path';
 import process from 'node:process';
 import console from 'node:console';
 
-const state = vi.hoisted(() => ({ run: vi.fn(), duplicate: false }));
+const state = vi.hoisted(() => ({ run: vi.fn(), deregister: vi.fn(), duplicate: false }));
 vi.mock('node:child_process', () => ({ execFileSync: state.run }));
 vi.mock('node:module', () => ({
-    register: vi.fn(),
+    registerHooks: () => ({ deregister: state.deregister }),
     createRequire: (location) => ({
         resolve: (name) =>
             name === 'react' &&
@@ -103,6 +103,7 @@ beforeEach(() => {
     importedSource = 'export function Form() {}';
     typeSource = 'export {};';
     state.duplicate = false;
+    state.deregister.mockClear();
     state.run.mockReset().mockImplementation(command);
     vi.spyOn(console, 'log').mockImplementation(() => {});
 });
@@ -130,6 +131,7 @@ it('validates every packed module/style export and performs a strict clean insta
     command.rootManifest = manifest;
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
     await checkNpmArtifact(root);
+    expect(state.deregister).toHaveBeenCalledOnce();
     expect(state.run).toHaveBeenCalledTimes(3);
     expect(state.run.mock.calls[1][1]).toContain('--strict-peer-deps');
 });
@@ -168,6 +170,7 @@ it.each(['version', 'exports', 'runtime'])(
         if (mismatch === 'runtime') importedSource = 'export const value = 1;';
         const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
         await expect(checkNpmArtifact(root)).rejects.toThrow();
+        expect(state.deregister).toHaveBeenCalledTimes(mismatch === 'runtime' ? 1 : 0);
     },
 );
 it.each(['pack', 'install', 'audit'])(
