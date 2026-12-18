@@ -8,6 +8,7 @@ export default defineConfig({
         include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx', 'tests/**/*.test.mjs'],
         coverage: {
             provider: 'v8',
+            exclude: ['src/**/*.d.ts'],
             allowExternal: true,
             include: ['src/**/*.ts', 'src/**/*.tsx', '../scripts/*.mjs'],
             reporter: ['text', 'json', 'lcov'],

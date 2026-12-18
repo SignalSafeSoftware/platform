@@ -25,8 +25,9 @@ when workflows, package managers, default branches or publishing methods change.
 
 - `Dependency review`
 - `SonarCloud coverage analysis`
-- `typescript / checks (22)`
 - `typescript / checks (24)`
+- `typescript / checks (26)`
+- `Required package completion`
 
 These names match GitHub Actions check contexts. After a workflow/job rename,
 update the ruleset in repository Settings → Rules before relying on the new name.
