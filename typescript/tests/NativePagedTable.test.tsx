@@ -299,11 +299,11 @@ it('announces a filtered read failure and reports repeated retries to the host',
     });
     fireEvent.click(screen.getByRole('button', { name: 'Apply', exact: true }));
     await waitFor(() => expect(onFailure).toHaveBeenCalledWith(failure), { timeout: 3000 });
-    expect(screen.getByRole('alert')).toHaveTextContent('Could not load this list');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this list');
     const attempts = onFailure.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Refresh', exact: true }));
     await waitFor(() => expect(onFailure.mock.calls.length).toBeGreaterThan(attempts));
-    expect(screen.getByRole('alert')).toHaveTextContent('Could not load this list');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this list');
 });
 
 it('exposes loading and empty results as polite output without reporting a failure', async () => {
