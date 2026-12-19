@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 — 2026-12-18
+
+- Coalesce table resize measurements on the next animation frame and cancel pending work on unmount.
+- Update the minimum Data Table, React Query and React Bootstrap versions listed in the [release notes](typescript/docs/release-preparation.md).
+
 ## 0.4.2 — 2026-12-03
 
 - Stabilize dialog contexts and focus restoration, and use native fieldset groups with the existing shared styles.

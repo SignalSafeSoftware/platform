@@ -47,6 +47,9 @@ it.each(['ag-center-cols-container', 'ag-grid-scrolling-container'])(
         const observe = vi.fn(),
             unobserve = vi.fn(),
             disconnect = vi.fn();
+        const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+        const cancelFrame = vi.spyOn(window, 'cancelAnimationFrame');
+        let headerHeight = 20;
         let resized: () => void = () => {};
         vi.stubGlobal(
             'ResizeObserver',
@@ -67,7 +70,7 @@ it.each(['ag-center-cols-container', 'ag-grid-scrolling-container'])(
                 0,
                 200,
                 this.classList.contains('ag-header')
-                    ? 20
+                    ? headerHeight
                     : this.classList.contains(rowClass)
                       ? 30
                       : this.classList.contains('data-table-empty-state')
@@ -116,14 +119,25 @@ it.each(['ag-center-cols-container', 'ag-grid-scrolling-container'])(
             root = view.getByTestId('root');
         expect(root.style.getPropertyValue('--native-table-content-height')).toBe('108px');
         expect(observe).toHaveBeenCalledTimes(4);
-        act(() => resized());
+        headerHeight = 24;
+        resized();
+        resized();
+        expect(requestFrame).toHaveBeenCalledOnce();
+        expect(root.style.getPropertyValue('--native-table-content-height')).toBe('108px');
+        headerHeight = 28;
+        requestFrame.mock.calls[0]?.[0](0);
+        expect(root.style.getPropertyValue('--native-table-content-height')).toBe('116px');
         expect(observe).toHaveBeenCalledTimes(4);
+        headerHeight = 20;
         view.rerender(<Host rows={false} empty={false} scrollbar={false} frame={false} />);
         await waitFor(() =>
             expect(root.style.getPropertyValue('--native-table-content-height')).toBe('68px'),
         );
         expect(unobserve).toHaveBeenCalledTimes(3);
+        resized();
+        expect(requestFrame).toHaveBeenCalledTimes(2);
         view.unmount();
+        expect(cancelFrame).toHaveBeenCalledWith(0);
         expect(disconnect).toHaveBeenCalledOnce();
         expect(root.style.getPropertyValue('--native-table-content-height')).toBe('');
     },
