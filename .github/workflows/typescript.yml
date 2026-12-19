@@ -53,14 +53,14 @@ jobs:
             - run: node scripts/check_react_peers.mjs
             - run: git diff --check
             - name: Normalize coverage source paths without changing hits
-              if: matrix.node == '24'
+              if: matrix.node == '24' && !inputs.publish
               run: |
                   node --input-type=module <<'NODE'
                   import { normalizeCoverage } from './scripts/ci.mjs';
                   normalizeCoverage(process.cwd(), process.env.GITHUB_SHA);
                   NODE
             - name: Upload exact-SHA coverage
-              if: matrix.node == '24'
+              if: matrix.node == '24' && !inputs.publish
               uses: actions/upload-artifact@v7
               with:
                   name: coverage-typescript-${{ github.sha }}

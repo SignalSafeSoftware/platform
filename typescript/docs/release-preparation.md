@@ -1,4 +1,10 @@
-# Current quality release: 0.4.2
+# 0.4.3 table sizing
+
+Table height follows resize notifications on the next animation frame. Multiple notifications share one pending measurement, which is cancelled on unmount. Initial and content-change measurements remain synchronous.
+
+The runtime now requires `@signalsafe/data-table ^0.1.11` and `@tanstack/react-query ^5.108.7`. The React Bootstrap peer range starts at 2.10.10 and remains below 3. Check host locks and both supported React versions before adoption. No imports or stylesheet selectors change.
+
+# 0.4.2 quality release
 
 Compatible patch based on published 0.4.1. Dialog/footer contexts are stable, semantic groups retain shared styling, and focus/controlled-boundary behavior is covered through DOM tests. Unexpected console errors and warnings fail tests. Vitest uses its native loader and a single private-workspace runner; jsdom is updated to remove the old parse5 subtree. Publication is authorized by the current package-quality request and remains behind remote gates and immutable-tag publication. Verify registry archive bytes before dependent adoption.
 

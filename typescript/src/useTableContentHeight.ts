@@ -51,14 +51,24 @@ export function useTableContentHeight(enabled: boolean): { current: HTMLDivEleme
             );
             root.style.setProperty('--native-table-content-height', `${height}px`);
         };
+        // Changing the grid height during resize delivery can resize the observed rows again.
+        let pendingFrame: number | undefined;
+        const scheduleMeasure = () => {
+            if (pendingFrame !== undefined) return;
+            pendingFrame = window.requestAnimationFrame(() => {
+                pendingFrame = undefined;
+                measure();
+            });
+        };
         const observer =
-            typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+            typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(scheduleMeasure);
         const mutations = new MutationObserver(measure);
         mutations.observe(root, { childList: true, subtree: true });
         window.addEventListener('resize', measure);
         measure();
         return () => {
             observer?.disconnect();
+            if (pendingFrame !== undefined) window.cancelAnimationFrame(pendingFrame);
             window.removeEventListener('resize', measure);
             mutations.disconnect();
             root.style.removeProperty('--native-table-content-height');
