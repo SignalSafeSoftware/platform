@@ -15,6 +15,14 @@ runs:
       with:
         node-version: ${{ inputs.node }}
         package-manager-cache: false
+    - name: Reject line terminators in checkout paths before glob matching
+      shell: bash
+      run: |
+        # CVE-2026-138148 affects glob exclusions in picomatch 4.0.7.
+        git ls-files -z --cached --others --exclude-standard | node -e '
+          const paths = require("node:fs").readFileSync(0, "utf8");
+          if (/[\r\n\u2028\u2029]/u.test(paths)) throw new Error("Line terminator in repository path");
+        '
     - name: Verify package managers before installing the workspace
       shell: bash
       run: |

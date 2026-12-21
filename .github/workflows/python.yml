@@ -20,14 +20,12 @@ jobs:
             repository: "==0.4.0"
             orm: "==2.1.10"
             service: "==0.1.2"
-            builder: "==84.2.1"
-            wheel: "==0.46.2"
+            builder: "==4.2.0"
           - profile: "latest"
             repository: ">=0.4,<0.5"
             orm: ">=2.1.10,<3"
             service: ">=0.1.2,<0.2"
-            builder: ">=84.2.1,<85"
-            wheel: ">=0.46.2,<1"
+            builder: ">=4.2.0,<5"
     services:
       postgres:
         image: postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
@@ -59,12 +57,11 @@ jobs:
           ORM_RANGE: ${{ matrix.cohort.orm }}
           SERVICE_RANGE: ${{ matrix.cohort.service }}
           BUILDER_RANGE: ${{ matrix.cohort.builder }}
-          WHEEL_RANGE: ${{ matrix.cohort.wheel }}
         run: |
           # Resolve the selected ranges once, then verify every wheel against that resolution.
           lock="$RUNNER_TEMP/cohort.txt"
           printf '%s\n' "sqlphilosophy$REPOSITORY_RANGE" "sqlalchemy$ORM_RANGE" \
-            "servicephilosophy$SERVICE_RANGE" "setuptools$BUILDER_RANGE" "wheel$WHEEL_RANGE" |
+            "servicephilosophy$SERVICE_RANGE" "flit_core$BUILDER_RANGE" |
             uv pip compile - --quiet --upgrade --python .venv/bin/python --only-binary=:all: --generate-hashes --output-file "$lock"
           uv pip install --python .venv/bin/python --only-binary=:all: --require-hashes -r "$lock"
           uv pip check --python .venv/bin/python
