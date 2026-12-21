@@ -20,6 +20,8 @@ yarn dedupe --check
 yarn npm audit --all --recursive
 npm run audit:dependencies
 yarn build:workspaces
+yarn lint:tooling
+yarn workspaces foreach -A run lint
 yarn workspace @signalsafe/platform-core test
 yarn workspace @signalsafe/platform-react test:coverage
 node packages/core/scripts/check_npm_artifact.mjs

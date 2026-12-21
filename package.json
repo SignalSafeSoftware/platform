@@ -7,10 +7,12 @@
         "packages/react/typescript"
     ],
     "scripts": {
+        "lint:tooling": "oxlint --deny-warnings --report-unused-disable-directives scripts tests",
         "build:workspaces": "yarn workspaces foreach -A -t run build",
         "audit:dependencies": "node scripts/audit-dependencies.mjs"
     },
     "devDependencies": {
+        "oxlint": "1.98.0",
         "semver": "7.8.6",
         "yaml": "^2.8.2"
     }

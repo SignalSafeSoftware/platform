@@ -12,8 +12,9 @@ beforeAll(() => {
         get(this: HTMLElement) {
             const measured = originalOffsetParent?.get?.call(this);
             if (measured || !this.isConnected) return measured ?? null;
-            if (getComputedStyle(this).position === 'fixed') return null;
-            for (let element: HTMLElement | null = this; element; element = element.parentElement) {
+            const style = getComputedStyle(this);
+            if (style.position === 'fixed' || style.display === 'none') return null;
+            for (let element = this.parentElement; element; element = element.parentElement) {
                 if (getComputedStyle(element).display === 'none') return null;
             }
             return this.closest('.data-table-grid') !== null ? document.body : null;
