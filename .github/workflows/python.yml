@@ -61,7 +61,12 @@ jobs:
           BUILDER_RANGE: ${{ matrix.cohort.builder }}
           WHEEL_RANGE: ${{ matrix.cohort.wheel }}
         run: |
-          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "sqlphilosophy$REPOSITORY_RANGE" "sqlalchemy$ORM_RANGE" "servicephilosophy$SERVICE_RANGE" "setuptools$BUILDER_RANGE" "wheel$WHEEL_RANGE"
+          # Resolve the selected ranges once, then verify every wheel against that resolution.
+          lock="$RUNNER_TEMP/cohort.txt"
+          printf '%s\n' "sqlphilosophy$REPOSITORY_RANGE" "sqlalchemy$ORM_RANGE" \
+            "servicephilosophy$SERVICE_RANGE" "setuptools$BUILDER_RANGE" "wheel$WHEEL_RANGE" |
+            uv pip compile - --quiet --upgrade --python .venv/bin/python --only-binary=:all: --generate-hashes --output-file "$lock"
+          uv pip install --python .venv/bin/python --only-binary=:all: --require-hashes -r "$lock"
           uv pip check --python .venv/bin/python
       - name: Audit the actual supported dependency cohort
         run: |
