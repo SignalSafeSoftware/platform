@@ -7,19 +7,38 @@ inputs:
 runs:
   using: composite
   steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        fetch-depth: 0
+        persist-credentials: false
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: ${{ inputs.node }}
         package-manager-cache: false
-    - name: Install the pinned tools for isolated consumers and workspace checks
+    - name: Verify package managers before installing the workspace
       shell: bash
       run: |
-        npm install --global --ignore-scripts npm@11.21.2
-        npm install --prefix "$RUNNER_TEMP/manager" --ignore-scripts --no-package-lock @yarnpkg/cli-dist@4.19.0
-        echo "$RUNNER_TEMP/manager/node_modules/.bin" >> "$GITHUB_PATH"
-    - name: Install both workspaces
-      shell: bash
-      run: |
+        set -euo pipefail
+        bin=$(dirname "$(command -v node)")
+        [[ "$bin" == "$RUNNER_TOOL_CACHE"/node/*/bin ]]
+        (
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' -fsS --fail-early --retry 3 \
+            https://registry.npmjs.org/npm/-/npm-11.21.2.tgz -o npm.tgz \
+            https://registry.npmjs.org/@yarnpkg/cli-dist/-/cli-dist-4.19.0.tgz -o yarn.tgz
+          test "$(openssl dgst -sha512 -binary npm.tgz | openssl base64 -A)" = '7HPApk+AflMUavSseL1Pm6CnYqMIHk53x+KmuhqmTDqPkjPMgxIpTPcTqsE91EKNw4gFBJV9fnXiSdGm1DXq9A=='
+          test "$(openssl dgst -sha512 -binary yarn.tgz | openssl base64 -A)" = 'jjv4NIPlz974CUxGIdQDuK7mRb1f26BFIdkCkuFcM/64LT9tTRVj7/UqEv9bcB8DKFvtUw680CVo71bEBsHjuA=='
+          for manager in npm yarn; do
+            mkdir "$manager-tool"
+            tar -xzf "$manager.tgz" --strip-components=1 -C "$manager-tool"
+          done
+          # The installed React consumer resolves npm relative to the Node executable.
+          modules="$bin/../lib/node_modules"
+          test -L "$bin/npm"
+          mv "$modules/npm" "$RUNNER_TEMP/bundled-npm"
+          ln -s "$RUNNER_TEMP/npm-tool" "$modules/npm"
+          ln -sfn "$RUNNER_TEMP/yarn-tool/bin/yarn.js" "$bin/yarn"
+        )
         test "$(npm --version)" = 11.21.2
         test "$(yarn --version)" = 4.19.0
         yarn install --immutable --mode=skip-build

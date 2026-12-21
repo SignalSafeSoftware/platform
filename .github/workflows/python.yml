@@ -30,7 +30,7 @@ jobs:
             wheel: ">=0.46.2,<1"
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
         env:
           POSTGRES_USER: domain_test
           POSTGRES_PASSWORD: domain_test
@@ -54,8 +54,14 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
       - run: uv sync --frozen --group dev --no-build --no-install-project
       - name: Verify the supported runtime and build-tool cohort
+        env:
+          REPOSITORY_RANGE: ${{ matrix.cohort.repository }}
+          ORM_RANGE: ${{ matrix.cohort.orm }}
+          SERVICE_RANGE: ${{ matrix.cohort.service }}
+          BUILDER_RANGE: ${{ matrix.cohort.builder }}
+          WHEEL_RANGE: ${{ matrix.cohort.wheel }}
         run: |
-          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "sqlphilosophy${{ matrix.cohort.repository }}" "sqlalchemy${{ matrix.cohort.orm }}" "servicephilosophy${{ matrix.cohort.service }}" "setuptools${{ matrix.cohort.builder }}" "wheel${{ matrix.cohort.wheel }}"
+          uv pip install --upgrade --python .venv/bin/python --only-binary=:all: "sqlphilosophy$REPOSITORY_RANGE" "sqlalchemy$ORM_RANGE" "servicephilosophy$SERVICE_RANGE" "setuptools$BUILDER_RANGE" "wheel$WHEEL_RANGE"
           uv pip check --python .venv/bin/python
       - name: Audit the actual supported dependency cohort
         run: |

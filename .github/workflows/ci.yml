@@ -5,12 +5,16 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
   python:
-    uses: ./.github/workflows/python.yml
+    uses: $/.github/workflows/python.yml
 
   typescript:
     name: ${{ matrix.owner }} on Node ${{ matrix.node }}
@@ -28,11 +32,7 @@ jobs:
       OWNER: ${{ matrix.owner }}
       PACKAGE: '@signalsafe/platform-${{ matrix.owner }}'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
         with:
           node: ${{ matrix.node }}
       - name: Check strict types
@@ -85,11 +85,7 @@ jobs:
     env:
       RUN_SONAR: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'

@@ -4,9 +4,13 @@ on:
     pull_request:
         branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
     contents: read
-    pull-requests: read
+    pull-requests: read # Compare dependency changes on the pull request.
 
 jobs:
     dependency-review:
