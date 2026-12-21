@@ -1,19 +1,28 @@
 {
   "reports": [
-    "typescript/coverage/lcov.info",
-    "typescript/coverage/config.lcov",
-    "python/coverage.xml",
-    "coverage/sonar-policy.xml"
+    "coverage/audit.lcov",
+    "coverage/sonar-policy.xml",
+    "packages/core/typescript/coverage/lcov.info",
+    "packages/core/typescript/coverage/config.lcov",
+    "packages/core/python/coverage.xml",
+    "packages/react/typescript/coverage/lcov.info",
+    "packages/react/typescript/coverage/configuration.lcov"
   ],
   "nonExecutable": {
-    "python/src/platform_core/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
-    "python/src/platform_core/models/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
-    "python/src/platform_core/repositories/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
-    "python/src/platform_core/services/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
-    "typescript/src/profiles.ts": "Type-only ProfileFormValues interface; TypeScript erases it and it has no runtime imports or values."
+    "packages/core/python/src/platform_core/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
+    "packages/core/python/src/platform_core/models/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
+    "packages/core/python/src/platform_core/repositories/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
+    "packages/core/python/src/platform_core/services/__init__.py": "Namespace initializer consists only of a module docstring; no imports, declarations or executable statements.",
+    "packages/core/typescript/src/profiles.ts": "Type-only ProfileFormValues interface; TypeScript erases it and it has no runtime imports or values.",
+    "packages/react/typescript/src/passwords.ts": "Host-owned password draft interfaces only; no executable statements.",
+    "packages/react/typescript/src/LayoutTypes.ts": "Breadcrumb interface only; no executable statements."
   },
   "testHarnesses": {
-    "scripts/check_npm_artifact.mjs": "Standalone package assertion harness; packs the real package, asserts distribution boundaries and declaration presence, and always removes its disposable output. No reusable package implementation.",
-    "scripts/check_python_artifact.py": "Standalone installed-artifact assertion harness; validates the normal wheel/sdist, installs it in a disposable isolated environment and executes assertions against service/repository mappings. No exported package implementation."
+    "packages/core/scripts/check_npm_artifact.mjs": "Standalone package assertion harness; packs the real package, asserts distribution boundaries and declaration presence, and always removes its disposable output. No reusable package implementation.",
+    "packages/core/scripts/check_python_artifact.py": "Standalone installed-artifact assertion harness; validates the normal wheel/sdist, installs it in a disposable isolated environment and executes assertions against service/repository mappings. No exported package implementation.",
+    "packages/react/scripts/fixtures/react-peer-consumer.tsx": "Installed artifact UI integration test fixture; rendered only in disposable peer consumer projects, never package/runtime code.",
+    "packages/react/scripts/fixtures/bootstrap-provider-consumer.jsx": "Installed Bootstrap provider-context integration test fixture bundled only in disposable consumer projects.",
+    "packages/react/scripts/fixtures/check-bootstrap-provider.mjs": "Consumer assertion entrypoint checks one shared BootstrapConfigContext across the actual bundled peer artifact; test harness only.",
+    "packages/react/scripts/fixtures/css-loader.mjs": "Test-only Node loader allows the packed-artifact export test to import CSS resources; not a build or shipped runtime loader."
   }
 }

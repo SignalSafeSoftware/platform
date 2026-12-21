@@ -1,0 +1,25 @@
+name: Install Platform
+description: Install the immutable workspace
+inputs:
+  node:
+    description: Node version for the supported cohort
+    default: '24'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: ${{ inputs.node }}
+        package-manager-cache: false
+    - name: Install the pinned tools for isolated consumers and workspace checks
+      shell: bash
+      run: |
+        npm install --global --ignore-scripts npm@11.21.2
+        npm install --prefix "$RUNNER_TEMP/manager" --ignore-scripts --no-package-lock @yarnpkg/cli-dist@4.19.0
+        echo "$RUNNER_TEMP/manager/node_modules/.bin" >> "$GITHUB_PATH"
+    - name: Install both workspaces
+      shell: bash
+      run: |
+        test "$(npm --version)" = 11.21.2
+        test "$(yarn --version)" = 4.19.0
+        yarn install --immutable --mode=skip-build

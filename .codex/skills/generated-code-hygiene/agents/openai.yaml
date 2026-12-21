@@ -1,4 +1,0 @@
-interface:
-  display_name: "Generated Code Hygiene"
-  short_description: "Keep reproducible build and codegen output out of Git"
-  default_prompt: "Use $generated-code-hygiene to check the proposed commit for generated output and verify any required exceptions."

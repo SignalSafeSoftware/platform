@@ -13,3 +13,6 @@ build/
 audit-requirements.txt
 sonar-verification.json
 coverage.xml
+
+/.yarn/install-state.gz
+/.scannerwork/

@@ -1,0 +1,125 @@
+.property-table {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: var(--bs-border-radius-lg, 0.5rem);
+    overflow: auto;
+}
+
+.property-table > table > thead > tr > th {
+    background-color: var(--bs-primary);
+    color: var(--bs-white, #fff);
+    vertical-align: middle;
+}
+
+.property-table > table > thead .btn {
+    --bs-btn-color: var(--bs-white, #fff);
+    --bs-btn-border-color: var(--bs-white, #fff);
+    --bs-btn-hover-color: var(--bs-primary);
+    --bs-btn-hover-bg: var(--bs-white, #fff);
+    --bs-btn-hover-border-color: var(--bs-white, #fff);
+}
+
+.property-table > table > tbody > tr:last-child > * {
+    border-bottom-width: 0;
+}
+
+.property-table-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-left: auto;
+    row-gap: 0.25rem;
+}
+
+.property-edit-action .data-table-icon {
+    border: 1px solid currentColor;
+    border-radius: var(--bs-border-radius, 0.375rem);
+    background: transparent;
+    color: var(--bs-primary);
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+}
+
+.property-edit-action .data-table-icon:disabled {
+    opacity: 0.55;
+}
+
+.property-edit-action .data-table-icon:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+}
+
+.property-table-actions .data-table-icon {
+    color: inherit;
+}
+
+.property-table > table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.property-table-label-column {
+    width: 35%;
+}
+
+.property-table th,
+.property-table td {
+    overflow-wrap: anywhere;
+}
+
+.property-table-actions > .property-edit-action:not(:first-child) {
+    margin-left: -1px;
+}
+
+.property-table-actions > .property-edit-action:not(:first-child) .data-table-icon {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.property-table-actions > .property-edit-action:not(:last-child) .data-table-icon {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.property-table-actions .data-table-icon:focus-visible {
+    position: relative;
+    z-index: 1;
+}
+
+.property-table-header {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.property-table-header > span {
+    min-width: 0;
+}
+
+@media (max-width: 36rem) {
+    .property-table > table,
+    .property-table > table > thead,
+    .property-table > table > tbody,
+    .property-table > table > thead > tr,
+    .property-table > table > tbody > tr,
+    .property-table > table > thead > tr > th,
+    .property-table > table > tbody > tr > * {
+        display: block;
+        width: 100%;
+    }
+
+    .property-table > table > colgroup {
+        display: none;
+    }
+
+    .property-table > table > tbody > tr > th {
+        border-bottom: 0;
+        padding-bottom: 0.25rem;
+    }
+
+    .property-table > table > tbody > tr > td {
+        padding-top: 0.25rem;
+    }
+}

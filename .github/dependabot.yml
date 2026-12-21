@@ -9,11 +9,21 @@ updates:
     schedule:
       interval: weekly
     groups:
+      react:
+        patterns:
+        - react
+        - react-dom
+        - '@types/react'
+        - '@types/react-dom'
+        - react-test-renderer
+        - '@types/react-test-renderer'
       vitest:
         patterns:
         - vitest
         - '@vitest/*'
+      ag-grid:
+        patterns: ["ag-grid-community", "ag-grid-react"]
   - package-ecosystem: uv
-    directory: /python
+    directory: /packages/core/python
     schedule:
       interval: weekly

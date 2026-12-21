@@ -1,0 +1,151 @@
+{
+    "name": "@signalsafe/platform-react",
+    "version": "0.4.3",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/SignalSafeSoftware/platform-react.git"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE",
+        "docs"
+    ],
+    "type": "module",
+    "sideEffects": [
+        "**/*.css"
+    ],
+    "imports": {
+        "#bootstrap/*": {
+            "node": "react-bootstrap/cjs/*.js",
+            "default": "react-bootstrap/esm/*.js"
+        }
+    },
+    "exports": {
+        "./passwords": {
+            "types": "./dist/passwords.d.ts",
+            "import": "./dist/passwords.js"
+        },
+        "./members": {
+            "types": "./dist/MemberForm.d.ts",
+            "import": "./dist/MemberForm.js"
+        },
+        "./departments": {
+            "types": "./dist/DepartmentForm.d.ts",
+            "import": "./dist/DepartmentForm.js"
+        },
+        "./AccountFormFields": {
+            "types": "./dist/AccountFormFields.d.ts",
+            "import": "./dist/AccountFormFields.js"
+        },
+        "./DetailActionGroup": {
+            "types": "./dist/DetailActionGroup.d.ts",
+            "import": "./dist/DetailActionGroup.js"
+        },
+        "./DialogFooter": {
+            "types": "./dist/DialogFooter.d.ts",
+            "import": "./dist/DialogFooter.js"
+        },
+        "./FormSteps": {
+            "types": "./dist/FormSteps.d.ts",
+            "import": "./dist/FormSteps.js"
+        },
+        "./HistoryDetailDialog": {
+            "types": "./dist/HistoryDetailDialog.d.ts",
+            "import": "./dist/HistoryDetailDialog.js"
+        },
+        "./NativePagedTable": {
+            "types": "./dist/NativePagedTable.d.ts",
+            "import": "./dist/NativePagedTable.js"
+        },
+        "./PropertyTable": {
+            "types": "./dist/PropertyTable.d.ts",
+            "import": "./dist/PropertyTable.js"
+        },
+        "./detailBreadcrumbs": {
+            "types": "./dist/detailBreadcrumbs.d.ts",
+            "import": "./dist/detailBreadcrumbs.js"
+        },
+        "./dialogFocus": {
+            "types": "./dist/dialogFocus.d.ts",
+            "import": "./dist/dialogFocus.js"
+        },
+        "./useTableActionFocus": {
+            "types": "./dist/useTableActionFocus.d.ts",
+            "import": "./dist/useTableActionFocus.js"
+        },
+        "./useTableContentHeight": {
+            "types": "./dist/useTableContentHeight.d.ts",
+            "import": "./dist/useTableContentHeight.js"
+        },
+        "./LayoutTypes": {
+            "types": "./dist/LayoutTypes.d.ts",
+            "import": "./dist/LayoutTypes.js"
+        },
+        "./DialogFooter.css": "./dist/DialogFooter.css",
+        "./NativePagedTable.css": "./dist/NativePagedTable.css",
+        "./PropertyTable.css": "./dist/PropertyTable.css",
+        "./tableColumns": {
+            "types": "./dist/tableColumns.d.ts",
+            "import": "./dist/tableColumns.js"
+        },
+        "./useCommittedCallback": {
+            "types": "./dist/useCommittedCallback.d.ts",
+            "import": "./dist/useCommittedCallback.js"
+        },
+        "./EditorDialog": {
+            "types": "./dist/EditorDialog.d.ts",
+            "import": "./dist/EditorDialog.js"
+        }
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "node ../scripts/build.mjs",
+        "typecheck": "tsc --noEmit",
+        "lint": "oxlint --deny-warnings src",
+        "format:check": "oxfmt --check .",
+        "test": "vitest run --configLoader native --no-cache",
+        "prepublishOnly": "npm run build",
+        "pack:dry-run": "npm pack --dry-run --ignore-scripts",
+        "check:peers": "node ../scripts/check_react_peers.mjs",
+        "test:coverage": "npm run test -- --coverage && node --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/configuration.lcov tests/configuration-contract.mjs"
+    },
+    "dependencies": {
+        "@signalsafe/data-table": "^0.1.11",
+        "@tanstack/react-query": "^5.108.7",
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@testing-library/dom": "10.4.2",
+        "@testing-library/jest-dom": "8.0.0",
+        "@testing-library/react": "16.3.3",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "@vitest/coverage-v8": "5.1.2",
+        "@vitest/utils": "5.1.2",
+        "ag-grid-community": "36.3.0",
+        "ag-grid-react": "36.3.0",
+        "formik": "2.4.9",
+        "jsdom": "31.3.0",
+        "oxfmt": "0.82.0",
+        "oxlint": "1.97.0",
+        "react": "19.3.1",
+        "react-bootstrap": "2.10.10",
+        "react-dom": "19.3.1",
+        "typescript": "7.0.2",
+        "vite": "8.4.0",
+        "vitest": "5.1.2",
+        "vitest-fail-on-console": "0.10.1"
+    },
+    "peerDependencies": {
+        "react": "^18.3.1 || ^19.3.1",
+        "react-bootstrap": ">=2.10.10 <3",
+        "react-dom": "^18.3.1 || ^19.3.1"
+    },
+    "engines": {
+        "node": ">=24"
+    }
+}

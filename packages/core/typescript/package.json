@@ -1,0 +1,63 @@
+{
+    "name": "@signalsafe/platform-core",
+    "version": "0.1.3",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/SignalSafeSoftware/platform-core.git"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE",
+        "docs"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        "./profiles": {
+            "types": "./dist/profiles.d.ts",
+            "import": "./dist/profiles.js"
+        },
+        "./invitations": {
+            "types": "./dist/invitations.d.ts",
+            "import": "./dist/invitations.js"
+        },
+        "./nativeText": {
+            "types": "./dist/nativeText.d.ts",
+            "import": "./dist/nativeText.js"
+        },
+        "./operationId": {
+            "types": "./dist/operationId.d.ts",
+            "import": "./dist/operationId.js"
+        },
+        "./timestampMicros": {
+            "types": "./dist/timestampMicros.d.ts",
+            "import": "./dist/timestampMicros.js"
+        }
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "typecheck": "tsc --noEmit",
+        "lint": "cd .. && oxlint --deny-warnings typescript/src scripts/*.mjs typescript/tests/*.mjs",
+        "format:check": "cd .. && oxfmt --check typescript scripts/*.mjs",
+        "test": "vitest run --no-cache --coverage && npm run test:configuration",
+        "prepublishOnly": "npm run build",
+        "pack:dry-run": "npm pack --dry-run --ignore-scripts",
+        "test:configuration": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/config.lcov tests/configuration-contract.mjs"
+    },
+    "devDependencies": {
+        "@vitest/coverage-v8": "5.1.2",
+        "oxfmt": "0.82.0",
+        "oxlint": "1.97.0",
+        "typescript": "7.0.2",
+        "vite": "8.4.0",
+        "vitest": "5.1.2"
+    },
+    "engines": {
+        "node": ">=22.12.0"
+    }
+}

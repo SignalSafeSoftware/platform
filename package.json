@@ -1,17 +1,17 @@
 {
-    "name": "platform-core-workspace",
+    "name": "@signalsafe/platform",
     "private": true,
-    "version": "0.0.0",
+    "packageManager": "yarn@4.19.0",
     "workspaces": [
-        "typescript"
+        "packages/core/typescript",
+        "packages/react/typescript"
     ],
     "scripts": {
-        "build": "npm run build --workspace @signalsafe/platform-core",
-        "typecheck": "npm run typecheck --workspace @signalsafe/platform-core",
-        "test": "npm run test --workspace @signalsafe/platform-core"
+        "build:workspaces": "yarn workspaces foreach -A -t run build",
+        "audit:dependencies": "node scripts/audit-dependencies.mjs"
     },
     "devDependencies": {
-        "@vitest/coverage-v8": "5.1.2",
-        "vitest": "5.1.2"
+        "semver": "7.8.6",
+        "yaml": "^2.8.2"
     }
 }

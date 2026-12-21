@@ -1,13 +1,38 @@
-# platform-core
+# Platform
 
-[![Build](https://github.com/SignalSafeSoftware/platform-core/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/platform-core/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/@signalsafe/platform-core?logo=npm)](https://www.npmjs.com/package/@signalsafe/platform-core)
-[![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/platform-core?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/platform-core)
-[![PyPI version](https://img.shields.io/pypi/v/signalsafe-platform-core?logo=pypi)](https://pypi.org/project/signalsafe-platform-core/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/platform-core/blob/main/LICENSE)
+Private verification workspace. The two original repositories remain the only publishers. The two commits in [upstreams.json](upstreams.json) are the parents of the import. Each distribution retains its own version, license, public imports and supported runtime range.
 
-Python 0.6.0 owns Person-centric identity and department contracts/persistence. The independently versioned TypeScript 0.1.3 release owns portable platform values/helpers. See [current package state](docs/current-state-summary.md), [Python ownership and retirements](python/docs/README.md), and [TypeScript exports](typescript/docs/README.md).
+| Distribution | Source | Imported version | Active publisher |
+| --- | --- | --- | --- |
+| `@signalsafe/platform-core` | [Core TypeScript](packages/core/typescript) | 0.1.3 | [platform-core](https://github.com/SignalSafeSoftware/platform-core/actions/workflows/ci.yml) |
+| `signalsafe-platform-core` | [Core Python](packages/core/python) | 0.6.0 | [platform-core](https://github.com/SignalSafeSoftware/platform-core/actions/workflows/ci.yml) |
+| `@signalsafe/platform-react` | [React](packages/react/typescript) | 0.4.3 | [platform-react](https://github.com/SignalSafeSoftware/platform-react/actions/workflows/ci.yml) |
 
-Hosts supply their model registry, trusted customer database, credentials, authorization, notification/assignment workflows, API contracts and transaction boundary. Independent staff User and retained SignupInvitation mappings remain; the superseded separate customer Profile/signup services are removed without aliases.
+[Core](packages/core/docs/README.md) owns reusable domain contracts and services. [React](packages/react/docs/README.md) owns controlled forms and presentation. React has no runtime dependency on Core. Applications retain permissions, persistence, routing and provider wiring.
 
-[Candidate and historical documentation](docs/README.md) distinguishes current source from dated release receipts. Local sealed artifacts support explicit review without changing host registry defaults. Maintained code lives under each language folder; no publication, deployment or push is implied.
+## Verification
+
+Use Node 24, Yarn 4.19.0 and npm 11.21.2 for the isolated install checks. Run these commands from the repository root.
+
+```sh
+yarn install --immutable --mode=skip-build
+yarn dedupe --check
+yarn npm audit --all --recursive
+npm run audit:dependencies
+yarn build:workspaces
+yarn workspace @signalsafe/platform-core test
+yarn workspace @signalsafe/platform-react test:coverage
+node packages/core/scripts/check_npm_artifact.mjs
+node packages/react/scripts/check_npm_artifact.mjs
+node packages/react/scripts/check_react_peers.mjs
+```
+
+[Platform verification](.github/workflows/ci.yml) checks Core on Node 22 and 24, React on 24 and 26, and both supported React majors against installed archives. The single Yarn lock owns both TypeScript workspaces. npm exercises independent installations and audits the full resolved graph including optional platform packages.
+
+The [Python matrix](.github/workflows/python.yml) runs minimum and latest compatible dependencies on Python 3.12 through 3.15 with disposable PostgreSQL 17. Use `uv sync --frozen --group dev --no-build --no-install-project` from `packages/core/python` and point `DOMAIN_DATABASE_URL` only at an isolated test database. Keep the Python lock independent.
+
+Main runs SonarCloud in the main-only `sonar-verification` environment. PR checks require package, policy, audit and exact-revision native coverage evidence without access to that reader. Rotate the environment reader before expiry. A passing quality gate alone cannot clear a failing inventory.
+
+## Publisher boundary
+
+The release guides in the two imported trees describe the standalone publishers. This workspace neither publishes nor deploys. The [policy checks](tests/upstream-policies.sh) verify both historical publisher configurations without granting access. Before a separate handoff, verify source disclosure, real release versions, immutable archives, provenance, fresh registry grants and rollback with the affected consumers. Keep one publisher per distribution.
