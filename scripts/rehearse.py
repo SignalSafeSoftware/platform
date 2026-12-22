@@ -66,6 +66,8 @@ def python_files(folder, pkg, revision):
     return {pkg["name"]: files}
 
 
+NPM_SCOPE = "@signalsafe/"
+NPM_PRERELEASE = re.compile(r"(alpha|beta|next|rc)\.(0|[1-9]\d*)", re.ASCII)
 STABLE = re.compile(r"\d+\.\d+\.\d+", re.ASCII)
 
 
@@ -78,12 +80,11 @@ def candidate(pkg, files, previous, registry, tags):
     name, version = pkg["name"], pkg["version"]
     baseline = previous["version"]
     base, separator, suffix = version.partition("-")
+    is_npm = name.startswith(NPM_SCOPE)
     if separator:
-        require(name.startswith("@signalsafe/") and re.fullmatch(
-            r"(alpha|beta|next|rc)\.(0|[1-9][0-9]*)", suffix
-        ), "Invalid npm prerelease")
+        require(is_npm and NPM_PRERELEASE.fullmatch(suffix), "Invalid npm prerelease")
     require((version_key(base), not separator) >= (version_key(baseline), True), "Version regression")
-    if name.startswith("@signalsafe/"):
+    if is_npm:
         latest, versions = registry["dist-tags"]["latest"], registry["versions"]
         require(registry["name"] == name, "Unexpected npm registry identity")
         require(versions[baseline]["dist"]["integrity"] == previous["integrity"], "npm baseline mismatch")
@@ -94,7 +95,7 @@ def candidate(pkg, files, previous, registry, tags):
         require(hashes == previous["files"], "PyPI baseline mismatch")
     highest = max(filter(STABLE.fullmatch, versions), key=version_key)
     require(latest == baseline == highest, "Refresh the reviewed release baseline")
-    tag = name.removeprefix("@signalsafe/") + "/v" + version
+    tag = name.removeprefix(NPM_SCOPE) + "/v" + version
     require(tag not in tags, "Existing release tag")
     return {
         "name": name,

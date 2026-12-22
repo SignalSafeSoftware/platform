@@ -52,11 +52,16 @@ class Rehearsal(unittest.TestCase):
                 for channel in ("alpha", "beta", "next", "rc"):
                     preview = dict(pkg, version=f"999.0.0-{channel}.1")
                     self.assertEqual(candidate(preview, *args)["status"], "unpublished")
+                regression = dict(pkg, version=pkg["previous"]["version"] + "-beta.1")
                 with self.assertRaisesRegex(ValueError, "Version regression"):
-                    candidate(dict(pkg, version=pkg["previous"]["version"] + "-beta.1"), *args)
-            with self.assertRaisesRegex(ValueError, "Invalid npm prerelease"):
-                suffix = "alpha.01" if pkg["name"].startswith("@signalsafe/") else "alpha.1"
-                candidate(dict(pkg, version="999.0.0-" + suffix), *args)
+                    candidate(regression, *args)
+                invalid_suffixes = ("alpha.01", "alpha.1\uff12")
+            else:
+                invalid_suffixes = ("alpha.1",)
+            for suffix in invalid_suffixes:
+                invalid = dict(pkg, version="999.0.0-" + suffix)
+                with self.assertRaisesRegex(ValueError, "Invalid npm prerelease"):
+                    candidate(invalid, *args)
 
     def test_ascii_release_identifiers(self):
         with self.assertRaisesRegex(ValueError, "Invalid run identity"):
