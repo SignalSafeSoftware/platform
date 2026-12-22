@@ -77,7 +77,12 @@ def version_key(version):
 def candidate(pkg, files, previous, registry, tags):
     name, version = pkg["name"], pkg["version"]
     baseline = previous["version"]
-    require(version_key(version) >= version_key(baseline), "Version regression")
+    base, separator, suffix = version.partition("-")
+    if separator:
+        require(name.startswith("@signalsafe/") and re.fullmatch(
+            r"(alpha|beta|next|rc)\.(0|[1-9][0-9]*)", suffix
+        ), "Invalid npm prerelease")
+    require((version_key(base), not separator) >= (version_key(baseline), True), "Version regression")
     if name.startswith("@signalsafe/"):
         latest, versions = registry["dist-tags"]["latest"], registry["versions"]
         require(registry["name"] == name, "Unexpected npm registry identity")

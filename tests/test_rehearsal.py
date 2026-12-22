@@ -44,6 +44,20 @@ class Rehearsal(unittest.TestCase):
                 candidate(*args[:3], advanced, [])
         Path("coverage/rehearsal.json").write_text(json.dumps(receipt, indent=2) + "\n")
 
+    def test_prereleases_keep_stable_baselines(self):
+        for pkg in self.check(self.attempt)["packages"]:
+            registry = self.registry[pkg["name"]]
+            args = ({pkg["name"]: pkg["files"]}, pkg["previous"], registry, [])
+            if pkg["name"].startswith("@signalsafe/"):
+                for channel in ("alpha", "beta", "next", "rc"):
+                    preview = dict(pkg, version=f"999.0.0-{channel}.1")
+                    self.assertEqual(candidate(preview, *args)["status"], "unpublished")
+                with self.assertRaisesRegex(ValueError, "Version regression"):
+                    candidate(dict(pkg, version=pkg["previous"]["version"] + "-beta.1"), *args)
+            with self.assertRaisesRegex(ValueError, "Invalid npm prerelease"):
+                suffix = "alpha.01" if pkg["name"].startswith("@signalsafe/") else "alpha.1"
+                candidate(dict(pkg, version="999.0.0-" + suffix), *args)
+
     def test_ascii_release_identifiers(self):
         with self.assertRaisesRegex(ValueError, "Invalid run identity"):
             self.check("1\uff12")
