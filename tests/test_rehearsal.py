@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.rehearse import candidate, rehearse
+from scripts.rehearse import candidate, rehearse, version_key
 
 
 class Rehearsal(unittest.TestCase):
@@ -43,6 +43,12 @@ class Rehearsal(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Refresh the reviewed release baseline"):
                 candidate(*args[:3], advanced, [])
         Path("coverage/rehearsal.json").write_text(json.dumps(receipt, indent=2) + "\n")
+
+    def test_ascii_release_identifiers(self):
+        with self.assertRaisesRegex(ValueError, "Invalid run identity"):
+            self.check("1\uff12")
+        with self.assertRaisesRegex(ValueError, "Expected stable version"):
+            version_key("1.0.\uff12")
 
     def test_stale_attempt_and_revision(self):
         with self.assertRaisesRegex(ValueError, "stale artifacts"):

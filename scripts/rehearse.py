@@ -66,7 +66,7 @@ def python_files(folder, pkg, revision):
     return {pkg["name"]: files}
 
 
-STABLE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+STABLE = re.compile(r"\d+\.\d+\.\d+", re.ASCII)
 
 
 def version_key(version):
@@ -103,7 +103,7 @@ def candidate(pkg, files, previous, registry, tags):
 
 def rehearse(directory, revision, run_id, attempt, registry, tags):
     require(re.fullmatch("[a-f0-9]{40}", revision), "Invalid revision")
-    require(all(re.fullmatch("[1-9][0-9]*", n) for n in (run_id, attempt)), "Invalid run identity")
+    require(all(re.fullmatch(r"[1-9]\d*", n, re.ASCII) for n in (run_id, attempt)), "Invalid run identity")
     root = Path("packages")
     core, react = [
         json.loads((root / owner / "typescript/package.json").read_bytes()) for owner in ("core", "react")

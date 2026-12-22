@@ -18,7 +18,7 @@ export function npmCliPath(executable = process.execPath, platform = process.pla
 export async function checkNpmArtifact(
   root = fileURLToPath(new URL("../", import.meta.url)),
   dependencyArtifacts = {},
-  rehearsalDir,
+  rehearsalDir = null,
 ) {
   const npmCli = npmCliPath();
   assert.ok(statSync(npmCli).isFile(), "The active Node installation must include npm");
