@@ -6,6 +6,7 @@ import process from 'node:process';
 import console from 'node:console';
 
 const state = vi.hoisted(() => ({ run: vi.fn(), deregister: vi.fn(), duplicate: false }));
+vi.mock('../../../../scripts/release.mjs', () => ({ packForConsumer: () => 'sha512-tested-yarn' }));
 vi.mock('node:child_process', () => ({ execFileSync: state.run }));
 vi.mock('node:module', () => ({
     registerHooks: () => ({ deregister: state.deregister }),
@@ -66,6 +67,11 @@ function command(_executable, args, options) {
         const name = Object.keys(consumer.dependencies).find(
             (key) => key.startsWith('@signalsafe/') && key !== '@signalsafe/platform-core',
         );
+        if (process.env.REHEARSAL_DIR) {
+            expect(consumer.dependencies[name]).toBe(
+                'file:' + join(process.env.REHEARSAL_DIR, 'candidate.tgz'),
+            );
+        }
         const rootManifest = command.rootManifest;
         const installedRoot = join(options.cwd, 'node_modules', name);
         mkdirSync(join(installedRoot, 'dist'), { recursive: true });
@@ -133,7 +139,7 @@ it('validates every packed module/style export and performs a strict clean insta
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
     await checkNpmArtifact(root, undefined, root);
     expect(readFileSync(join(root, 'candidate.tgz'), 'utf8')).toBe('tested');
-    expect(readFileSync(join(root, 'candidate.tgz.sri'), 'utf8')).toBe('sha512-fixture');
+    expect(readFileSync(join(root, 'candidate.tgz.sri'), 'utf8')).toBe('sha512-tested-yarn');
     expect(state.deregister).toHaveBeenCalledOnce();
     expect(state.run).toHaveBeenCalledTimes(3);
     expect(state.run.mock.calls[1][1]).toContain('--strict-peer-deps');
@@ -192,7 +198,12 @@ it.each(['@signalsafe/platform-react', '@signalsafe/learning-react'])(
         const { root, manifest } = fixture(name);
         command.rootManifest = manifest;
         const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
-        checkReactPeers(root);
+        vi.stubEnv('REHEARSAL_DIR', name === '@signalsafe/platform-react' ? root : undefined);
+        try {
+            checkReactPeers(root, { [name]: 'file:wrong.tgz' });
+        } finally {
+            vi.unstubAllEnvs();
+        }
         expect(state.run).toHaveBeenCalledTimes(11);
         expect(state.run.mock.calls.filter((call) => call[1][1] === 'install')).toHaveLength(2);
         expect(state.run.mock.calls.filter((call) => call[1][1] === 'audit')).toHaveLength(2);

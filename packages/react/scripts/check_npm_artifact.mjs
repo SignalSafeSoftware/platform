@@ -1,3 +1,4 @@
+import { packForConsumer } from "../../../scripts/release.mjs";
 import assert from "node:assert/strict";
 import process from "node:process";
 import console from "node:console";
@@ -55,14 +56,15 @@ export async function checkNpmArtifact(
         !packed.files.some((file) => /CompanyForm/.test(file.path)),
       "Company presentation must be administration-owned",
     );
+    if (rehearsalDir) packed.integrity = packForConsumer(temporary, packed);
     // A normal clean install exercises npm's actual peer parser and resolver.
     // Hoisted/symlinked source dependencies cannot detect invalid published ranges.
     const dependencies = {
+      ...dependencyArtifacts,
       "@signalsafe/platform-react": `file:${join(temporary, packed.filename)}`,
       react: "18.3.1",
       "react-dom": "18.3.1",
       "react-bootstrap": "2.10.10",
-      ...dependencyArtifacts,
     };
     writeFileSync(
       join(temporary, "package.json"),

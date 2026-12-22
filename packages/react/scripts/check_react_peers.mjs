@@ -45,11 +45,11 @@ export function checkReactPeers(
       const consumer = join(temporary, "react-" + peer.react);
       mkdirSync(consumer);
       const dependencies = {
-        [manifest.name]: "file:" + join(temporary, packed.filename),
+        ...dependencyArtifacts,
+        [manifest.name]: "file:" + join(process.env.REHEARSAL_DIR ?? temporary, packed.filename),
         react: peer.react,
         "react-dom": peer.react,
         "react-bootstrap": "2.10.10",
-        ...dependencyArtifacts,
       };
       writeFileSync(
         join(consumer, "package.json"),

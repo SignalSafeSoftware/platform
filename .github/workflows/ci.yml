@@ -105,6 +105,10 @@ jobs:
     if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/platform'
     name: Combined coverage and dependency audit
     needs: [typescript, python]
+    outputs:
+      candidate_id: ${{ steps.candidate.outputs.artifact-id }}
+      receipt_id: ${{ steps.receipt.outputs.artifact-id }}
+      receipt_sha: ${{ steps.seal.outputs.sha256 }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:
@@ -118,9 +122,13 @@ jobs:
         with:
           python-version: '3.13'
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-      - name: Verify publisher snapshots and audit every locked version
+      - name: Install policy dependencies
         run: |
           python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+      - name: Require a read-only Yarn rehearsal
+        run: python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --yarn-rehearsal --repository '${{ github.repository }}'
+      - name: Verify publisher snapshots and audit every locked version
+        run: |
           bash tests/upstream-policies.sh
           yarn lint:tooling
           yarn dedupe --check
@@ -149,7 +157,8 @@ jobs:
             python -m zipfile -e "$directory/"* "$REHEARSAL_INPUTS/${directory##*/}"
           done
           bash tests/rehearse-release.sh
-      - name: Test label policy and compare Yarn 4 with the tested archives
+      - name: Verify exact Yarn archives and seal the receipt
+        id: seal
         env:
           RELEASE_CANDIDATE: ${{ inputs.release_candidate }}
           RELEASE_APPROVAL: ${{ inputs.release_approval || 'none' }}
@@ -159,7 +168,9 @@ jobs:
             import { prepare } from "./scripts/release.mjs";
             prepare(process.argv[1], JSON.parse(readFileSync("coverage/rehearsal.json")), process.env);
           ' "$RUNNER_TEMP/tested"
+          echo "sha256=$(sha256sum coverage/rehearsal.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: candidate
         if: github.event_name == 'workflow_dispatch' && inputs.release_approval != 'none' && inputs.release_candidate != ''
         with:
           name: yarn-candidate-${{ github.run_id }}-${{ github.run_attempt }}
@@ -252,8 +263,8 @@ jobs:
 
   release:
     name: Check label and owner approval (publishing paused)
-    needs: complete
-    if: github.event_name == 'workflow_dispatch' && needs.complete.result == 'success' && inputs.release_candidate != ''
+    needs: [complete, verify]
+    if: github.event_name == 'workflow_dispatch' && needs.complete.result == 'success' && needs.verify.result == 'success' && inputs.release_candidate != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -266,23 +277,43 @@ jobs:
     steps:
       - name: Require private protected main and a complete request
         env:
-          TRUSTED: ${{ github.repository == 'SignalSafeSoftware/platform' && github.event.repository.private && !github.event.repository.fork && github.ref == 'refs/heads/main' && github.ref_protected }}
+          RECEIPT_ID: ${{ needs.verify.outputs.receipt_id }}
+          CANDIDATE_ID: ${{ needs.verify.outputs.candidate_id }}
+          TRUSTED: ${{ github.repository == 'SignalSafeSoftware/platform' && github.event.repository.archived == false && github.event.repository.private && !github.event.repository.fork && github.ref == 'refs/heads/main' && github.ref_protected }}
         run: |
           test "$TRUSTED" = true
+          test "$GITHUB_REPOSITORY_ID" = 1505114249
+          test "$GITHUB_REPOSITORY_OWNER_ID" = 274973613
           test "$GITHUB_ACTOR_ID" = 13615806
           test "$GITHUB_RUN_ATTEMPT" = 1
           test -n "$RELEASE_CANDIDATE"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+          [[ "$RECEIPT_ID" =~ ^[1-9][0-9]*$ && "$CANDIDATE_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+          test "$CANDIDATE_ID" != "$RECEIPT_ID"
+      - uses: $/.github/actions/setup
         with:
-          persist-credentials: false
+          tools-only: 'true'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
+          artifact-ids: ${{ needs.verify.outputs.receipt_id }}
+          merge-multiple: true
+          digest-mismatch: error
           path: ${{ runner.temp }}/evidence
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: yarn-candidate-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/evidence
+          artifact-ids: ${{ needs.verify.outputs.candidate_id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/candidate
+      - name: Authenticate receipt against this verification job
+        env:
+          RECEIPT_SHA: ${{ needs.verify.outputs.receipt_sha }}
+        run: |
+          [[ "$RECEIPT_SHA" =~ ^[a-f0-9]{64}$ ]] || exit 1
+          cd "$RUNNER_TEMP/evidence"
+          test "$(find . -mindepth 1)" = ./rehearsal.json
+          test ! -L rehearsal.json
+          test -f rehearsal.json
+          test "$(sha256sum rehearsal.json | cut -d' ' -f1)" = "$RECEIPT_SHA"
       - name: Verify the merged PR label and channel approval
         id: approval
         env:
@@ -294,7 +325,7 @@ jobs:
           pr=$(gh api --paginate --slurp "$api/commits/$GITHUB_SHA/pulls?per_page=100" |
             jq -er '[.[][] | select(.merged_at and .base.ref == "main" and .merge_commit_sha == env.GITHUB_SHA)]
               | select(length == 1) | .[0].number')
-          [[ $pr =~ ^[1-9][0-9]*$ ]]
+          [[ $pr =~ ^[1-9][0-9]*$ ]] || exit 1
           gh api "$api/pulls/$pr" > "$RUNNER_TEMP/pr.json"
           main=$(gh api "$api/git/ref/heads/main" --jq .object.sha)
           node --input-type=module -e '
@@ -304,20 +335,14 @@ jobs:
             const tag = approve(process.env, process.argv[1], read("pr.json"), read("evidence/rehearsal.json"));
             console.log("tag=" + tag);
           ' "$main" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-          package-manager-cache: false
       - name: Rehearse only the approved label with Yarn 4
         env:
           DIST_TAG: ${{ steps.approval.outputs.tag }}
         run: |
-          corepack enable
-          yarn --version
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
             import { replay } from "./scripts/release.mjs";
             const directory = process.env.RUNNER_TEMP + "/evidence";
-            replay(directory, JSON.parse(readFileSync(directory + "/rehearsal.json")), process.env);
+            replay(process.env.RUNNER_TEMP + "/candidate", JSON.parse(readFileSync(directory + "/rehearsal.json")), process.env);
           '
           echo "Approved dry run for $RELEASE_CANDIDATE under $DIST_TAG. Publishing remains paused." >> "$GITHUB_STEP_SUMMARY"

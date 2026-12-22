@@ -1,3 +1,4 @@
+import { packForConsumer } from "../../../scripts/release.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,6 +32,7 @@ try {
   const manifest = JSON.parse(readFileSync(join(root, "typescript/package.json"), "utf8"));
   if (!manifest.exports || Object.keys(manifest.exports).length === 0)
     throw new Error("Missing exports");
+  if (rehearsalDir) packed.integrity = packForConsumer(temporary, packed);
   const consumer = join(temporary, "consumer");
   mkdirSync(consumer);
   writeFileSync(join(consumer, "package.json"), JSON.stringify({ private: true, type: "module" }));

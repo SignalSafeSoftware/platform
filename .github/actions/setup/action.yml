@@ -1,6 +1,9 @@
 name: Install Platform
 description: Install the immutable workspace
 inputs:
+  tools-only:
+    description: Skip the workspace install during isolated release replay
+    default: 'false'
   node:
     description: Node version for the supported cohort
     default: '24'
@@ -49,4 +52,7 @@ runs:
         )
         test "$(npm --version)" = 11.21.2
         test "$(yarn --version)" = 4.19.0
-        yarn install --immutable --mode=skip-build
+    - name: Install dependencies
+      if: inputs.tools-only != 'true'
+      shell: bash
+      run: yarn install --immutable --mode=skip-build
