@@ -75,7 +75,7 @@ jobs:
           retention-days: 3
 
   verify:
-    name: Combined coverage, dependency audit and SonarCloud
+    name: Combined coverage and dependency audit
     needs: [typescript, python]
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -116,6 +116,9 @@ jobs:
             python -m zipfile -e "$RUNNER_TEMP/reports/coverage-$group-$GITHUB_SHA/"* "packages/$owner"
           done
           bash tests/native-inventory.sh
+      - name: Report deferred SonarCloud verification
+        if: env.RUN_SONAR != 'true'
+        run: echo 'SonarCloud scan and independent inventory skipped for this event. Verify both on the matching main revision before release.' >> "$GITHUB_STEP_SUMMARY"
       - name: Verify and install SonarScanner CLI
         if: env.RUN_SONAR == 'true'
         shell: bash

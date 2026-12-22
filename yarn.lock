@@ -643,8 +643,8 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     "@vitest/coverage-v8": "npm:5.1.2"
     "@vitest/utils": "npm:5.1.2"
-    ag-grid-community: "npm:36.3.0"
-    ag-grid-react: "npm:36.3.0"
+    ag-grid-community: "npm:37.0.0"
+    ag-grid-react: "npm:37.0.0"
     formik: "npm:2.4.9"
     jsdom: "npm:31.3.0"
     oxfmt: "npm:0.82.0"
@@ -1083,40 +1083,40 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ag-charts-types@npm:14.3.0":
-  version: 14.3.0
-  resolution: "ag-charts-types@npm:14.3.0"
-  checksum: 10c0/b23efa2c6f5ddf3280cc39b0efbc81e70cbd62c238354fbb65c941c54c2047acef7a653cdeb909e7cd61797de778fc37d49432af14b440514bce89ca15c68e2a
+"ag-charts-types@npm:15.0.0":
+  version: 15.0.0
+  resolution: "ag-charts-types@npm:15.0.0"
+  checksum: 10c0/afa240905c4f2eb575d4927d5ebc35dfd41a7a9bcb1c512e7a6234e172903bf44979e8b50b8b5ee1f2bac88dd362710928b614deada938b5ca47633581c4dc15
   languageName: node
   linkType: hard
 
-"ag-grid-community@npm:36.3.0":
-  version: 36.3.0
-  resolution: "ag-grid-community@npm:36.3.0"
+"ag-grid-community@npm:37.0.0":
+  version: 37.0.0
+  resolution: "ag-grid-community@npm:37.0.0"
   dependencies:
-    ag-charts-types: "npm:14.3.0"
-    ag-stack: "npm:36.3.0"
-  checksum: 10c0/d9ea07a3d3ba8d0bdd82fbfb9531419868e02352fc6428b963eb10e46db6db7aae96f84bf5afe983b30723fb9a3847428c48fded9f58ae01eab18da4c626db7f
+    ag-charts-types: "npm:15.0.0"
+    ag-stack: "npm:37.0.0"
+  checksum: 10c0/6ac25faf42f5d0256e4a8f15b7973fe5f4fe433be8d6ba5fe07fb3257a4b59fef5d7ac934017e77e167834e5591b7e3e7dbea018df0123ed1c1c9bcad94d7f7a
   languageName: node
   linkType: hard
 
-"ag-grid-react@npm:36.3.0":
-  version: 36.3.0
-  resolution: "ag-grid-react@npm:36.3.0"
+"ag-grid-react@npm:37.0.0":
+  version: 37.0.0
+  resolution: "ag-grid-react@npm:37.0.0"
   dependencies:
-    ag-grid-community: "npm:36.3.0"
+    ag-grid-community: "npm:37.0.0"
     prop-types: "npm:^15.8.1"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/1c57655023ea599a640186cbcdac31c89a6bb765259a5c9cd675d3adb95cd33fe4733ee2dcf90cf3513c640e282330543e99900f7147e22d799ca5868e29963d
+    react: ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/cd1bcc096fd5fcdc0d1d2e73825330e1542cb028ad09a9c0f66bf46f21c4e9b74a41f5f4d6aee821e83df904b9e0e64743e9f9e2dbcaeca10b70f4cc4a11d1b9
   languageName: node
   linkType: hard
 
-"ag-stack@npm:36.3.0":
-  version: 36.3.0
-  resolution: "ag-stack@npm:36.3.0"
-  checksum: 10c0/f600d9cc9a180fa26555e86dfa2e3a96f26c1fc1fcc4cca2e3aa316d7abc4979d308cd36477cd0cec88677cf0f34cf4deafcaf84de74835e536574b54cc6ff6c
+"ag-stack@npm:37.0.0":
+  version: 37.0.0
+  resolution: "ag-stack@npm:37.0.0"
+  checksum: 10c0/bc4ad49225c19c2556b0a747b483b012b274bc4d772c8872e5e480627fcce7fcf6738ea95a40dc79479461967324449e48b95e753b9bad5d08425d6beb530a0b
   languageName: node
   linkType: hard
 

@@ -294,7 +294,7 @@ it('announces a filtered read failure and reports repeated retries to the host',
     );
     await screen.findByText('Item 0');
     fireEvent.click(screen.getByRole('button', { name: 'Filter Title' }));
-    fireEvent.input(await screen.findByRole('textbox', { name: 'Filter Value' }), {
+    fireEvent.input(await screen.findByRole('textbox', { name: 'Title Filter Value' }), {
         target: { value: 'unavailable' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Apply', exact: true }));
