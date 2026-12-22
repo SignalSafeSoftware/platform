@@ -35,6 +35,15 @@ The [Python matrix](.github/workflows/python.yml) runs minimum and latest compat
 
 Main runs SonarCloud in the main-only `sonar-verification` environment. PR checks require package, policy, audit and exact-revision native coverage evidence without access to that reader. Rotate the environment reader before expiry. A passing quality gate alone cannot clear a failing inventory.
 
+## Private release rehearsal
+
+Run the existing verification workflow in this private repository. The two Node 24 installed consumer checks supply independent Core and React archives.
+The Python 3.12 minimum job fingerprints its wheel and source distribution before consumer tests and checks both afterward. The other runtime, coverage, audit and browser checks remain required where applicable.
+
+The rehearsal downloads only this run and attempt’s candidates. It checks the revision, digests, embedded metadata, [reviewed registry baselines](docs/release-baseline.json) and proposed distribution-specific tags. It never invokes package lifecycle hooks or writes to a registry. After an upstream release, review the registry hashes against independent release evidence before updating the baseline.
+
+Inspect the private `rehearsal-<run>-<attempt>` receipt and its artifact ID and digest in the job summary. Candidates expire after one day and the receipt after seven. Rerun the entire workflow for a new attempt. A receipt always records `publish: false` and can precede a failed gate. Occupied versions require a new version. An absent version conveys no release authorization or provenance.
+
 ## Publisher boundary
 
 The release guides in the two imported trees describe the standalone publishers. This workspace neither publishes nor deploys. The [policy checks](tests/upstream-policies.sh) verify both historical publisher configurations without granting access. Before a separate handoff, verify source disclosure, real release versions, immutable archives, provenance, fresh registry grants and rollback with the affected consumers. Keep one publisher per distribution.

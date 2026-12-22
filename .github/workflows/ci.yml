@@ -17,6 +17,7 @@ jobs:
     uses: $/.github/workflows/python.yml
 
   typescript:
+    if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/platform'
     name: ${{ matrix.owner }} on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -49,11 +50,27 @@ jobs:
           fi
           yarn workspace "$PACKAGE" build
           yarn workspace "$PACKAGE" pack:dry-run
+          if [[ "${{ matrix.node }}" == 24 ]]; then
+            export REHEARSAL_DIR="$RUNNER_TEMP/tested-npm"
+            mkdir "$REHEARSAL_DIR"
+          fi
           node "packages/$OWNER/scripts/check_npm_artifact.mjs"
           if [[ "$OWNER" == react ]]; then
             node packages/react/scripts/check_react_peers.mjs
           fi
           git diff --exit-code
+      - name: Seal the tested npm archives
+        if: matrix.node == '24'
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/tested-npm/revision.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.node == '24'
+        with:
+          name: rehearsal-${{ matrix.owner }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tested-npm/
+          if-no-files-found: error
+          retention-days: 1
       - name: Normalize coverage at the package root
         if: matrix.node == '24'
         working-directory: packages/${{ matrix.owner }}
@@ -75,6 +92,7 @@ jobs:
           retention-days: 3
 
   verify:
+    if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/platform'
     name: Combined coverage and dependency audit
     needs: [typescript, python]
     runs-on: ubuntu-latest
@@ -108,6 +126,33 @@ jobs:
           pattern: coverage-*-${{ github.sha }}
           path: ${{ runner.temp }}/reports
           skip-decompress: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: rehearsal-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/archives
+          skip-decompress: true
+      - name: Rehearse the tested npm and PyPI archives without publishing
+        env:
+          REHEARSAL_INPUTS: ${{ runner.temp }}/tested
+        run: |
+          for directory in "$RUNNER_TEMP"/archives/*; do
+            python -m zipfile -e "$directory/"* "$REHEARSAL_INPUTS/${directory##*/}"
+          done
+          bash tests/rehearse-release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: receipt
+        with:
+          name: rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: coverage/rehearsal.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record the private rehearsal receipt
+        env:
+          ARTIFACT_ID: ${{ steps.receipt.outputs.artifact-id }}
+          DIGEST: ${{ steps.receipt.outputs.artifact-digest }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          echo "Rehearsal receipt $ARTIFACT_ID SHA-256 $DIGEST. Publication disabled." >> "$GITHUB_STEP_SUMMARY"
       - name: Require all three revision seals and complete native coverage
         run: |
           for group in core react python; do

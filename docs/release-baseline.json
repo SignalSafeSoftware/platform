@@ -1,0 +1,17 @@
+{
+  "@signalsafe/platform-core": {
+    "version": "0.1.3",
+    "integrity": "sha512-lphIyHCS6gBqgZ7XjVcmjfe5zUfkk1OXPXZOMIJgWWoy0A4J/DLznNaWqiRCiTGAxY+oIT8HvehzOOw74caXSw=="
+  },
+  "@signalsafe/platform-react": {
+    "version": "0.4.3",
+    "integrity": "sha512-ofMyHXCuUv5XmIimVkgy+OVFEnie67/8UTu6I4UxjNeS0fr+EUsht8Js7NfYguP1W0/6EzmW+VuA8kSzxNEzLA=="
+  },
+  "signalsafe-platform-core": {
+    "version": "0.6.0",
+    "files": {
+      "signalsafe_platform_core-0.6.0-py3-none-any.whl": "67651205436f87417242f5edd3dadd330a918391dff70e76f9dad91c6c023f3a",
+      "signalsafe_platform_core-0.6.0.tar.gz": "8d5583b7ce234c22478760c2048455093465d1405f9f76b87b6ed441c85477cc"
+    }
+  }
+}

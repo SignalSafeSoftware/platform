@@ -18,6 +18,7 @@ export function npmCliPath(executable = process.execPath, platform = process.pla
 export async function checkNpmArtifact(
   root = fileURLToPath(new URL("../", import.meta.url)),
   dependencyArtifacts = {},
+  rehearsalDir,
 ) {
   const npmCli = npmCliPath();
   assert.ok(statSync(npmCli).isFile(), "The active Node installation must include npm");
@@ -110,11 +111,16 @@ export async function checkNpmArtifact(
       hooks.deregister();
     }
     console.log("Clean installed artifact boundaries, peers and public exports passed");
+    if (rehearsalDir) {
+      const destination = join(rehearsalDir, packed.filename);
+      writeFileSync(destination, readFileSync(join(temporary, packed.filename)), { flag: "wx" });
+      writeFileSync(destination + ".sri", packed.integrity, { flag: "wx" });
+    }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  await checkNpmArtifact();
+  await checkNpmArtifact(undefined, undefined, process.env.REHEARSAL_DIR);
 }

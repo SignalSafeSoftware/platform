@@ -57,7 +57,8 @@ function command(_executable, args, options) {
         const temporary = args[args.indexOf('--pack-destination') + 1];
         temporaryPaths.push(temporary);
         if (failCommand === 'pack') throw new Error('Pack failed');
-        return JSON.stringify([{ filename: 'candidate.tgz', files }]);
+        writeFileSync(join(temporary, 'candidate.tgz'), 'tested');
+        return JSON.stringify([{ filename: 'candidate.tgz', integrity: 'sha512-fixture', files }]);
     }
     if (args[1] === 'install') {
         if (failCommand === 'install') throw new Error('Install failed');
@@ -130,7 +131,9 @@ it('validates every packed module/style export and performs a strict clean insta
     const { root, manifest } = fixture();
     command.rootManifest = manifest;
     const { checkNpmArtifact } = await import('../../scripts/check_npm_artifact.mjs');
-    await checkNpmArtifact(root);
+    await checkNpmArtifact(root, undefined, root);
+    expect(readFileSync(join(root, 'candidate.tgz'), 'utf8')).toBe('tested');
+    expect(readFileSync(join(root, 'candidate.tgz.sri'), 'utf8')).toBe('sha512-fixture');
     expect(state.deregister).toHaveBeenCalledOnce();
     expect(state.run).toHaveBeenCalledTimes(3);
     expect(state.run.mock.calls[1][1]).toContain('--strict-peer-deps');

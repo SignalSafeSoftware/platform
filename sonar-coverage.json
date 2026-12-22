@@ -2,6 +2,7 @@
   "reports": [
     "coverage/audit.lcov",
     "coverage/sonar-policy.xml",
+    "coverage/rehearsal.xml",
     "packages/core/typescript/coverage/lcov.info",
     "packages/core/typescript/coverage/config.lcov",
     "packages/core/python/coverage.xml",

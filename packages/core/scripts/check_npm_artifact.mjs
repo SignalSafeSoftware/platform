@@ -7,6 +7,7 @@ const npmCli = realpathSync(join(dirname(process.execPath), "npm"));
 const root = fileURLToPath(new URL("../", import.meta.url));
 const temporary = mkdtempSync(join(tmpdir(), "platform-core-artifact-"));
 try {
+  const rehearsalDir = process.env.REHEARSAL_DIR;
   const [packed] = JSON.parse(
     execFileSync(
       process.execPath,
@@ -82,6 +83,11 @@ if (timestampMicros('2026-01-01T00:00:00.000001Z') !== 1767225600000001n) throw 
     "Packed artifact boundaries and strict isolated public-export consumer passed",
     packed.integrity,
   );
+  if (rehearsalDir) {
+    const destination = join(rehearsalDir, packed.filename);
+    writeFileSync(destination, readFileSync(join(temporary, packed.filename)), { flag: "wx" });
+    writeFileSync(destination + ".sri", packed.integrity, { flag: "wx" });
+  }
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

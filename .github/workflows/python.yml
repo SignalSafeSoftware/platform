@@ -8,6 +8,7 @@ defaults:
     working-directory: packages/core/python
 jobs:
   checks:
+    if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/platform'
     name: ${{ matrix.cohort.profile == 'minimum' && 'checks' || 'latest checks' }} (${{ matrix.python }})
     timeout-minutes: 20
     runs-on: ubuntu-latest
@@ -73,7 +74,11 @@ jobs:
       - run: .venv/bin/ruff format --check src tests ../scripts
       - run: .venv/bin/mypy src tests ../scripts
       - run: .venv/bin/python -m pytest --cov --cov-branch --cov-report=xml --cov-report=term-missing
-      - run: .venv/bin/python -m build --no-isolation
+      - name: Build and fingerprint the distributions before consumer checks
+        run: |
+          .venv/bin/python -m build --no-isolation
+          cd dist
+          sha256sum -- *.whl *.tar.gz > "$RUNNER_TEMP/python.sha256"
       - run: .venv/bin/python ../scripts/check_python_artifact.py
       - run: git diff --check
       - name: Normalize Cobertura source paths without changing hits
@@ -89,3 +94,23 @@ jobs:
             packages/core/coverage/python-revision.txt
           if-no-files-found: error
           retention-days: 3
+      - name: Bind the tested wheel and sdist to this checkout
+        if: github.event.repository.private && matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd dist
+          sha256sum -- *.whl *.tar.gz | cmp - "$RUNNER_TEMP/python.sha256"
+          mv "$RUNNER_TEMP/python.sha256" SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > revision.txt
+      - name: Share the tested Python distributions for private rehearsal
+        if: github.event.repository.private && matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rehearsal-python-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            packages/core/python/dist/*.whl
+            packages/core/python/dist/*.tar.gz
+            packages/core/python/dist/SHA256SUMS
+            packages/core/python/dist/revision.txt
+          if-no-files-found: error
+          retention-days: 1
