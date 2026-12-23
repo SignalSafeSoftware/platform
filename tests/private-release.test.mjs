@@ -210,9 +210,20 @@ test('even signed evidence must satisfy local policy, protected main and exact i
     ]) assert.throws(() => qualify(...signed(change)), assert.AssertionError, String(change));
 });
 
+test('a reviewed withdrawal requires an unambiguous versioned npm package URL', t => {
+    for (const url of ['pkg:npm/@org/name@1.0.0', 'pkg:npm/%40org/name@1.0.0', 'pkg:npm/name@1.0.0@other']) {
+        const risk = { ...closed, release: { packageUrl: url } };
+        const { signed } = fixture(t, b => { b.scan.dependencyRisks[0] = risk; });
+        const args = signed(({ policy }) => { policy.withdrawnSHA256 = digest([risk]); });
+        if (url.endsWith('@other')) assert.throws(() => qualify(...args), assert.AssertionError);
+        else assert.equal(qualify(...args).publish, false);
+    }
+});
+
 test('a passing gate cannot rescue failed checks, incomplete coverage or unresolved risks', t => {
     for (const change of [
         b => { b.context.conclusion = 'failure'; }, b => { b.context.approval.jobs.pop(); },
+        b => { b.context.approval.jobs[1] = b.context.approval.jobs[0]; },
         b => { b.context.approval.actorId = '0'; }, b => { b.receipt.packages[0].status = 'occupied'; },
         b => { b.scan.revisionEvidence.status.bugs = 1; }, b => { b.scan.qualityGate.ignoredConditions = true; },
         b => { b.scan.measures.new_uncovered_conditions = '1'; }, b => { b.scan.coverageInventory.reportedFiles = []; },

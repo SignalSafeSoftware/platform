@@ -11,12 +11,16 @@ const audience = 'https://github.com/SignalSafeSoftware/platform/private-verific
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const digest = value => sha(JSON.stringify(value));
 const day = 86400000;
+// Keep the collector's exact job sequence independent of the verifier's locale.
+const pythonVersions = ['3.12', '3.13', '3.14', '3.15'];
 const required = [
-    'core on Node 22', 'core on Node 24', 'react on Node 24', 'react on Node 26',
-    'Combined coverage and dependency audit', 'Required migration checks',
     'Check label and owner approval (publishing paused)',
-    ...['3.12', '3.13', '3.14', '3.15'].flatMap(v => ['python / checks (' + v + ')', 'python / latest checks (' + v + ')']),
-].sort();
+    'Combined coverage and dependency audit', 'Required migration checks',
+    'core on Node 22', 'core on Node 24',
+    ...pythonVersions.map(v => 'python / checks (' + v + ')'),
+    ...pythonVersions.map(v => 'python / latest checks (' + v + ')'),
+    'react on Node 24', 'react on Node 26',
+];
 
 function read(path) {
     const bytes = regularFile(path);
@@ -34,10 +38,10 @@ function trustedKey(encoded, revoked) {
 
 function trust(policy, pin, now) {
     assert.equal(digest(policy), pin, 'Untrusted policy');
-    assert.deepEqual(Object.keys(policy).sort(), [
+    assert.deepEqual(new Set(Object.keys(policy)), new Set([
         'audience', 'validFrom', 'validUntil', 'revoked', 'builder', 'reviewer', 'candidate', 'approval', 'ledger',
         'revision', 'runId', 'pull', 'contextSHA256', 'inputsSHA256', 'eligibleSHA256', 'filesSHA256', 'withdrawnSHA256',
-    ].sort(), 'Unexpected policy fields');
+    ]), 'Unexpected policy fields');
     assert.equal(policy.audience, audience);
     const { validFrom, validUntil, revoked, builder, reviewer } = policy;
     assert(Number.isSafeInteger(validFrom) && Number.isSafeInteger(validUntil));
@@ -85,7 +89,7 @@ function cleanScan(scan, inputs, policy, started, observed) {
         assert(risk.status === 'SAFE' && risk.withdrawn === true, 'Unresolved dependency');
         assert.match(risk.key, /^[a-f0-9-]{36}$/);
         assert.match(risk.vulnerabilityId, /^CVE-\d{4}-\d+$/);
-        assert.match(risk.release.packageUrl, /^pkg:npm\/.+@.+$/);
+        assert.match(risk.release.packageUrl, /^pkg:npm\/(?:(?:@|%40)[^@/\s]+\/)?[^@/\s]+@[^@/\s]+$/);
     }
     assert.equal(digest(withdrawn), policy.withdrawnSHA256, 'Unreviewed withdrawal');
     for (const prefix of ['', 'new_']) {
