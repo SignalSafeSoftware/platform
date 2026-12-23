@@ -63,12 +63,15 @@ function members(directory, context, slot, names) {
             { cwd, env: { LC_ALL: 'C' }, stdio: 'pipe', maxBuffer: limit, timeout: 10000 });
         // Info-ZIP's long listing includes Unix file type and uncompressed length.
         const entries = unzip('-Zl').toString().trimEnd().split('\n').slice(2, -1);
-        const regular = entries.map(line => {
-            const entry = /^-[rwx-]{9}\s+\d+\.\d+ unx\s+(\d+)\s+.+ ([\w.-]+)$/.exec(line);
-            assert(entry && Number(entry[1]) <= limit, 'Expected bounded regular ZIP member');
-            return entry[2];
-        });
-        exactNames(regular, [...names]);
+        assert.equal(entries.length, names.length);
+        for (const line of entries) {
+            const [mode, version, host, size] = line.split(/\s+/, 4);
+            assert.match(mode, /^-[rwx-]{9}$/, 'Expected regular ZIP member');
+            assert.match(version, /^\d+\.\d+$/);
+            assert.equal(host, 'unx');
+            assert.match(size, /^\d+$/);
+            assert(Number(size) <= limit, 'Oversized ZIP member');
+        }
         exactNames(unzip('-Z1').toString().trimEnd().split('\n'), [...names]);
         return Object.fromEntries(names.map(name => [name, unzip('-p', name)]));
     } finally {
@@ -77,9 +80,9 @@ function members(directory, context, slot, names) {
 }
 
 function buildInputs({ revision, tree, workflow }) {
-    const git = (...args) => execFileSync('git', ['--no-lazy-fetch', '--no-replace-objects', ...args], {
+    const git = (...args) => execFileSync('/usr/bin/git', ['--no-lazy-fetch', '--no-replace-objects', ...args], {
         env: {
-            PATH: process.env.PATH, TMPDIR: tmpdir(), GIT_ALLOW_PROTOCOL: '',
+            TMPDIR: tmpdir(), GIT_ALLOW_PROTOCOL: '',
             GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
         },
         stdio: 'pipe', maxBuffer: limit, timeout: 10000,

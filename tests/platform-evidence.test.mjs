@@ -12,7 +12,7 @@ const git = ref => execFileSync('git', ['rev-parse', ref], { encoding: 'utf8' })
 const revision = git('HEAD');
 const tree = git('HEAD^{tree}');
 const cli = (...args) => execFileSync(process.execPath, ['scripts/private-provenance.mjs', ...args],
-    { encoding: 'utf8', stdio: 'pipe' }).trim();
+    { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, PATH: '' } }).trim();
 
 function bundle(t) {
     const base = mkdtempSync(join(tmpdir(), 'platform-observe-'));

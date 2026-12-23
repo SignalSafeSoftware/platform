@@ -48,7 +48,7 @@ function checkedArtifact(item, revision, runId) {
 export function collect(directory, revision, runId, attempt, execute = execFileSync) {
     assert.match(revision, /^[0-9a-f]{40}$/);
     for (const value of [runId, attempt]) {
-        assert.match(value, /^[1-9][0-9]*$/);
+        assert.match(value, /^[1-9]\d*$/);
         assert(Number.isSafeInteger(Number(value)));
     }
     const get = path => execute('gh', ['api', '--hostname', 'github.com', '--method', 'GET', 'repos/' + repository + path],
