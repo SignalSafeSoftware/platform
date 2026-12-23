@@ -47,3 +47,38 @@ node scripts/private-provenance.mjs verify "$BUNDLE" "$CONTEXT_PIN" "$OUTPUT" "$
 ```
 
 The four subjects are the two Yarn tarballs, wheel and source distribution. The statement binds their names, byte counts, digests, package identities, source inputs, producer ZIPs, receipt and Sonar report. It relies on the reviewed workflow for package internals and consumer checks. The observer verifies file identity without executing or reinstalling package code. A signature does not independently establish builder identity, current branch state, signing time, release eligibility or signer revocation. Preserve both pins and the review record in separate trusted storage. Repeat collection and review for every new revision or attempt.
+
+## Qualify a private Yarn dispatch
+
+Use this separate offline check for one exact Yarn candidate. Its only successful outcome is a verified **hold**. No registry writer, environment grant, key enrollment or automatic workflow is included. Python archives remain subjects of the build. A Yarn approval cannot authorize PyPI.
+
+### Trust boundary
+
+Run a trusted copy from a protected checkout with the corresponding Git objects, including the first parent, and a trustworthy UTC clock. The reader uses read-only GitHub access. The verifier needs the tools above plus `/usr/bin/tar`. Keep the verifier and the two managed signing identities outside candidate jobs. Keep all paths on an operator-controlled private filesystem. A policy pin supplied by a candidate, a developer test key or an ephemeral observation key has no authority.
+
+1. Use the existing owner's first-attempt dispatch for one version-changing merge. The reader calls `collectDispatch(bundle, revision, runId)` from `scripts/collect-platform.mjs` with strings. Compare the returned context SHA-256 with an independent review of the private protected head, actor, PR, labels, jobs and six immutable ZIPs. Failed jobs and push observations cannot qualify.
+2. The builder must independently establish the exact build and tested bytes before signing. Obtain `claim` from `dispatchEvidence(bundle, contextSHA256, candidate)` in `scripts/platform-evidence.mjs`. Keep the builder identity separate from the reader. The four file subjects, candidate file list, Git input digests, receipt and scan bind the statement to this run. Check the isolated installed-consumer results. Never sign a downloaded statement blindly.
+3. A separate trusted policy authority pins a single-use policy through an authenticated channel. Check revocation and rotate the pin on any change. The reviewer must refresh head, PR, label, registry, reservation, disclosure, license and security evidence independently. Obtain the reviewer statement with `reviewStatement(claim, buildEnvelope, policy, observations)` from `scripts/private-release.mjs`. Only sign observations supported by the retained primary reports. Missing access or conflicting evidence stops qualification.
+4. For each role send the exact `signingInput(statement)` bytes to its own external Ed25519 signer. Use `assemble(statement, rawSignature, publicKey, expectedKeyId)` from `scripts/private-signature.mjs` for each envelope. Store only `build.json`, `review.json` and `observations.json` in the proof directory. Keep private keys outside these tools.
+5. Run the check with the independently supplied policy digest. A nonzero exit requires investigation. Keep the proof directory, policy, input files, review evidence and receipt together in private retention.
+
+```sh
+node scripts/verify-private-release.mjs "$BUNDLE" "$PROOFS" "$POLICY" "$POLICY_SHA256" "$LEDGER"
+```
+
+Use compact UTF-8 `JSON.stringify` with no trailing newline for envelopes, observations and policy. Preserve key order when reconstructing signed statements. Use lowercase SHA-256 hex over the precise bytes. Use integer Unix milliseconds for all policy and observation times. The [synthetic tests](../tests/private-release.test.mjs) exercise the wire format with temporary keys and invented data. They are never live evidence.
+
+### Required inputs
+
+| Policy fields | Independently reviewed value |
+| --- | --- |
+| `audience` | `https://github.com/SignalSafeSoftware/platform/private-verification/v1` |
+| `builder`, `reviewer`, `revoked` | Distinct base64 DER SPKI keys and latest revoked key SHA-256 list |
+| `validFrom`, `validUntil`, `ledger` | At most seven days covering the dispatch, exclusive expiry and canonical absolute path to a persistent operator-owned mode 0700 directory |
+| `revision`, `runId`, `pull`, `candidate`, `approval` | Full main SHA, string run ID, integer merged PR number, exact scoped package with version and either `prerelease` or `production` |
+| `contextSHA256`, `inputsSHA256`, `filesSHA256` | Raw context, reviewed predicate input digest map and sorted list of candidate tar paths |
+| `eligibleSHA256`, `withdrawnSHA256` | Complete eligible source array and reviewed non-fixed risk array in report order. Only already Safe, withdrawn advisories qualify. Use the digest of `[]` for no withdrawals. Every unresolved finding blocks. |
+
+The signed [observation contract](../scripts/private-release.mjs) requires the exact publisher list for Core, React and Python. It models the proposed least-privilege bindings, without changing current grants. Supply the complete authenticated registry observation time in `grantsAt` and independent recheck time in `observedAt`. The maximum ages are seven days and five minutes respectively. The dispatch must be less than one day old. Supply the matching registry baseline and current channel version. Only an absent prerelease tag may have a null channel version. Preserve all warnings and findings. Any change to approval, grants or availability invalidates the review immediately.
+
+The offline verifier trusts the roles for facts outside the retained evidence. It does not query registries, provision signers, establish registry-native provenance or provide distributed locking. Use a single protected ledger across restarts. A preexisting reservation, previously recorded run or interrupted verification requires manual reconciliation. Never retry by changing the ledger. A future privileged operation would need its own live rechecks, atomic registry reservation, independent authorization and native provenance verification. No receipt here authorizes it.
