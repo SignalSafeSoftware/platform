@@ -119,6 +119,7 @@ export function verifyTransfer(approved, request) {
     requireMatch(expected.equals(body), 'Serialized Yarn transfer mismatch');
     return Object.freeze({
         decision: 'hold', publish: false, staged: false, sha256, integrity, filesSHA256,
+        repository: Object.freeze(manifest.repository),
         bodySHA256: digest(body), bodyLength: body.length,
     });
 }

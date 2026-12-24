@@ -175,6 +175,14 @@ class SourcePolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(checker.PolicyError, message):
             self.fixture.verify()
 
+    def test_standalone_npm_policy_cannot_authorize_private_workspaces(self) -> None:
+        for repository in checker.YARN_REHEARSALS:
+            owner, name = repository.split("/")
+            for identity in (repository, f"{owner}/{name.upper()}"):
+                with self.subTest(repository=identity):
+                    self.fixture.policy["repository"] = identity
+                    self.assert_invalid("standalone npm publisher")
+
     def test_npm_and_cli(self) -> None:
         result = self.fixture.verify()
         self.assertEqual(result["publishersChecked"], 1)

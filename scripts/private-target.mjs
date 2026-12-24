@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { approve, channel } from './release.mjs';
 import { cleanScan } from './private-release.mjs';
@@ -12,7 +13,7 @@ export const digest = data => sha(JSON.stringify(data));
 const npm = 'https://registry.npmjs.org';
 
 export function target(repo, pkg) {
-    const [repositoryID, workflowID, ...names] = families.get(repo);
+    const [repositoryID, workflowID, directories] = families.get(repo);
     const { name, version, registry } = pkg;
     const python = registry === 'https://pypi.org';
     if (python) {
@@ -21,7 +22,7 @@ export function target(repo, pkg) {
         assert.equal(channel(version), 'latest');
     } else {
         assert.equal(registry, npm);
-        assert(names.some(slug => name === '@signalsafe/' + slug));
+        assert(Object.keys(directories).some(slug => name === '@signalsafe/' + slug));
         assert.equal(pkg.channel, channel(version));
     }
     assert.equal(typeof version, 'string');
@@ -64,6 +65,12 @@ export function qualifyTarget(policy, evidence, transfer) {
     const { context, pkg, inputs, scan, coverage, receipt, previous } = evidence;
     const { repository, repositoryID, workflowID, python } = target(repo, pkg);
     assert(!python, 'Separate Python dispatch required');
+    // A byte-perfect replay can still point at a retired publisher.
+    const slug = pkg.name.slice('@signalsafe/'.length);
+    assert(isDeepStrictEqual(transfer.repository, {
+        type: 'git', url: 'git+https://github.com/' + repository + '.git',
+        directory: 'packages/' + families.get(repo)[2][slug],
+    }), 'Unverified package source');
     assert.equal(digest(context), contextSHA256);
     assert.equal(digest(inputs), inputsSHA256);
     assert.equal(digest(evidence), policy.evidenceSHA256);
@@ -86,7 +93,6 @@ export function qualifyTarget(policy, evidence, transfer) {
     for (const hash of Object.values(inputs)) assert.match(hash, /^[a-f0-9]{64}$/);
     assert.deepEqual(Object.keys(artifacts).toSorted(compareNames), expected.producers);
     assert.deepEqual(receipt.packages.map(item => item.name).toSorted(compareNames), expected.packages.map(item => item.name).toSorted(compareNames));
-    const slug = pkg.name.replace('@signalsafe/', '');
     const slots = new Map([
         ['platform', slug.replace('platform-', '')], ['learning', 'paired'],
         ['content-editors', slug === 'slide-editor-react' ? 'slide' : 'page'],

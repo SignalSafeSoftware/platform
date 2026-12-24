@@ -674,6 +674,11 @@ def check_publisher(
         "publisher credential/password fallback forbidden",
     )
     if registry == "npm":
+        # Standalone publisher contracts cannot authorize the private Yarn workspaces.
+        require(
+            repository.casefold() not in {name.casefold() for name in YARN_REHEARSALS},
+            "Private Yarn workspaces cannot use the standalone npm publisher",
+        )
         require(
             "environment" not in job,
             "npm publisher environment differs from approved unscoped binding",

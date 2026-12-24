@@ -169,7 +169,9 @@ python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .git
 The inventory command's `--configuration-only` mode is for ordinary source CI.
 Its output explicitly states that freshness was not checked. Never use it in
 the publication gate or to claim a current registry audit. Full validation uses
-the runner's current UTC time and the fixed seven-day limit.
+the runner's current UTC time and the fixed seven-day limit. Both modes reject
+any future observation, including fractional seconds. Refresh the observation
+if clock drift prevents verification.
 
 ## Verification and reporting
 
@@ -194,6 +196,16 @@ registry's other account-level authentication mechanisms, and this maintenance
 work does not itself authorize a package release or credential revocation.
 
 ## Private Yarn rehearsal
+
+The five private Yarn repositories cannot inherit the standalone npm publisher.
+Keep all uploads and staging disabled. The current policy requires native npm
+build provenance, a publish attestation and an exact direct-only grant. npm
+excludes private source from native provenance and always permits staging on
+new trusted publisher connections. Record the full grant, including staging.
+An independently verified signature, an owner label or a green quality gate
+cannot waive a missing requirement. Requalify provider support and the exact
+privileged workflow independently before changing publication policy.
+See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 Use `verify_publishing.py --root . --yarn-rehearsal --repository OWNER/REPO`
 only in repositories with a reviewed rehearsal profile. Run from the checkout

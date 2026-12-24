@@ -21,7 +21,7 @@ test('exact Yarn wire bytes yield immutable hold receipts on every supported cha
         assert.deepEqual(receipt, {
             decision: 'hold', publish: false, staged: false, sha256: approved.sha256, integrity: approved.integrity,
             filesSHA256: hash(JSON.stringify(['package/LICENSE','package/README.md','package/dist/index.js','package/package.json'])),
-            bodyLength: request.body.length, bodySHA256: hash(request.body),
+            repository: undefined, bodyLength: request.body.length, bodySHA256: hash(request.body),
         });
     }
 });

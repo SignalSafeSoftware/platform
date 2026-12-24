@@ -1,6 +1,7 @@
 import { authority } from '../scripts/private-decision.mjs';
 import { compareNames, profile } from '../scripts/private-profile.mjs';
-import { compareFiles, target } from '../scripts/private-target.mjs';
+import { verifyTransfer } from '../scripts/transfer.mjs';
+import { compareFiles, qualifyTarget, target } from '../scripts/private-target.mjs';
 import { fixture as wire } from './transfer-fixture.mjs';
 
 import assert from 'node:assert/strict';
@@ -24,6 +25,10 @@ const scratch = mkdtempSync(join(tmpdir(), 'release-source-'));
 const source = {};
 const previews = [];
 const manifest = 'packages/core/typescript/package.json';
+const sourceLocation = (repo, directory) => ({
+    type: 'git', url: 'git+https://github.com/SignalSafeSoftware/' + repo + '.git',
+    directory: 'packages/' + directory,
+});
 const eligibleFiles = ['scripts/release.mjs'];
 const repository = 'SignalSafeSoftware/platform';
 const baseline = JSON.parse(readFileSync('docs/release-baseline.json'))['@signalsafe/platform-core'];
@@ -57,7 +62,7 @@ before(() => {
     for (const suffix of ['alpha', 'beta', 'next', 'rc', 'stable']) {
         const stable = suffix === 'stable';
         const version = stable ? '97.0.0' : '97.0.0-' + suffix + '.1';
-        const project = { ...JSON.parse(readFileSync(manifest)), version };
+        const project = { ...JSON.parse(readFileSync(manifest)), version, repository: sourceLocation('platform', 'core/typescript') };
         save(manifest, project);
         writeFileSync(files[2], JSON.stringify(project, null, 2));
         for (const path of files) chmodSync(path, 0o644);
@@ -328,6 +333,17 @@ function setup(t, release = source) {
     return { evidence, observations, policy, config, args: [archives, request], path };
 }
 
+test('byte verification alone cannot qualify stale or ambiguous repository metadata', t => {
+    const { policy, evidence } = setup(t);
+    const current = sourceLocation('platform', 'core/typescript');
+    for (const location of [undefined, { ...current, url: current.url.replace('platform.git', 'platform-core.git') },
+        { ...current, directory: 'packages/react/typescript' }, { ...current, extra: true }]) {
+        const { approved, request } = wire(source.version, 'latest', { repository: location }, source.revision);
+        const transfer = verifyTransfer(approved, request);
+        assert.throws(() => qualifyTarget(policy, evidence, transfer), /Unverified package source/);
+    }
+});
+
 test('independent signatures bind a qualified dispatch to one held transfer after restart', async t => {
     const { config, args, path } = setup(t);
     const proof = await authority(config).issue(...args);
@@ -452,16 +468,16 @@ test('reject partial checks, ambiguous selection, wrong producer and invalid lab
 });
 
 test('all five family profiles bind their own package, producer, receipt and workflow', async t => {
-    for (const [repo, slug, slot] of [
-        ['learning', 'learning-core', 'paired'], ['content-editors', 'content-editor-react', 'page'],
-        ['content-editors', 'slide-editor-react', 'slide'], ['simulator', 'simulator-device', 'simulator-device'],
-        ['tree-spec-editors', 'tree-spec-editor', 'tree-spec-editor'],
+    for (const [repo, slug, slot, directory] of [
+        ['learning', 'learning-core', 'paired', 'core/typescript'], ['content-editors', 'content-editor-react', 'page', 'page/react'],
+        ['content-editors', 'slide-editor-react', 'slide', 'slide/react'], ['simulator', 'simulator-device', 'simulator-device', 'device/react'],
+        ['tree-spec-editors', 'tree-spec-editor', 'tree-spec-editor', 'editor/react'],
     ]) {
         const { evidence, config, policy, observations } = setup(t);
         const { pkg, context, receipt, scan } = evidence;
         const name = '@signalsafe/' + slug;
         const filename = 'signalsafe-' + slug + '-' + pkg.version + '.tgz';
-        const { approved, request } = wire(pkg.version, 'latest', {}, context.revision, name);
+        const { approved, request } = wire(pkg.version, 'latest', { repository: sourceLocation(repo, directory) }, context.revision, name);
         const { archive, integrity, sha256 } = approved;
         const sha512 = Buffer.from(integrity.slice(7), 'base64').toString('hex');
         Object.assign(pkg, { name, slot, files: [{ name: filename, size: archive.length, digest: { sha256, sha512 } }] });
