@@ -264,6 +264,33 @@ class SourcePolicyTests(unittest.TestCase):
                 self.assert_invalid(message)
                 self.fixture.replace_job(original)
 
+    def test_private_python_projects_require_attestations(self) -> None:
+        self.make_pypi()
+        for name in ("platform", "learning"):
+            self.fixture.policy["repository"] = "SignalSafeSoftware/" + name
+            bindings = checker.sequence(self.fixture.policy["publishers"], "publishers")
+            self.fixture.policy["publishers"] = [
+                {**checker.mapping(bindings[0], "publisher"), "repository": name}
+            ]
+            job = self.fixture.job()
+            for inputs in (
+                {},
+                {"attestations": False},
+                {"attestations": "${{ inputs.attest }}"},
+                {"attestations": True, "Attestations": "false"},
+                {"attestations": True, "skip-existing": "true"},
+            ):
+                with self.subTest(name=name, inputs=inputs):
+                    step = {"uses": checker.PYPA_ACTION, "with": inputs}
+                    self.fixture.replace_job({**job, "steps": [step]})
+                    self.assert_invalid("attestations")
+            step = {
+                "uses": checker.PYPA_ACTION,
+                "with": {"attestations": True, "packages-dir": "dist/"},
+            }
+            self.fixture.replace_job({**job, "steps": [step]})
+            self.assertEqual(self.fixture.verify()["publishersChecked"], 1)
+
     def make_pypi(self) -> None:
         self.fixture.policy["publishers"] = [
             {
@@ -1340,7 +1367,64 @@ class YarnRehearsalTests(unittest.TestCase):
         self.file.write_text(dump_workflow(self.workflow))
         paths = ("helper.mjs",)
         digest = checker.rehearsal_digest(self.root, checker.read_workflows(self.root), paths)
-        self.enterContext(patch.dict(checker.YARN_REHEARSALS, {REPOSITORY: (digest, paths)}))
+        profile = checker.YarnRehearsal(digest, paths)
+        self.enterContext(patch.dict(checker.YARN_REHEARSALS, {REPOSITORY: profile}))
+
+    def test_replay_requires_the_correct_producer(self):
+        for name, job, gates in [
+            ("learning", "verify", ("complete", "verify")),
+            ("content-editors", "verify", ("complete", "verify", "slide")),
+            ("tree-spec-editors", "plan", ("complete", "consumers")),
+            ("simulator", "plan", ("complete", "consumers")),
+        ]:
+            with self.subTest(name=name):
+                repository = "SignalSafeSoftware/" + name
+                workflow = copy.deepcopy(self.workflow)
+                jobs = workflow["jobs"]
+                jobs[job] = jobs.pop("verify")
+                release = jobs["release"]
+                release["needs"] = list(gates)
+                release["if"] = " && ".join(f"needs.{gate}.result == 'success'" for gate in gates)
+                self.file.write_text(dump_workflow(workflow))
+                check = checker.verify_yarn_rehearsal
+                paths = ("helper.mjs",)
+                digest = checker.rehearsal_digest(self.root, {self.file.name: workflow}, paths)
+                profile = checker.YARN_REHEARSALS[repository]
+                fixture = checker.YarnRehearsal(digest, paths, profile.verifier_job, profile.gates)
+                with patch.dict(checker.YARN_REHEARSALS, {repository: fixture}):
+                    self.assertIs(check(self.root, repository)["publish"], False)
+                    release["needs"].pop()
+                    self.file.write_text(dump_workflow(workflow))
+                    with self.assertRaisesRegex(checker.PolicyError, "missing dependency"):
+                        check(self.root, repository)
+
+    def test_family_rehearsals_bind_the_observer_and_its_checks(self):
+        for name in ("learning", "content-editors", "simulator", "tree-spec-editors"):
+            fixture = {"learning": "learning-fixture", "content-editors": "private-bundle"}.get(name, "dispatch-fixture")
+            profile = checker.YARN_REHEARSALS["SignalSafeSoftware/" + name]
+            inputs = [
+                f"scripts/collect-{name}.mjs", f"scripts/{name}-evidence.mjs",
+                "scripts/private-provenance.mjs", "scripts/private-signature.mjs",
+                f"tests/collect-{name}.test.mjs", f"tests/{name}-evidence.test.mjs",
+                "tests/private-signature.test.mjs", f"tests/{fixture}.mjs",
+            ]
+            if name in ("simulator", "tree-spec-editors"):
+                inputs.extend(["scripts/audit-dependencies.mjs", "tests/audit-dependencies.test.mjs",
+                               "tests/rehearse.test.mjs", "tests/release.test.mjs"])
+            if name == "simulator":
+                inputs.append("scripts/node-esm.mjs")
+            for path in profile.paths:
+                source = self.root / path
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(b"reviewed\n")
+            workflows = checker.read_workflows(self.root)
+            digest = checker.rehearsal_digest(self.root, workflows, profile.paths)
+            for path in inputs:
+                with self.subTest(repository=name, path=path):
+                    source = self.root / path
+                    source.write_bytes(b"reviewed\r\n")
+                    self.assertNotEqual(checker.rehearsal_digest(self.root, workflows, profile.paths), digest)
+                    source.write_bytes(b"reviewed\n")
 
     def test_paused_result_cannot_authorize_a_publisher(self):
         out = io.StringIO()

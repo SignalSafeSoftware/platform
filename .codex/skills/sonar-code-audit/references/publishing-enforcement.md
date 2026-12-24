@@ -95,6 +95,11 @@ opaque publication mechanisms require explicit support and tests before use.
   Do not add a `password`, alternate repository URL or token credential. Preserve
   existing artifact-only publisher isolation, immutable artifact selection and
   digest validation; checks run in the read-only producer.
+  Platform and Learning must explicitly set `attestations: true` on the pinned
+  PyPA action. Only `packages-dir` may accompany it. Reject missing, dynamic,
+  disabled or ambiguous settings. Historical publisher snapshots grant no
+  authority to these monorepos. Verify each file's provenance independently
+  after an authorized release. A source check alone cannot establish it.
 - Every actual publisher and publishing reusable caller depends directly on the
   source gate and fresh-inventory gate, and explicitly requires both to succeed.
   `always()`, `!cancelled()`, skipped jobs and partial dependency lists must not
@@ -205,6 +210,11 @@ Only after review may the canonical policy adopt a new digest. Never refresh it
 automatically from a failure message. A repository copy can change with a PR.
 Compare it to the trusted canonical verifier outside that checkout before relying
 on its result.
+
+Require the producing jobs as well as the aggregate check. Platform and
+Learning use the verification job. Content Editors also needs the Slide job.
+Simulator and TreeSpec Editors check policy during planning and replay the
+archives tested by their consumer jobs.
 
 Test the final Yarn archive in independent consumers. Verify SHA-256 and npm
 SHA-512 integrity, then require exact archive bytes on replay. Bind downloads

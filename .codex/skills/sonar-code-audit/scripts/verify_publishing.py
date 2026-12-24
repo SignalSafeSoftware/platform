@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import TextIO
 
@@ -87,9 +88,10 @@ def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 def read_document(root: Path, path: str) -> str:
     with repository_file(root, path) as stream:
-        value = stream.read(MAX_DOCUMENT_BYTES + 1)
-    require(len(value.encode("utf-8")) <= MAX_DOCUMENT_BYTES, "document exceeds one MiB limit")
-    return value
+        # Preserve the reviewed line endings when hashing workflow and helper sources.
+        data = stream.buffer.read(MAX_DOCUMENT_BYTES + 1)
+    require(len(data) <= MAX_DOCUMENT_BYTES, "document exceeds one MiB limit")
+    return data.decode("utf-8")
 
 
 def load_json(path: Path, root: Path | None = None) -> dict[str, object]:
@@ -208,7 +210,7 @@ def mandatory_success(expression: str, gate: str) -> bool:
         if splits:
             edges = [-2, *splits, len(expression)]
             return combine(
-                mandatory_success(expression[a + 2 : b], gate) for a, b in zip(edges, edges[1:])
+                mandatory_success(expression[a + 2 : b], gate) for a, b in pairwise(edges)
             )
     reference = rf"needs(?:\.{re.escape(gate)}|\[['\"]{re.escape(gate)}['\"]\])\.result"
     return bool(re.fullmatch(reference + r"\s*==\s*['\"]success['\"]", expression))
@@ -644,7 +646,9 @@ def check_registry(job: dict[str, object], workflow: dict[str, object]) -> None:
         )
 
 
-def check_publisher(job: dict[str, object], workflow: dict[str, object], registry: str) -> None:
+def check_publisher(
+    job: dict[str, object], workflow: dict[str, object], registry: str, repository: str
+) -> None:
     check_shell(job, workflow)
     require(
         isinstance(job.get("runs-on"), str)
@@ -692,6 +696,13 @@ def check_publisher(job: dict[str, object], workflow: dict[str, object], registr
             not ({"password", "user", "repository-url"} & set(options)),
             "PyPI alternate authentication/repository is forbidden",
         )
+        # Historical source snapshots cannot set the cutover policy.
+        if repository.casefold() in {"signalsafesoftware/platform", "signalsafesoftware/learning"}:
+            require(
+                options.get("attestations") == "true"
+                and set(options) <= {"attestations", "packages-dir"},
+                "Private PyPI releases require explicit attestations and reviewed inputs",
+            )
 
 
 def check_bindings(policy: dict[str, object], publishers: list[Publisher], repository: str) -> None:
@@ -856,7 +867,10 @@ def check_reusable(publisher: Publisher, workflows: dict[str, dict[str, object]]
 
 
 def check_discovered_publishers(
-    root: Path, workflows: dict[str, dict[str, object]], contract: WorkflowContract
+    root: Path,
+    workflows: dict[str, dict[str, object]],
+    contract: WorkflowContract,
+    repository: str,
 ) -> None:
     expected = {(p.workflow, p.job): p for p in contract.publishers}
     actual: set[tuple[str, str]] = set()
@@ -878,7 +892,7 @@ def check_discovered_publishers(
                 )
                 check_reusable(publisher, workflows)
                 check_manifest(root, publisher)
-                check_publisher(job, workflow, registry)
+                check_publisher(job, workflow, registry, repository)
                 require_gates(job, contract.gates, f"{filename}/{name}")
             except PolicyError as exc:
                 raise PolicyError(f"{filename}/{name}: {exc}") from exc
@@ -966,7 +980,7 @@ def verify(root: Path, policy_path: Path, repository: str) -> dict[str, object]:
     contract = parse_contract(policy, repository)
     workflows = read_workflows(root)
     check_npmrc(root)
-    check_discovered_publishers(root, workflows, contract)
+    check_discovered_publishers(root, workflows, contract, repository)
     check_oidc_scope(workflows, contract)
     check_workflow_gates(workflows, contract, repository)
     check_completion(workflows, contract, repository)
@@ -983,19 +997,93 @@ def verify(root: Path, policy_path: Path, repository: str) -> dict[str, object]:
 
 
 # Exact reviewed inputs for a non-writing rehearsal. No profile grants publication.
+@dataclass(frozen=True)
+class YarnRehearsal:
+    digest: str
+    paths: tuple[str, ...]
+    verifier_job: str = "verify"
+    gates: tuple[str, ...] = ("complete", "verify")
+
+
+YARN_INPUTS = (".yarnrc.yml", "scripts/release.mjs", "tests/rehearse-release.sh")
+PAIRED_INPUTS = YARN_INPUTS + (
+    ".github/actions/setup/action.yml",
+    "scripts/rehearse.py",
+    "packages/core/scripts/check_npm_artifact.mjs",
+    "packages/react/scripts/check_npm_artifact.mjs",
+    "packages/react/scripts/check_react_peers.mjs",
+)
+EDITOR_INPUTS = YARN_INPUTS + (
+    ".github/actions/setup-packages/action.yml",
+    "scripts/rehearse.mjs",
+    "scripts/workspaces.mjs",
+)
+
+
+def evidence_inputs(name: str, fixture: str) -> tuple[str, ...]:
+    # The trusted host installs the shared authority separately. Pin the local reader and its tests here.
+    return (
+        "scripts/private-provenance.mjs",
+        "scripts/private-signature.mjs",
+        f"scripts/collect-{name}.mjs",
+        f"scripts/{name}-evidence.mjs",
+        "tests/private-signature.test.mjs",
+        f"tests/collect-{name}.test.mjs",
+        f"tests/{name}-evidence.test.mjs",
+        f"tests/{fixture}.mjs",
+    )
+
+
+def planned_inputs(name: str) -> tuple[str, ...]:
+    return EDITOR_INPUTS + evidence_inputs(name, "dispatch-fixture") + (
+        "scripts/plan.mjs",
+        "tests/packed-consumer.sh",
+        "scripts/audit-dependencies.mjs",
+        "tests/audit-dependencies.test.mjs",
+        "tests/rehearse.test.mjs",
+        "tests/release.test.mjs",
+    )
+
+
 YARN_REHEARSALS = {
-    "SignalSafeSoftware/platform": (
+    "SignalSafeSoftware/platform": YarnRehearsal(
         "01a828df68a51caa967f20c3d0c56fa4211b1793d6aee3bc2207c5b980a26496",
-        (
-            ".github/actions/setup/action.yml",
-            ".yarnrc.yml",
-            "scripts/release.mjs",
-            "scripts/rehearse.py",
-            "tests/rehearse-release.sh",
-            "packages/core/scripts/check_npm_artifact.mjs",
-            "packages/react/scripts/check_npm_artifact.mjs",
-            "packages/react/scripts/check_react_peers.mjs",
+        PAIRED_INPUTS,
+    ),
+    "SignalSafeSoftware/learning": YarnRehearsal(
+        "03d9cf527324da142bf25f0da28b51d1070594b9df5ee85e5f0ee69076a4a43e",
+        PAIRED_INPUTS + evidence_inputs("learning", "learning-fixture") + (
+            ".github/actions/check-react/action.yml",
+            ".github/actions/restore-build/action.yml",
         ),
+    ),
+    "SignalSafeSoftware/content-editors": YarnRehearsal(
+        "6775f5eb39f7d5ba56917868e890502141ce0d3b858c6ba21a332dc86f24d001",
+        EDITOR_INPUTS + evidence_inputs("content-editors", "private-bundle") + (
+            "packages/page/react/scripts/check-package.mjs",
+            "packages/slide/react/tests/package/check.mjs",
+            "packages/slide/react/tests/package/cohort-policy.mjs",
+            "packages/slide/react/tests/package/prepare-gallery-cohort.mjs",
+            "packages/slide/react/tests/package/verify-installed-archive.mjs",
+            "packages/slide/react/tests/package/verify-retained-content.mjs",
+        ),
+        gates=("complete", "verify", "slide"),
+    ),
+    "SignalSafeSoftware/simulator": YarnRehearsal(
+        "90011650b17c36e72fab073a6ecfcf3795cf898daac5fa11fc8ed53421194bd2",
+        planned_inputs("simulator") + (
+            "scripts/smoke-consumer.mjs",
+            "scripts/smoke-package-checks.mjs",
+            "scripts/node-esm.mjs",
+        ),
+        verifier_job="plan",
+        gates=("complete", "consumers"),
+    ),
+    "SignalSafeSoftware/tree-spec-editors": YarnRehearsal(
+        "fb7cd123afa3913f924162a400f2a49b4b17dbd26ec0b26364b868a514569800",
+        planned_inputs("tree-spec-editors") + ("scripts/package-archive.mjs",),
+        verifier_job="plan",
+        gates=("complete", "consumers"),
     ),
 }
 
@@ -1012,7 +1100,7 @@ def rehearsal_digest(root: Path, workflows: dict[str, object], paths: tuple[str,
 
 def verify_yarn_rehearsal(root: Path, repository: str) -> dict[str, object]:
     require(repository in YARN_REHEARSALS, "no reviewed Yarn rehearsal for this repository")
-    expected, paths = YARN_REHEARSALS[repository]
+    profile = YARN_REHEARSALS[repository]
     manifest = load_json(Path("package.json"), root)
     require(manifest.get("private") is True, "workspace root must be private")
     require(manifest.get("packageManager") == "yarn@4.19.0", "unexpected Yarn version")
@@ -1024,7 +1112,7 @@ def verify_yarn_rehearsal(root: Path, repository: str) -> dict[str, object]:
         require(
             not TOKEN_FALLBACK.search(source)
             and not NAMED_CREDENTIAL.search(source)
-            and not re.search(r"YARN_NPM_AUTH|npmAuth(?:Token|Ident)", source, re.I),
+            and not re.search(r"YARN_NPM_AUTH|npmAuth(?:Token|Ident)", source, re.IGNORECASE),
             f"{filename}: registry credentials forbidden",
         )
         for name, raw in jobs(workflow).items():
@@ -1035,15 +1123,15 @@ def verify_yarn_rehearsal(root: Path, repository: str) -> dict[str, object]:
             )
             require(classify(job, workflow) is None, f"{filename}/{name}: publication is paused")
     invocation(
-        job_at(workflows, "ci.yml", "verify"),
+        job_at(workflows, "ci.yml", profile.verifier_job),
         SOURCE_VERIFIER,
         {"--root", "--repository", "--yarn-rehearsal"},
         {"--policy"},
         repository,
     )
-    require_gates(job_at(workflows, "ci.yml", "release"), ["complete", "verify"], "Yarn replay")
-    actual = rehearsal_digest(root, workflows, paths)
-    require(actual == expected, f"unreviewed Yarn rehearsal sources: {actual}")
+    require_gates(job_at(workflows, "ci.yml", "release"), list(profile.gates), "Yarn replay")
+    actual = rehearsal_digest(root, workflows, profile.paths)
+    require(actual == profile.digest, f"unreviewed Yarn rehearsal sources: {actual}")
     return {
         "schemaVersion": 1,
         "repository": repository,
