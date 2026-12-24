@@ -1,3 +1,4 @@
+import { profile } from './private-profile.mjs';
 // Offline qualification only. Neither signature is a registry credential or a publication grant.
 import assert from 'node:assert/strict';
 import { createHash, createPublicKey } from 'node:crypto';
@@ -11,16 +12,7 @@ const audience = 'https://github.com/SignalSafeSoftware/platform/private-verific
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const digest = value => sha(JSON.stringify(value));
 const day = 86400000;
-// Keep the collector's exact job sequence independent of the verifier's locale.
-const pythonVersions = ['3.12', '3.13', '3.14', '3.15'];
-const required = [
-    'Check label and owner approval (publishing paused)',
-    'Combined coverage and dependency audit', 'Required migration checks',
-    'core on Node 22', 'core on Node 24',
-    ...pythonVersions.map(v => 'python / checks (' + v + ')'),
-    ...pythonVersions.map(v => 'python / latest checks (' + v + ')'),
-    'react on Node 24', 'react on Node 26',
-];
+const required = profile('platform').jobs;
 
 function read(path) {
     const bytes = regularFile(path);
@@ -54,7 +46,7 @@ function trust(policy, pin, now) {
     return { producer, auditor };
 }
 
-function cleanScan(scan, inputs, policy, started, observed) {
+export function cleanScan(scan, inputs, policy, started, observed) {
     assert.equal(scan.generatedBy, 'signalsafe-sonar-verifier');
     assert.equal(scan.formatVersion, 1);
     assert.equal(scan.qualityGate.status, 'OK');
@@ -140,8 +132,8 @@ export function reviewStatement(claim, build, policy, observations) {
     };
 }
 
-function checkObservations(claim, policy, observations) {
-    const { repository, workflow, revision, runId, approval: intent } = claim.predicate.context;
+export function checkObservations({ context, packages }, policy, observations) {
+    const { repository, workflow, revision, runId, approval: intent } = context;
     const { candidate, approval, pull } = policy;
     const { observedAt, grantsAt } = observations;
     assert.deepEqual(observations, {
@@ -152,9 +144,9 @@ function checkObservations(claim, policy, observations) {
         existingVersionsForCandidate: [], existingGitTagsForCandidate: [], findings: [], warnings: [],
         reviews: ['source-policy', 'installed-consumers', 'license', 'disclosure', 'security'],
         source: 'authenticated-registry-management-ui', complete: true,
-        publishers: claim.predicate.packages.map(({ name, slot }) => ({
+        publishers: packages.map(({ name, slot }) => ({
             package: name, registry: slot === 'python' ? 'pypi' : 'npm',
-            owner: 'SignalSafeSoftware', repository: 'platform', workflow: workflow.split('/').at(-1),
+            owner: 'SignalSafeSoftware', repository: repository.split('/')[1], workflow: workflow.split('/').at(-1),
             environment: slot === 'python' ? 'pypi' : 'npm',
             permissions: [slot === 'python' ? 'upload' : 'createPackage'],
         })),
@@ -185,15 +177,8 @@ export function checkTimes(policy, started, observedAt, grantsAt, now) {
     assert(grantsAt <= observedAt && now - grantsAt <= 7 * day, 'Stale publisher inventory');
 }
 
-function authenticate(evidence, proofs, policy, keys) {
-    const { claim, receipt, inventory, inputs, pkg } = evidence;
-    const build = read(join(proofs, 'build.json'));
-    verify(build, claim, keys.producer, keyId(keys.producer));
-    const observations = read(join(proofs, 'observations.json'));
-    const expected = reviewStatement(claim, build, policy, observations);
-    verify(read(join(proofs, 'review.json')), expected, keys.auditor, keyId(keys.auditor));
-    const { observedAt, grantsAt } = checkObservations(claim, policy, observations);
-    const tag = intent(claim, receipt, policy);
+export function checkBaseline(evidence, observations, tag) {
+    const { pkg } = evidence;
     assert.deepEqual(observations.baseline, evidence.previous);
     requireUpgrade(pkg.version, evidence.priorVersion);
     requireUpgrade(pkg.version, evidence.previous.version);
@@ -203,6 +188,18 @@ function authenticate(evidence, proofs, policy, keys) {
         assert.equal(channel(observations.channelVersion), tag);
         requireUpgrade(pkg.version, observations.channelVersion);
     }
+}
+
+function authenticate(evidence, proofs, policy, keys) {
+    const { claim, receipt, inventory, inputs, pkg } = evidence;
+    const build = read(join(proofs, 'build.json'));
+    verify(build, claim, keys.producer, keyId(keys.producer));
+    const observations = read(join(proofs, 'observations.json'));
+    const expected = reviewStatement(claim, build, policy, observations);
+    verify(read(join(proofs, 'review.json')), expected, keys.auditor, keyId(keys.auditor));
+    const { observedAt, grantsAt } = checkObservations(claim.predicate, policy, observations);
+    const tag = intent(claim, receipt, policy);
+    checkBaseline(evidence, observations, tag);
     const started = Date.parse(claim.predicate.context.approval.createdAt);
     cleanScan(inventory, inputs, policy, started, observedAt);
     const now = Date.now();
@@ -230,4 +227,15 @@ export function qualify(directory, proofs, policyPath, pin, ledger) {
     writeFileSync(reservation, JSON.stringify({ runId: result.runId, decision: 'hold' }), exclusive);
     writeFileSync(run, JSON.stringify(result), exclusive);
     return result;
+}
+
+// Read only from the independently collected dispatch bundle and pinned git
+// objects. Keep every Platform-specific constraint when feeding the shared gate.
+export function platformInput(directory, policy) {
+    const { claim, inputs, inventory, receipt, pkg, priorVersion, previous } =
+        dispatchEvidence(directory, policy.contextSHA256, policy.candidate);
+    intent(claim, receipt, policy);
+    const { context, yarn } = claim.predicate;
+    return { context, yarn, inputs: claim.predicate.inputs, scan: inventory,
+        coverage: JSON.parse(inputs['sonar-coverage.json']), receipt, pkg, priorVersion, previous };
 }

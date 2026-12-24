@@ -1,12 +1,17 @@
+import { authority } from '../scripts/private-decision.mjs';
+import { profile } from '../scripts/private-profile.mjs';
+import { compareFiles, target } from '../scripts/private-target.mjs';
+import { fixture as wire } from './transfer-fixture.mjs';
+
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { generateKeyPairSync } from 'node:crypto';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { generateKeyPairSync, sign as rawSign } from 'node:crypto';
+import { lstatSync, readdirSync, renameSync, chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { dispatchEvidence, inspectYarn } from '../scripts/platform-evidence.mjs';
-import { checkTimes, qualify, requireUpgrade, reviewStatement } from '../scripts/private-release.mjs';
+import { checkTimes, platformInput, qualify, requireUpgrade, reviewStatement } from '../scripts/private-release.mjs';
 import { keyId, sign } from '../scripts/private-signature.mjs';
 import { bundle, sha } from './platform-fixture.mjs';
 
@@ -155,7 +160,7 @@ function fixture(t, mutate = () => {}, release = source) {
         save(proofs + '.json', state.policy);
         return [directory, proofs, proofs + '.json', digest(state.policy), ledger];
     }
-    return { signed, ledger, directory, policy, proofs };
+    return { signed, ledger, directory, policy, proofs, observations };
 }
 
 test('even a fully signed successful dispatch ends on hold and cannot be reused', t => {
@@ -292,4 +297,234 @@ test('each prerelease label verifies under its own approval and remains paused',
         assert.equal(result.tag, preview.label);
         assert.equal(result.publish, false);
     }
+});
+
+const issuer = generateKeyPairSync('ed25519');
+const delegate = pair => bytes => rawSign(null, bytes, pair.privateKey);
+
+function setup(t, release = source) {
+    const project = JSON.parse(readFileSync(manifest));
+    const { approved, request } = wire(release.version, release === source ? 'latest' : release.label,
+        { ...project, version: release.version }, release.revision);
+    const { directory, policy, observations } = fixture(t, () => {}, { ...release, archives: { core: approved.archive } });
+    policy.filesSHA256 = digest([...files, 'package/README.md'].sort());
+    const evidence = platformInput(directory, policy);
+    delete policy.builder;
+    delete policy.reviewer;
+    const path = policy.ledger;
+    const info = lstatSync(path, { bigint: true });
+    Object.assign(policy, {
+        audience: 'https://github.com/SignalSafeSoftware/platform/private-transfer-check/v1',
+        ledger: { path, device: String(info.dev), inode: String(info.ino) },
+        keys: { builder: publicDER(builder), reviewer: publicDER(reviewer), issuer: publicDER(issuer) },
+        required: evidence.context.approval.jobs, repo: 'platform', evidenceSHA256: digest(evidence),
+    });
+    const config = {
+        anchor: digest(policy), loadPolicy: () => policy, readQualified: () => evidence,
+        observe: () => ({ ...observations, observedAt: Date.now() }),
+        signBuild: delegate(builder), signReview: delegate(reviewer), signDecision: delegate(issuer),
+    };
+    const archives = { [evidence.pkg.files[0].name]: approved.archive };
+    return { evidence, observations, policy, config, args: [archives, request], path };
+}
+
+test('independent signatures bind a qualified dispatch to one held transfer after restart', async t => {
+    const { config, args, path } = setup(t);
+    const proof = await authority(config).issue(...args);
+    assert(proof.expiresAt - proof.issuedAt <= 300000);
+    await assert.rejects(authority(config).issue(...args), /EEXIST/);
+    const results = await Promise.allSettled([authority(config).redeem(proof, ...args), authority(config).redeem(proof, ...args)]);
+    assert.deepEqual(results.map(item => item.status).sort(), ['fulfilled', 'rejected']);
+    const result = results.find(item => item.status === 'fulfilled').value;
+    assert.equal(result.decision, 'hold');
+    assert.equal(result.publish, false);
+    assert.equal(result.staged, false);
+    assert.equal(result.transfer.bodySHA256, sha(args[1].body));
+    assert.equal(readdirSync(path).filter(entry => entry.startsWith('spent-')).length, 1);
+    await assert.rejects(authority(config).redeem(proof, ...args), /EEXIST/);
+});
+
+test('a separate prerelease must match its channel and remain valid at redemption', async t => {
+    const { config, args, observations } = setup(t, previews[0]);
+    const service = authority(config);
+    const proof = await service.issue(...args);
+    await assert.rejects(service.redeem({ ...proof, expiresAt: proof.expiresAt + 1 }, ...args));
+    await assert.rejects(service.redeem(proof, args[0], { ...args[1], url: args[1].url + '/' }));
+    observations.findings.push('reopened');
+    await assert.rejects(service.redeem(proof, ...args));
+    observations.findings.length = 0;
+    await assert.rejects(service.redeem(proof, ...args), /EEXIST/);
+});
+
+test('reject key confusion, missing pins, stale grants, changed policies and bad external signatures', async t => {
+    const { config, args, policy, observations, evidence } = setup(t);
+    for (const change of [
+        p => { p.keys.reviewer = p.keys.builder; },
+        p => { p.revoked = [keyId(issuer.publicKey)]; },
+        p => { p.revoked = ['bad']; },
+        p => { p.ledger.inode = '0'; },
+        p => { p.validUntil = Date.now() - 1; },
+        p => { p.audience = 'publish'; },
+        p => { p.ignoreFindings = true; },
+        p => { p.filesSHA256 = digest([]); },
+        p => { p.approval = 'prerelease'; },
+    ]) {
+        const copy = structuredClone(policy);
+        change(copy);
+        await assert.rejects(authority({ ...config, loadPolicy: () => copy, anchor: digest(copy) }).issue(...args));
+    }
+    const service = authority(config);
+    evidence.scan.failures.push('open risk');
+    await assert.rejects(service.issue(...args));
+    policy.evidenceSHA256 = digest(evidence);
+    await assert.rejects(authority({ ...config, anchor: digest(policy) }).issue(...args));
+    evidence.scan.failures.pop();
+    policy.evidenceSHA256 = digest(evidence);
+    config.anchor = digest(policy);
+    observations.grantsAt -= 8 * 86400000;
+    await assert.rejects(authority(config).issue(...args), /Expired evidence/);
+    const next = setup(t);
+    await assert.rejects(authority({ ...next.config, signDecision: delegate(reviewer) }).issue(...next.args), /Invalid signature/);
+    await assert.rejects(authority(next.config).issue(...next.args), /EEXIST/);
+});
+
+test('a removed lock, failed live read or modified request cannot finish a consumption', async t => {
+    for (const mode of ['lease', 'claim', 'outage', 'bytes', 'expiry']) {
+        const { config, args, path, policy } = setup(t);
+        const proof = await authority(config).issue(...args);
+        const observe = config.observe;
+        config.observe = () => {
+            if (mode === 'lease' || mode === 'claim') {
+                const file = readdirSync(path).find(name => name.startsWith(mode === 'claim' ? 'claimed-' : 'package-'));
+                renameSync(join(path, file), join(path, 'missing'));
+            }
+            if (mode === 'bytes') args[1].body[0] ^= 1;
+            if (mode === 'expiry') policy.validUntil = 0;
+            if (mode === 'outage') throw new Error('service unavailable');
+            return observe();
+        };
+        await assert.rejects(authority(config).redeem(proof, ...args));
+        assert(!readdirSync(path).some(file => file.startsWith('spent-')));
+    }
+});
+
+test('both Python artifacts are mandatory and confer no Yarn signing authority', () => {
+    const name = 'signalsafe-learning-core';
+    const stem = 'signalsafe_learning_core-1.0.0';
+    const archives = { [stem + '-py3-none-any.whl']: Buffer.from('w'), [stem + '.tar.gz']: Buffer.from('s') };
+    const pkg = { name, version: '1.0.0', registry: 'https://pypi.org',
+        files: Object.entries(archives).map(([name, bytes]) => ({ name, size: bytes.length, digest: { sha256: sha(bytes) } })) };
+    const check = request => compareFiles('learning', pkg, source.revision, archives, request);
+    assert.equal(check().files.length, 2);
+    assert.throws(() => check({ method: 'PUT' }));
+    archives[stem + '.tar.gz'][0] ^= 1;
+    assert.throws(() => check());
+    delete archives[stem + '.tar.gz'];
+    assert.throws(() => check());
+});
+
+test('reject partial checks, ambiguous selection, wrong producer and invalid labels even with new pins', async t => {
+    const original = setup(t);
+    for (const mutate of [
+        ({ pkg }) => { pkg.slot = 'receipt'; },
+        ({ receipt }) => { receipt.packages.push({ ...receipt.packages[0], version: '1.2.3' }); },
+        ({ context }) => { context.approval.pull.labels.push({ name: null }); },
+        ({ context }) => { context.approval.jobs = ['Required migration checks']; },
+        ({ context }) => { context.event = 'push'; },
+        ({ context }) => { delete context.artifacts.python; },
+        ({ receipt }) => { receipt.packages.pop(); },
+        ({ context }) => { context.approval.actorId = '1'; },
+        ({ scan }) => { scan.dependencyRisks.push({ status: 'ACCEPTED' }); },
+    ]) {
+        const data = structuredClone(original.evidence);
+        mutate(data);
+        const policy = { ...original.policy, contextSHA256: digest(data.context),
+            required: data.context.approval.jobs, evidenceSHA256: digest(data) };
+        const service = authority({ ...original.config, readQualified: () => data, loadPolicy: () => policy, anchor: digest(policy) });
+        await assert.rejects(service.issue(...original.args));
+    }
+    assert.deepEqual(readdirSync(original.path), []);
+    const preview = setup(t, previews[1]);
+    preview.observations.channelVersion = '1.0.0-alpha.1';
+    await assert.rejects(authority(preview.config).issue(...preview.args));
+});
+
+test('all five family profiles bind their own package, producer, receipt and workflow', async t => {
+    for (const [repo, slug, slot] of [
+        ['learning', 'learning-core', 'paired'], ['content-editors', 'content-editor-react', 'page'],
+        ['content-editors', 'slide-editor-react', 'slide'], ['simulator', 'simulator-device', 'simulator-device'],
+        ['tree-spec-editors', 'tree-spec-editor', 'tree-spec-editor'],
+    ]) {
+        const { evidence, config, policy, observations } = setup(t);
+        const { pkg, context, receipt, scan } = evidence;
+        const name = '@signalsafe/' + slug;
+        const filename = 'signalsafe-' + slug + '-' + pkg.version + '.tgz';
+        const { approved, request } = wire(pkg.version, 'latest', {}, context.revision, name);
+        const { archive, integrity, sha256 } = approved;
+        const sha512 = Buffer.from(integrity.slice(7), 'base64').toString('hex');
+        Object.assign(pkg, { name, slot, files: [{ name: filename, size: archive.length, digest: { sha256, sha512 } }] });
+        const { repository, repositoryID, workflowID } = target(repo, pkg);
+        Object.assign(context, { repository, repositoryID, workflowID });
+        const expected = profile(repo);
+        context.approval.jobs = policy.required = expected.jobs;
+        context.artifacts = Object.fromEntries(expected.producers.map((producer, index) =>
+            [producer, { id: String(index + 1), digest: 'sha256:' + sha(producer) }]));
+        evidence.inputs = Object.fromEntries(expected.inputs.map(path => [path, sha(path)]));
+        policy.inputsSHA256 = digest(evidence.inputs);
+        const pull = context.approval.pull;
+        pull.head.repo.full_name = pull.base.repo.full_name = repository;
+        const candidate = name + '@' + pkg.version;
+        Object.assign(observations, { repository, candidate });
+        observations.reservation.candidate = candidate;
+        const scope = {
+            learning: ['learning-core', 'learning-react'],
+            'content-editors': ['content-editor-react', 'slide-editor-react'],
+            simulator: ['simulator-core', 'simulator-react', 'simulator-device', 'simulator-editor-react', 'simulator-theme-bootstrap'],
+            'tree-spec-editors': ['tree-spec-editor-core', 'tree-spec-editor-react', 'tree-spec-editor', 'tree-spec-editor-theme-bootstrap'],
+        };
+        const python = observations.publishers[2];
+        observations.publishers = scope[repo].map(item =>
+            ({ ...observations.publishers[0], repository: repo, package: '@signalsafe/' + item }));
+        if (repo === 'learning') observations.publishers.push({ ...python, repository: repo, package: 'signalsafe-learning-core' });
+        scan.project = scan.task.componentKey = 'SignalSafeSoftware_' + repo;
+        const item = receipt.packages[0];
+        receipt.packages = [item, ...expected.packages.filter(entry => entry.name !== name)
+            .map(entry => ({ name: entry.name, status: 'occupied' }))];
+        delete item.files;
+        Object.assign(item, { name, tag: slug + '/v' + pkg.version }, repo === 'learning' ?
+            { files: { [filename]: { sha256, integrity } } } : { filename, sha256, integrity });
+        Object.assign(policy, { repo, candidate, contextSHA256: digest(context), evidenceSHA256: digest(evidence) });
+        const service = authority({ ...config, anchor: digest(policy) });
+        const args = [{ [filename]: archive }, request];
+        const proof = await service.issue(...args);
+        assert.equal((await service.redeem(proof, ...args)).decision, 'hold');
+    }
+});
+
+test('missing reservation, partial inventory or extra sibling grants stop before any signer', async t => {
+    for (const mutate of [
+        live => { delete live.reservation; },
+        live => { live.publishers.pop(); },
+        live => { live.publishers[1].permissions.push('stage'); },
+        live => { live.publishers[2].environment = 'npm'; },
+    ]) {
+        const { config, args, observations } = setup(t);
+        mutate(observations);
+        let invoked = false;
+        const signBuild = () => { invoked = true; };
+        await assert.rejects(authority({ ...config, signBuild }).issue(...args), /Unapproved release evidence/);
+        assert.equal(invoked, false);
+    }
+});
+
+test('deadline and stored signature integrity survive a verifier restart', async t => {
+    const { config, args, path } = setup(t);
+    const proof = await authority(config).issue(...args);
+    const clock = t.mock.method(Date, 'now', () => proof.expiresAt);
+    await assert.rejects(authority(config).redeem(proof, ...args));
+    clock.mock.restore();
+    // Even replacing the local decision record cannot forge the issuer signature.
+    proof.issuer.signatures[0].sig = Buffer.alloc(64).toString('base64');
+    save(join(path, 'issued-' + digest(proof.id)), proof);
+    await assert.rejects(authority(config).redeem(proof, ...args), /Invalid signature/);
 });
