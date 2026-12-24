@@ -96,13 +96,14 @@ test('no wire normalization, alternate attachments, stale metadata or repacking'
 test('reject ambiguous or malformed sealed metadata without extracting files', () => {
     const pkg = entry('package/package.json', '{}');
     const doc = entry('package/README.md', readme);
+    const hiddenSuffix = entry('package/other\0extra', 'x');
     const corrupt = Buffer.from(pkg);
     corrupt[156] = 50;
     const padding = Buffer.from(pkg);
     padding[1023] = 1;
     for (const archive of [
         pack(pkg), pack(doc), pack(pkg, pkg, doc), pack(pkg, doc, doc), pack(pkg, doc, entry('package/../other', 'bad')),
-        pack(corrupt, doc), pack(padding, doc), pack(pkg, doc, Buffer.alloc(512)), gzipSync(pkg.subarray(0, 513)),
+        pack(pkg, doc, hiddenSuffix), pack(corrupt, doc), pack(padding, doc), pack(pkg, doc, Buffer.alloc(512)), gzipSync(pkg.subarray(0, 513)),
         pack(entry('package/package.json', '{'), doc), pack(entry('package/package.json', '{"a":0,"a":1}'), doc),
         pack(pkg, entry('package/README.md', '')), pack(pkg, entry('package/README.md', [255])),
     ]) assert.throws(() => metadata(archive));

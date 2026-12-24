@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
+import {compareNames} from './private-profile.mjs';
 
 const registry = 'https://registry.npmjs.org';
 const MiB = 1024 * 1024;
@@ -39,7 +40,7 @@ export function metadata(archive) {
     let pos = 0, manifest, readme;
     while (tar[pos]) {
         const header = tar.subarray(pos, pos + 512);
-        const path = header.toString('latin1', 0, 100).replace(/\0+$/, '');
+        const path = header.toString('latin1', 0, 100).split('\0', 1)[0];
         const octal = header.toString('latin1', 124, 136);
         requireMatch(/^package\/(?:[a-zA-Z0-9_@+-][a-zA-Z0-9_.@+-]*\/)*[a-zA-Z0-9_@+-][a-zA-Z0-9_.@+-]*$/.test(path) &&
             !seen.has(path) && /^[0-7]{11} $/.test(octal), 'Unexpected Yarn tar entry');
@@ -71,7 +72,7 @@ export function metadata(archive) {
     }
     requireMatch(tar.length === pos + 1024 && !tar.subarray(pos).some(Boolean) && manifest && readme,
         'Incomplete or ambiguous Yarn archive');
-    return {manifest, readme, filesSHA256: digest(JSON.stringify([...seen].sort()))};
+    return {manifest, readme, filesSHA256: digest(JSON.stringify([...seen].toSorted(compareNames)))};
 }
 
 // Input is a separately authenticated candidate and ONE final serialized PUT

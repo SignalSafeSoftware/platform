@@ -1,5 +1,5 @@
 import { authority } from '../scripts/private-decision.mjs';
-import { profile } from '../scripts/private-profile.mjs';
+import { compareNames, profile } from '../scripts/private-profile.mjs';
 import { compareFiles, target } from '../scripts/private-target.mjs';
 import { fixture as wire } from './transfer-fixture.mjs';
 
@@ -374,6 +374,8 @@ test('reject key confusion, missing pins, stale grants, changed policies and bad
         await assert.rejects(authority({ ...config, loadPolicy: () => copy, anchor: digest(copy) }).issue(...args));
     }
     const service = authority(config);
+    await assert.rejects(authority({ ...config, loadPolicy: () => ({ ...policy, lost: undefined }) }).issue(...args),
+        /Expected lossless JSON/);
     evidence.scan.failures.push('open risk');
     await assert.rejects(service.issue(...args));
     policy.evidenceSHA256 = digest(evidence);
@@ -527,4 +529,9 @@ test('deadline and stored signature integrity survive a verifier restart', async
     proof.issuer.signatures[0].sig = Buffer.alloc(64).toString('base64');
     save(join(path, 'issued-' + digest(proof.id)), proof);
     await assert.rejects(authority(config).redeem(proof, ...args), /Invalid signature/);
+});
+
+test('preserve signed job and path ordering including case, punctuation and duplicates', () => {
+    const names = ['core', 'React', 'package/a', 'package/Z', 'React', '.github'];
+    assert.deepEqual(names.toSorted(compareNames), ['.github', 'React', 'React', 'core', 'package/Z', 'package/a']);
 });

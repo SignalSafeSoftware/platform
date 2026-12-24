@@ -17,8 +17,10 @@ const hold = { decision: 'hold', publish: false, staged: false };
 const roles = ['builder', 'reviewer', 'issuer'];
 
 function snapshot(value) {
-    const data = JSON.parse(JSON.stringify(value));
-    assert(isDeepStrictEqual(data, value), 'Expected lossless JSON');
+    const data = structuredClone(value);
+    // Reject values that change when carried in a signed JSON statement.
+    const encoded = JSON.stringify(data);
+    assert(isDeepStrictEqual(JSON.parse(encoded), value), 'Expected lossless JSON');
     return data;
 }
 
@@ -31,7 +33,7 @@ function trusted(policy, anchor, now) {
         'runId', 'pull', 'repo', 'contextSHA256', 'inputsSHA256', 'filesSHA256', 'evidenceSHA256',
         'eligibleSHA256', 'withdrawnSHA256', 'required',
     ]));
-    assert.deepEqual(Object.keys(keys).sort(), [...roles].sort());
+    assert.deepEqual(new Set(Object.keys(keys)), new Set(roles));
     assert(Number.isSafeInteger(validFrom) && Number.isSafeInteger(validUntil));
     assert(validFrom <= now && now < validUntil && validUntil - validFrom <= 7 * day, 'Inactive policy');
     assert(Array.isArray(revoked));
@@ -42,7 +44,7 @@ function trusted(policy, anchor, now) {
         assert(!revoked.includes(keyId(key)), 'Revoked signer');
         return key;
     });
-    assert.equal(new Set(publicKeys.map(keyId)).size, roles.length, 'Independent signing keys required');
+    assert.equal(new Set(publicKeys.map(key => keyId(key))).size, roles.length, 'Independent signing keys required');
     const info = lstatSync(ledger.path, { bigint: true });
     assert(info.isDirectory() && info.uid === BigInt(process.getuid()) && (info.mode & 0o077n) === 0n);
     assert.deepEqual(ledger, { path: realpathSync(ledger.path), device: String(info.dev), inode: String(info.ino) });
@@ -86,6 +88,10 @@ function observation(state, live, now) {
     return deadline;
 }
 
+function review(state, id, build, live, phase) {
+    return statement('reviewer', state.transfer, { id, phase, buildSHA256: digest(build), live });
+}
+
 export function authority({ anchor, loadPolicy, readQualified, observe, signBuild, signReview, signDecision }) {
     function inspect(archives, request) {
         const policy = snapshot(loadPolicy());
@@ -109,10 +115,6 @@ export function authority({ anchor, loadPolicy, readQualified, observe, signBuil
         reserve(ledger.path, 'candidate', [registry, candidate], record);
         reserve(ledger.path, 'dispatch', [repo, runId], record);
         reserve(ledger.path, 'decision', id, record);
-    }
-
-    function review(state, id, build, live, phase) {
-        return statement('reviewer', state.transfer, { id, phase, buildSHA256: digest(build), live });
     }
 
     async function issue(archives, request) {

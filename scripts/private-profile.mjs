@@ -14,6 +14,59 @@ function scope(repo) {
     return packages;
 }
 
+// Match the collector's UTF-16 code unit order, independent of runner locale.
+// A locale-aware sort would change sealed file lists and case-sensitive job names.
+export function compareNames(left, right) {
+    if (left === right) return 0;
+    return left < right ? -1 : 1;
+}
+
+function addPythonFamily(repo, jobs, inputs, producers) {
+    producers.push('python', ...(repo === 'learning' ? ['paired'] : ['core', 'react']));
+    inputs.push('.github/workflows/python.yml', '.github/actions/setup/action.yml',
+        'packages/core/python/uv.lock', 'packages/core/python/pyproject.toml',
+        'packages/core/typescript/package.json', 'packages/react/typescript/package.json');
+    jobs.push('react on Node 24', 'react on Node 26', 'core on Node 24',
+        repo === 'platform' ? 'core on Node 22' : 'core on Node 26');
+    for (const minor of [12, 13, 14, 15]) {
+        jobs.push('python / checks (3.' + minor + ')', 'python / latest checks (3.' + minor + ')');
+    }
+    if (repo === 'learning') {
+        inputs.push('.github/workflows/react-tests.yml', '.github/actions/check-react/action.yml',
+            '.github/actions/restore-build/action.yml');
+        jobs.push('Build React package and showcase on Node 24');
+        for (const shard of [1, 2, 3, 4]) jobs.push('Browser shard ' + shard + ' of 4');
+        for (const node of [24, 26]) {
+            const prefix = 'react-tests-' + node + ' / Node ' + node + ' · ';
+            jobs.push(prefix + 'complete React coverage');
+            for (const shard of [1, 2, 3]) jobs.push(prefix + 'React shard ' + shard + ' of 3');
+        }
+    }
+}
+
+function addContentEditors(jobs, inputs, producers) {
+    producers.push('archives');
+    inputs.push('packages/page/react/package.json', 'packages/slide/react/package.json', 'upstreams.json');
+    jobs.push('Page Editor on React 18', 'Page Editor on React 19', 'Page Editor package and gallery',
+        'Slide Editor with retained and workspace Page Editor');
+    for (const shard of [1, 2, 3, 4, 5, 6, 7, 8]) jobs.push('Page Editor browser tests (' + shard + '/8)');
+}
+
+function addPackageMatrix(repo, slugs, jobs, inputs, producers) {
+    producers.push(...slugs);
+    jobs.push('plan', 'consumers');
+    const roots = ['core', 'editor/react', 'theme/bootstrap',
+        ...(repo === 'simulator' ? ['ui/react', 'device/react'] : ['canvas/react'])];
+    inputs.push(...roots.map(root => 'packages/' + root + '/package.json'));
+    for (const slug of slugs) {
+        jobs.push(slug + ' (Node 24)');
+        if (slug !== 'simulator-editor-react') jobs.push(slug + ' (Node 22)');
+        if (repo === 'simulator' && slug !== 'simulator-editor-react') {
+            for (const node of ['19.0.0', 19, 20, 21, 22, 23, 24]) jobs.push('Packed ' + slug + ' (Node ' + node + ')');
+        }
+    }
+}
+
 // Independent expectations. A workflow change requires a new profile review.
 export function profile(repo) {
     const slugs = families.get(repo).slice(2);
@@ -24,48 +77,14 @@ export function profile(repo) {
     const paired = ['learning', 'platform'].includes(repo);
     if (paired || repo === 'content-editors') jobs.push('Combined coverage and dependency audit');
     if (paired) {
-        producers.push('python', ...(repo === 'learning' ? ['paired'] : ['core', 'react']));
-        inputs.push('.github/workflows/python.yml', '.github/actions/setup/action.yml',
-            'packages/core/python/uv.lock', 'packages/core/python/pyproject.toml',
-            'packages/core/typescript/package.json', 'packages/react/typescript/package.json');
-        jobs.push('react on Node 24', 'react on Node 26', 'core on Node 24',
-            repo === 'platform' ? 'core on Node 22' : 'core on Node 26');
-        for (const minor of [12, 13, 14, 15]) {
-            jobs.push('python / checks (3.' + minor + ')', 'python / latest checks (3.' + minor + ')');
-        }
-        if (repo === 'learning') {
-            inputs.push('.github/workflows/react-tests.yml', '.github/actions/check-react/action.yml',
-                '.github/actions/restore-build/action.yml');
-            jobs.push('Build React package and showcase on Node 24');
-            for (const shard of [1, 2, 3, 4]) jobs.push('Browser shard ' + shard + ' of 4');
-            for (const node of [24, 26]) {
-                const prefix = 'react-tests-' + node + ' / Node ' + node + ' · ';
-                jobs.push(prefix + 'complete React coverage');
-                for (const shard of [1, 2, 3]) jobs.push(prefix + 'React shard ' + shard + ' of 3');
-            }
-        }
+        addPythonFamily(repo, jobs, inputs, producers);
     } else {
         inputs.push('.github/actions/setup-packages/action.yml');
-        if (repo === 'content-editors') {
-            producers.push('archives');
-            inputs.push('packages/page/react/package.json', 'packages/slide/react/package.json', 'upstreams.json');
-            jobs.push('Page Editor on React 18', 'Page Editor on React 19', 'Page Editor package and gallery',
-                'Slide Editor with retained and workspace Page Editor');
-            for (const shard of [1, 2, 3, 4, 5, 6, 7, 8]) jobs.push('Page Editor browser tests (' + shard + '/8)');
-        } else {
-            producers.push(...slugs);
-            jobs.push('plan', 'consumers');
-            const roots = ['core', 'editor/react', 'theme/bootstrap',
-                ...(repo === 'simulator' ? ['ui/react', 'device/react'] : ['canvas/react'])];
-            inputs.push(...roots.map(root => 'packages/' + root + '/package.json'));
-            for (const slug of slugs) {
-                jobs.push(slug + ' (Node 24)');
-                if (slug !== 'simulator-editor-react') jobs.push(slug + ' (Node 22)');
-                if (repo === 'simulator' && slug !== 'simulator-editor-react') {
-                    for (const node of ['19.0.0', 19, 20, 21, 22, 23, 24]) jobs.push('Packed ' + slug + ' (Node ' + node + ')');
-                }
-            }
-        }
+        if (repo === 'content-editors') addContentEditors(jobs, inputs, producers);
+        else addPackageMatrix(repo, slugs, jobs, inputs, producers);
     }
-    return { jobs: jobs.sort(), inputs: inputs.sort(), producers: producers.sort(), packages: scope(repo) };
+    return {
+        jobs: jobs.toSorted(compareNames), inputs: inputs.toSorted(compareNames),
+        producers: producers.toSorted(compareNames), packages: scope(repo),
+    };
 }

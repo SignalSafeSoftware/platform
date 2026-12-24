@@ -6,7 +6,7 @@ import { verifyTransfer } from './transfer.mjs';
 
 // Only independently qualified dispatches may enter the signer. A retained push
 // observation can exercise byte comparison but never become a release request.
-import { families, profile } from './private-profile.mjs';
+import { compareNames, families, profile } from './private-profile.mjs';
 export const sha = data => createHash('sha256').update(data).digest('hex');
 export const digest = data => sha(JSON.stringify(data));
 const npm = 'https://registry.npmjs.org';
@@ -37,7 +37,7 @@ export function target(repo, pkg) {
 export function compareFiles(repo, pkg, revision, archives, request) {
     const { python } = target(repo, pkg);
     assert.match(revision, /^[a-f0-9]{40}$/);
-    assert.deepEqual(Object.keys(archives).sort(), pkg.files.map(file => file.name).sort());
+    assert.deepEqual(Object.keys(archives).toSorted(compareNames), pkg.files.map(file => file.name).toSorted(compareNames));
     const files = pkg.files.map(({ name, digest, size }) => {
         const bytes = archives[name];
         assert(Buffer.isBuffer(bytes) && bytes.buffer instanceof ArrayBuffer && bytes.length > 0);
@@ -82,10 +82,10 @@ export function qualifyTarget(policy, evidence, transfer) {
     });
     const { artifacts, approval: intent } = context;
     const expected = profile(repo);
-    assert.deepEqual(Object.keys(inputs).sort(), expected.inputs);
+    assert.deepEqual(Object.keys(inputs).toSorted(compareNames), expected.inputs);
     for (const hash of Object.values(inputs)) assert.match(hash, /^[a-f0-9]{64}$/);
-    assert.deepEqual(Object.keys(artifacts).sort(), expected.producers);
-    assert.deepEqual(receipt.packages.map(item => item.name).sort(), expected.packages.map(item => item.name).sort());
+    assert.deepEqual(Object.keys(artifacts).toSorted(compareNames), expected.producers);
+    assert.deepEqual(receipt.packages.map(item => item.name).toSorted(compareNames), expected.packages.map(item => item.name).toSorted(compareNames));
     const slug = pkg.name.replace('@signalsafe/', '');
     const slots = new Map([
         ['platform', slug.replace('platform-', '')], ['learning', 'paired'],
