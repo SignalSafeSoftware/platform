@@ -98,7 +98,7 @@ function buildInputs({ revision, tree, workflow }, dispatch) {
     const paths = [workflow, '.github/workflows/python.yml', '.github/actions/setup/action.yml',
         'yarn.lock', 'packages/core/python/uv.lock', 'package.json',
         'packages/core/typescript/package.json', 'packages/react/typescript/package.json', 'packages/core/python/pyproject.toml'];
-    if (dispatch) paths.push('sonar-coverage.json', 'scripts/release.mjs', 'docs/release-baseline.json');
+    if (dispatch) paths.push('sonar-coverage.json', 'scripts/check-paths.mjs', 'scripts/release.mjs', 'docs/release-baseline.json');
     const inputs = Object.fromEntries(paths.map(path => [path, git('cat-file', 'blob', revision + ':' + path)]));
     return {
         hashes: Object.fromEntries(paths.map(path => [path, sha256(inputs[path])])),

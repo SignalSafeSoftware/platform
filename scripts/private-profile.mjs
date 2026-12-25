@@ -80,7 +80,7 @@ export function profile(repo) {
     const slugs = Object.keys(directories);
     const jobs = ['Required migration checks', 'Check label and owner approval (publishing paused)'];
     const inputs = ['.github/workflows/ci.yml', 'yarn.lock', 'package.json', 'sonar-coverage.json',
-        'scripts/release.mjs', 'docs/release-baseline.json'];
+        'scripts/check-paths.mjs', 'scripts/release.mjs', 'docs/release-baseline.json'];
     inputs.push(...Object.values(directories).map(root => 'packages/' + root + '/package.json'));
     const producers = ['receipt', 'scan', 'candidate'];
     const paired = ['learning', 'platform'].includes(repo);

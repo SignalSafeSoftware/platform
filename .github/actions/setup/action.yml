@@ -55,4 +55,6 @@ runs:
     - name: Install dependencies
       if: inputs.tools-only != 'true'
       shell: bash
-      run: yarn install --immutable --mode=skip-build
+      run: |
+        yarn install --immutable --mode=skip-build
+        node scripts/check-paths.mjs

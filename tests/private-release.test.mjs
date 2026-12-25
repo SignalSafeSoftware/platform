@@ -50,7 +50,7 @@ before(() => {
     git('init', '--quiet', '--object-format=sha1');
     for (const path of ['.github/workflows/ci.yml', '.github/workflows/python.yml', '.github/actions/setup/action.yml',
         'package.json', 'yarn.lock', 'packages/core/python/uv.lock', manifest, 'packages/core/python/pyproject.toml',
-        'packages/react/typescript/package.json', 'scripts/release.mjs', 'docs/release-baseline.json', 'sonar-coverage.json']) {
+        'packages/react/typescript/package.json', 'scripts/check-paths.mjs', 'scripts/release.mjs', 'docs/release-baseline.json', 'sonar-coverage.json']) {
         mkdirSync(dirname(path), { recursive: true });
         copyFileSync(join(root, path), path);
     }

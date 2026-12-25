@@ -59,6 +59,7 @@ jobs:
             yarn workspace "$PACKAGE" test:coverage
           fi
           yarn workspace "$PACKAGE" build
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
           yarn workspace "$PACKAGE" pack:dry-run
           if [[ "${{ matrix.node }}" == 24 ]]; then
             export REHEARSAL_DIR="$RUNNER_TEMP/tested-npm"
