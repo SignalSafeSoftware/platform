@@ -1,3 +1,4 @@
+import { matcherPin } from '../../../../scripts/check-paths.mjs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -70,6 +71,12 @@ function command(_executable, args, options) {
     if (args[1] === 'install') {
         if (failCommand === 'install') throw new Error('Install failed');
         const consumer = JSON.parse(readFileSync(join(options.cwd, 'package.json'), 'utf8'));
+        if (consumer.overrides) {
+            writeFileSync(
+                join(options.cwd, 'package-lock.json'),
+                JSON.stringify({ packages: { 'node_modules/picomatch': matcherPin } }),
+            );
+        }
         const name = Object.keys(consumer.dependencies).find(
             (key) => key.startsWith('@signalsafe/') && key !== '@signalsafe/platform-core',
         );
@@ -210,7 +217,7 @@ it.each(['@signalsafe/platform-react', '@signalsafe/learning-react'])(
         } finally {
             vi.unstubAllEnvs();
         }
-        expect(state.run).toHaveBeenCalledTimes(11);
+        expect(state.run).toHaveBeenCalledTimes(13);
         expect(state.run.mock.calls.filter((call) => call[1][1] === 'install')).toHaveLength(2);
         expect(state.run.mock.calls.filter((call) => call[1][1] === 'audit')).toHaveLength(2);
         expect(console.log).toHaveBeenCalledTimes(2);

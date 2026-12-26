@@ -1,4 +1,4 @@
-import { checkBuildPaths } from "../../../scripts/check-paths.mjs";
+import { checkBuildPaths, checkNpmMatcher, matcherOverride } from "../../../scripts/check-paths.mjs";
 import assert from "node:assert/strict";
 import console from "node:console";
 import process from "node:process";
@@ -56,6 +56,7 @@ export function checkReactPeers(
         join(consumer, "package.json"),
         JSON.stringify({
           private: true,
+          overrides: matcherOverride,
           type: "module",
           dependencies,
           devDependencies: {
@@ -70,14 +71,11 @@ export function checkReactPeers(
           },
         }),
       );
-      execFileSync(
-        process.execPath,
-        [npmCli, "install", "--ignore-scripts", "--strict-peer-deps", "--no-audit", "--no-fund"],
-        {
-          cwd: consumer,
-          stdio: "pipe",
-        },
-      );
+      const flags = ["--ignore-scripts", "--strict-peer-deps", "--no-audit", "--no-fund"];
+      const options = { cwd: consumer, stdio: "pipe" };
+      execFileSync(process.execPath, [npmCli, "install", "--package-lock-only", ...flags], options);
+      checkNpmMatcher(JSON.parse(readFileSync(join(consumer, "package-lock.json"), "utf8")).packages);
+      execFileSync(process.execPath, [npmCli, "ci", ...flags], options);
       execFileSync(
         process.execPath,
         [npmCli, "audit", "--package-lock-only", "--ignore-scripts", "--audit-level=info", "--include=dev", "--include=optional", "--include=peer"],
