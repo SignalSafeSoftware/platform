@@ -103,7 +103,9 @@ jobs:
           retention-days: 3
 
   verify:
-    if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/platform'
+    if: >-
+      github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/platform' &&
+      (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.ref_protected))
     name: Combined coverage and dependency audit
     needs: [typescript, python]
     outputs:

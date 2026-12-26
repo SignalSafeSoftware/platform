@@ -485,6 +485,7 @@ test('all five family profiles bind their own package, producer, receipt and wor
         const { repository, repositoryID, workflowID } = target(repo, pkg);
         Object.assign(context, { repository, repositoryID, workflowID });
         const expected = profile(repo);
+        assert.equal(expected.jobs.includes('Verify the pinned private Page Editor'), repo === 'learning');
         context.approval.jobs = policy.required = expected.jobs;
         context.artifacts = Object.fromEntries(expected.producers.map((producer, index) =>
             [producer, { id: String(index + 1), digest: 'sha256:' + sha(producer) }]));

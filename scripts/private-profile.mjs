@@ -44,7 +44,7 @@ function addPythonFamily(repo, jobs, inputs, producers) {
     if (repo === 'learning') {
         inputs.push('.github/workflows/react-tests.yml', '.github/actions/check-react/action.yml',
             '.github/actions/restore-build/action.yml');
-        jobs.push('Build React package and showcase on Node 24');
+        jobs.push('Verify the pinned private Page Editor', 'Build React package and showcase on Node 24');
         for (const shard of [1, 2, 3, 4]) jobs.push('Browser shard ' + shard + ' of 4');
         for (const node of [24, 26]) {
             const prefix = 'react-tests-' + node + ' / Node ' + node + ' · ';
