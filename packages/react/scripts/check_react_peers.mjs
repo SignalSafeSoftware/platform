@@ -1,3 +1,4 @@
+import { checkBuildPaths } from "../../../scripts/check-paths.mjs";
 import assert from "node:assert/strict";
 import console from "node:console";
 import process from "node:process";
@@ -130,6 +131,7 @@ export function checkReactPeers(
         [join(consumer, "node_modules/typescript/bin/tsc"), "--noEmit"],
         { cwd: consumer, stdio: "pipe" },
       );
+      checkBuildPaths(consumer);
       execFileSync(
         process.execPath,
         [
@@ -149,6 +151,7 @@ export function checkReactPeers(
         join(consumer, "check-bootstrap-provider.mjs"),
         readFileSync(join(root, "scripts/fixtures/check-bootstrap-provider.mjs")),
       );
+      checkBuildPaths(consumer);
       execFileSync(process.execPath, [join(consumer, "check-bootstrap-provider.mjs")], {
         cwd: consumer,
         stdio: "inherit",

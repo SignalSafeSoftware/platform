@@ -54,6 +54,12 @@ function fixture(name = '@signalsafe/platform-react') {
     return { root, manifest };
 }
 function command(_executable, args, options) {
+    if (
+        (failCommand === 'installed-path' && args[1] === 'audit') ||
+        (failCommand === 'generated-path' && args[0].endsWith('/vitest.mjs'))
+    ) {
+        writeFileSync(join(options.cwd, 'invalid\nname'), '');
+    }
     if (args[1] === 'pack') {
         const temporary = args[args.indexOf('--pack-destination') + 1];
         temporaryPaths.push(temporary);
@@ -247,5 +253,19 @@ it.each(['check_npm_artifact.mjs', 'check_react_peers.mjs'])(
         if (file === 'check_npm_artifact.mjs') await import('../../scripts/check_npm_artifact.mjs');
         else await import('../../scripts/check_react_peers.mjs');
         expect(state.run).toHaveBeenCalled();
+    },
+);
+
+it.each(['installed-path', 'generated-path'])(
+    'rejects %s before the next consumer tool runs',
+    async (failure) => {
+        const { root, manifest } = fixture();
+        command.rootManifest = manifest;
+        failCommand = failure;
+        const { checkReactPeers } = await import('../../scripts/check_react_peers.mjs');
+        expect(() => checkReactPeers(root)).toThrow('Line terminator in build path');
+        const blocked =
+            failure === 'installed-path' ? '/vitest.mjs' : '/check-bootstrap-provider.mjs';
+        expect(state.run.mock.calls.some(([, args]) => args[0].endsWith(blocked))).toBe(false);
     },
 );
