@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, lstatSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, posix, resolve } from 'node:path';
+// Shared from Platform. The rehearsal verifier pins this file across all five workspaces.
+import { archiveSeal, checkManifest, repo, retainEvidence } from './release-policy.mjs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const byName = (left, right) => left.localeCompare(right, 'en');
@@ -60,13 +62,12 @@ function archiveName(pkg) {
 
 function verifiedArchive(directory, pkg) {
     const file = archiveName(pkg);
-    assert.deepEqual(Object.keys(pkg.files), [file]);
+    const seal = archiveSeal(pkg, file);
     const paths = readdirSync(directory, {recursive: true}).filter(path => basename(path) === file);
     assert.equal(paths.length, 1, 'Expected one tested archive');
     const archive = resolve(directory, paths[0]);
     assert(lstatSync(archive).isFile(), 'Expected regular archive');
     const data = readFileSync(archive);
-    const seal = pkg.files[file];
     assert.equal(createHash('sha256').update(data).digest('hex'), seal.sha256, 'Archive digest changed');
     assert.equal(integrity(data), seal.integrity, 'Archive integrity changed');
     return data;
@@ -122,16 +123,16 @@ with tarfile.open(sys.argv[1], 'r:gz') as archive:
 
 function workspace(root, pkg) {
     mkdirSync(root);
-    const project = read('package.json');
+    const project = read(join(repo, 'package.json'));
     assert.equal(project.packageManager, 'yarn@4.19.0');
-    for (const file of ['package.json', 'yarn.lock']) copyFileSync(file, join(root, file));
+    for (const file of ['package.json', 'yarn.lock']) copyFileSync(join(repo, file), join(root, file));
     writeFileSync(join(root, '.yarnrc.yml'), 'nodeLinker: node-modules\nenableScripts: false\n');
     const paths = project.workspaces.filter(path => {
         assert.match(path, /^packages\/[a-zA-Z0-9/-]+$/);
         const manifest = join(path, 'package.json');
         mkdirSync(join(root, path), {recursive: true});
-        copyFileSync(manifest, join(root, manifest));
-        return identity(read(manifest)) === identity(pkg);
+        copyFileSync(join(repo, manifest), join(root, manifest));
+        return identity(read(join(repo, manifest))) === identity(pkg);
     });
     assert.equal(paths.length, 1, 'Expected matching workspace');
     return join(root, paths[0]);
@@ -157,7 +158,7 @@ function checkYarn(cwd, pkg, files, tag, work) {
     }).trim();
     const manager = 'yarn@' + yarn(['--version']);
     assert.equal(manager, 'yarn@4.19.0');
-    assert.equal(manager, read('package.json').packageManager);
+    assert.equal(manager, read(join(repo, 'package.json')).packageManager);
     const lines = yarn(['npm', 'publish', '--dry-run', '--access', 'public', '--tag', tag, '--json']).split('\n');
     const result = JSON.parse(lines.pop());
     assert.equal(identity(result), identity(pkg));
@@ -193,12 +194,10 @@ function packCandidate(bytes, pkg, tag, seedFiles) {
         if (seedFiles) assert.deepEqual(files, seedFiles, 'Unexpected npm seed file list');
         const packed = read(join(cwd, 'package.json'));
         assert.equal(identity(packed), identity(pkg));
-        for (const hook of ['prepack', 'postpack', 'prepublish', 'prepare', 'publish', 'postpublish']) {
+        for (const hook of ['prepack', 'postpack', 'prepublish', 'publish', 'postpublish']) {
             assert.equal(packed.scripts[hook], undefined, 'Unexpected publishing hook');
         }
-        // The original npm-only build hook must never execute during rehearsal.
-        assert([undefined, 'npm run build'].includes(packed.scripts.prepublishOnly));
-        assert.deepEqual(packed.publishConfig, {access: 'public'}, 'Unexpected publish configuration');
+        checkManifest(packed);
         assert.deepEqual(packed, source, 'Package manifest differs from workspace');
         return checkYarn(cwd, pkg, files, tag, work);
     } finally {
@@ -207,7 +206,7 @@ function packCandidate(bytes, pkg, tag, seedFiles) {
 }
 
 // The npm seed defines the allowed contents. Only the final Yarn bytes go to the
-// rehearsal consumer, integrity sidecar, receipt and independent replay.
+// rehearsal consumer, receipt and independent replay.
 export function packForConsumer(directory, packed) {
     assert.equal(packed.filename, archiveName(packed));
     const archive = join(directory, packed.filename);
@@ -220,18 +219,15 @@ export function packForConsumer(directory, packed) {
     return integrity(data);
 }
 
-function preview(directory, pkg, tag, stage) {
+function preview(directory, pkg, tag) {
     const archive = verifiedArchive(directory, pkg);
     const data = packCandidate(archive, pkg, tag);
     assert(data.equals(archive), 'Yarn archive bytes differ from tested archive');
-    if (stage) {
-        mkdirSync(stage);
-        writeFileSync(join(stage, archiveName(pkg)), archive, {flag: 'wx'});
-    }
     console.log('Verified ' + identity(pkg) + ' (' + tag + '). Publishing paused.');
+    return archive;
 }
 
-export function prepare(directory, receipt, env) {
+export function prepare(directory, receipt, env, evidenceDirectory) {
     assert.equal(receipt.publish, false);
     const request = env.RELEASE_CANDIDATE;
     if (request || env.RELEASE_APPROVAL !== 'none') {
@@ -241,9 +237,18 @@ export function prepare(directory, receipt, env) {
     }
     const packages = receipt.packages.filter(pkg => pkg.name.startsWith('@signalsafe/'));
     assert(packages.length > 0);
-    for (const pkg of packages) {
-        const stage = identity(pkg) === request ? join(env.RUNNER_TEMP, 'yarn-candidate') : null;
-        preview(directory, pkg, channel(pkg.version), stage);
+    // Retain only the original consumer bytes named in the receipt. The release
+    // candidate stays separate and always contains just the requested package.
+    const archives = packages.map(pkg => ({
+        pkg, file: archiveName(pkg), data: preview(directory, pkg, channel(pkg.version)),
+    }));
+    retainEvidence(evidenceDirectory, archives);
+    for (const {pkg, file, data} of archives) {
+        if (identity(pkg) === request) {
+            const stage = join(env.RUNNER_TEMP, 'yarn-candidate');
+            mkdirSync(stage);
+            writeFileSync(join(stage, file), data, {flag: 'wx'});
+        }
     }
 }
 
@@ -251,5 +256,5 @@ export function replay(directory, receipt, env) {
     assert.equal(receipt.publish, false);
     const pkg = selected(receipt, env.RELEASE_CANDIDATE);
     assert.deepEqual(readdirSync(directory), [archiveName(pkg)], 'Unexpected candidate contents');
-    preview(directory, pkg, env.DIST_TAG, null);
+    preview(directory, pkg, env.DIST_TAG);
 }
