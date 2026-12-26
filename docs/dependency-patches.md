@@ -9,3 +9,5 @@ Compare clean installs for both entry points with fast paths on and off. Verify 
 ## Independent npm checks
 
 The React peer matrix installs build tools outside Yarn. The temporary manifest uses the [upstream merge of #202](https://github.com/micromatch/picomatch/commit/838c9d791cbd0e7c92e858f71ae38f6597416c09), including its bracket negation and POSIX punctuation fixes. The [shared guard](../scripts/check-paths.mjs) pins the source and SHA-512, rejects missing or extra copies before `npm ci` and preserves the 4.0.7 audit identity. Remove this override with the Yarn patch on the same review schedule after verifying the official fix.
+
+The [upstream license](picomatch-LICENSE.txt) accompanies the source patch.
