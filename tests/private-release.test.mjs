@@ -147,11 +147,12 @@ function fixture(t, mutate = () => {}, release = source) {
         pull: 7, labels, runId, candidate, approval, baseline, channelVersion: release.label === 'stable' ? baseline.version : null,
         reservation: { state: 'pending', candidate, revision, runId },
         existingVersionsForCandidate: [], existingGitTagsForCandidate: [], findings: [], warnings: [],
+        npm: { require2FA: true, tokensAllowed: false, pendingStages: [] },
         reviews: ['source-policy', 'installed-consumers', 'license', 'disclosure', 'security'],
         source: 'authenticated-registry-management-ui', complete: true,
         publishers: receipt.packages.map(({ name }, i) => ({
             package: name, registry: i === 2 ? 'pypi' : 'npm', owner: 'SignalSafeSoftware', repository: 'platform',
-            workflow: 'ci.yml', environment: i === 2 ? 'pypi' : 'npm', permissions: [i === 2 ? 'upload' : 'createPackage'],
+            workflow: 'ci.yml', environment: i === 2 ? 'pypi' : 'npm', permissions: [i === 2 ? 'upload' : 'createStagedPackage'],
         })),
     };
     function signed(change = () => {}) {
@@ -523,7 +524,16 @@ test('missing reservation, partial inventory or extra sibling grants stop before
     for (const mutate of [
         live => { delete live.reservation; },
         live => { live.publishers.pop(); },
-        live => { live.publishers[1].permissions.push('stage'); },
+        live => { live.publishers[1].permissions.push('createPackage'); },
+        live => { live.publishers[0].permissions = ['createPackage']; },
+        live => { live.publishers[0].permissions = []; },
+        live => { live.publishers[0].permissions.push('createStagedPackage'); },
+        live => { live.publishers[0].environment = null; },
+        live => { live.publishers[0].package = '@signalsafe/other'; },
+        live => { live.npm.require2FA = false; },
+        live => { live.npm.tokensAllowed = true; },
+        live => { live.npm.pendingStages.push('unexpected'); },
+        live => { delete live.npm; },
         live => { live.publishers[2].environment = 'npm'; },
     ]) {
         const { config, args, observations } = setup(t);
@@ -533,6 +543,14 @@ test('missing reservation, partial inventory or extra sibling grants stop before
         await assert.rejects(authority({ ...config, signBuild }).issue(...args), /Unapproved release evidence/);
         assert.equal(invoked, false);
     }
+});
+
+test('a new direct publish grant invalidates an issued staging hold', async t => {
+    const { config, args, observations } = setup(t);
+    const service = authority(config);
+    const proof = await service.issue(...args);
+    observations.publishers[0].permissions.push('createPackage');
+    await assert.rejects(service.redeem(proof, ...args), /Unapproved release evidence/);
 });
 
 test('deadline and stored signature integrity survive a verifier restart', async t => {

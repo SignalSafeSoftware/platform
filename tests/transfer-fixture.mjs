@@ -25,7 +25,7 @@ export function entry(path, data) {
 export const pack = (...entries) => gzipSync(Buffer.concat([...entries, Buffer.alloc(1024)]));
 
 export function fixture(version = '1.0.0', channel = 'latest', overrides = {}, revision = 'a'.repeat(40), name = '@signalsafe/platform-core') {
-    const url = 'https://registry.npmjs.org/' + name.replace('/', '%2f');
+    const url = 'https://registry.npmjs.org/-/stage/package/' + name.replace('/', '%2f');
     const pkg = {name, version, publishConfig: {access: 'public'}, ...overrides};
     const archive = pack(entry('package/LICENSE', 'fixture'), entry('package/dist/index.js', 'export {};'), entry('package/package.json', JSON.stringify(pkg, null, 2)), entry('package/README.md', readme));
     const integrity = 'sha512-' + hash(archive, 'sha512', 'base64');
@@ -38,6 +38,6 @@ export function fixture(version = '1.0.0', channel = 'latest', overrides = {}, r
         _id: name, _attachments: {[file]: attachment}, name, access: 'public', 'dist-tags': {[channel]: version},
         versions: {[version]: published}, readme,
     };
-    const request = {method: 'PUT', url, body: serialize(data)};
+    const request = {method: 'POST', url, body: serialize(data)};
     return {approved, request, data, file, published, attachment};
 }

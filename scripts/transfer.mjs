@@ -75,7 +75,7 @@ export function metadata(archive) {
     return {manifest, readme, filesSHA256: digest(JSON.stringify([...seen].toSorted(compareNames)))};
 }
 
-// Input is a separately authenticated candidate and ONE final serialized PUT
+// Input is a separately authenticated candidate and one final serialized staging POST
 // from an isolated transport recorder. This does not grant release authority.
 export function verifyTransfer(approved, request) {
     exactRecord(approved, ['name', 'version', 'channel', 'revision', 'archive', 'sha256', 'integrity']);
@@ -84,7 +84,7 @@ export function verifyTransfer(approved, request) {
     requireMatch(typeof name === 'string' && name.length <= 214 && /^@signalsafe\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) &&
         typeof revision === 'string' && /^[0-9a-f]{40}$/.test(revision) && !/^0+$/.test(revision) &&
         tag(version) === channel, 'Invalid release target');
-    requireMatch(request.method === 'PUT' && request.url === registry + '/' + name.replace('/', '%2f'),
+    requireMatch(request.method === 'POST' && request.url === registry + '/-/stage/package/' + name.replace('/', '%2f'),
         'Unexpected registry destination');
     const archive = bytes(approved.archive, 16 * MiB);
     requireMatch(digest(archive) === sha256 && 'sha512-' + digest(archive, 'sha512', 'base64') === integrity,
@@ -119,7 +119,7 @@ export function verifyTransfer(approved, request) {
     requireMatch(expected.equals(body), 'Serialized Yarn transfer mismatch');
     return Object.freeze({
         decision: 'hold', publish: false, staged: false, sha256, integrity, filesSHA256,
-        repository: Object.freeze(manifest.repository),
+        method: request.method, url: request.url, repository: Object.freeze(manifest.repository),
         bodySHA256: digest(body), bodyLength: body.length,
     });
 }

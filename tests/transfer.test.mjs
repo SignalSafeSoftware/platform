@@ -8,7 +8,7 @@ import {metadata, verifyTransfer} from '../scripts/transfer.mjs';
 const name = '@signalsafe/platform-core';
 const revision = 'a'.repeat(40);
 const readme = '# Example\n©\n';
-const url = 'https://registry.npmjs.org/@signalsafe%2fplatform-core';
+const url = 'https://registry.npmjs.org/-/stage/package/@signalsafe%2fplatform-core';
 const hash = (data, alg = 'sha256', format = 'hex') => createHash(alg).update(data).digest(format);
 const serialize = value => Buffer.from(JSON.stringify(value));
 
@@ -21,21 +21,23 @@ test('exact Yarn wire bytes yield immutable hold receipts on every supported cha
         assert.deepEqual(receipt, {
             decision: 'hold', publish: false, staged: false, sha256: approved.sha256, integrity: approved.integrity,
             filesSHA256: hash(JSON.stringify(['package/LICENSE','package/README.md','package/dist/index.js','package/package.json'])),
-            repository: undefined, bodyLength: request.body.length, bodySHA256: hash(request.body),
+            method: 'POST', url, repository: undefined, bodyLength: request.body.length, bodySHA256: hash(request.body),
         });
     }
 });
 
-test('only a single credential-free exact PUT is in scope', () => {
+test('only a single credential-free exact staging POST is in scope', () => {
     const {approved, request} = fixture();
     const bad = [
-        {method: 'POST'}, {redirect: true}, {retry: 1}, {headers: {}}, {body: request.body.toString()},
+        {method: 'PUT'}, {method: 'PUT', url: 'https://registry.npmjs.org/@signalsafe%2fplatform-core'},
+        {url: 'https://registry.npmjs.org/@signalsafe%2fplatform-core'}, {url: url + '/approve'},
+        {redirect: true}, {retry: 1}, {headers: {}}, {body: request.body.toString()},
         {body: Buffer.alloc(0)}, {body: Buffer.from(new SharedArrayBuffer(1))}, {url: url + '?other'},
         {url: url.replace('https', 'http')}, {url: url + '#'}, {url: url.replace('%2f', '/')},
         {url: url.replace('org', 'org.example')}, {url: url.replace('org', 'org:443')}, {url: url.replace('org', 'org@example.org')},
     ];
     for (const patch of bad) assert.throws(() => verifyTransfer(approved, {...request, ...patch}));
-    for (const record of [null, {}, {method: 'PUT', url, payload: request.body}, [request, request], Object.create(request),
+    for (const record of [null, {}, {method: 'POST', url, payload: request.body}, [request, request], Object.create(request),
         {...request, get body() { throw Error('getter must not run'); }}]) {
         assert.throws(() => verifyTransfer(approved, record), /transfer fields/);
     }

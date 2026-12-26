@@ -142,13 +142,14 @@ export function checkObservations({ context, packages }, policy, observations) {
         pull, labels: intent.pull.labels, runId, candidate, approval,
         reservation: { state: 'pending', candidate, revision, runId },
         existingVersionsForCandidate: [], existingGitTagsForCandidate: [], findings: [], warnings: [],
+        npm: { require2FA: true, tokensAllowed: false, pendingStages: [] },
         reviews: ['source-policy', 'installed-consumers', 'license', 'disclosure', 'security'],
         source: 'authenticated-registry-management-ui', complete: true,
         publishers: packages.map(({ name, slot }) => ({
             package: name, registry: slot === 'python' ? 'pypi' : 'npm',
             owner: 'SignalSafeSoftware', repository: repository.split('/')[1], workflow: workflow.split('/').at(-1),
             environment: slot === 'python' ? 'pypi' : 'npm',
-            permissions: [slot === 'python' ? 'upload' : 'createPackage'],
+            permissions: [slot === 'python' ? 'upload' : 'createStagedPackage'],
         })),
     }, 'Unapproved release evidence');
     return { observedAt, grantsAt };
