@@ -1,6 +1,5 @@
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {compareNames} from './private-profile.mjs';
 
 const registry = 'https://registry.npmjs.org';
 const MiB = 1024 * 1024;
@@ -72,7 +71,7 @@ export function metadata(archive) {
     }
     requireMatch(tar.length === pos + 1024 && !tar.subarray(pos).some(Boolean) && manifest && readme,
         'Incomplete or ambiguous Yarn archive');
-    return {manifest, readme, filesSHA256: digest(JSON.stringify([...seen].toSorted(compareNames)))};
+    return {manifest, readme, filesSHA256: digest(JSON.stringify([...seen].toSorted()))};
 }
 
 // Input is a separately authenticated candidate and one final serialized staging POST
