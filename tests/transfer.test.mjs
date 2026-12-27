@@ -33,7 +33,7 @@ test('only a single credential-free exact staging POST is in scope', () => {
         {url: 'https://registry.npmjs.org/@signalsafe%2fplatform-core'}, {url: url + '/approve'},
         {redirect: true}, {retry: 1}, {headers: {}}, {body: request.body.toString()},
         {body: Buffer.alloc(0)}, {body: Buffer.from(new SharedArrayBuffer(1))}, {url: url + '?other'},
-        {url: url.replace('https', 'http')}, {url: url + '#'}, {url: url.replace('%2f', '/')},
+        {url: url.replace('https', 'http')}, {url: url + '#'}, {url: url.replaceAll('%2f', '/')},
         {url: url.replace('org', 'org.example')}, {url: url.replace('org', 'org:443')}, {url: url.replace('org', 'org@example.org')},
     ];
     for (const patch of bad) assert.throws(() => verifyTransfer(approved, {...request, ...patch}));
@@ -90,7 +90,7 @@ test('no wire normalization, alternate attachments, stale metadata or repacking'
     const {approved, request} = fixture();
     const wire = request.body.toString();
     for (const changed of [
-        wire.replace('{', '{"_id":"other",'), wire.replace('"data":', '"data":"other","data":'),
+        '{"_id":"other",' + wire.slice(1), wire.replace('"data":', '"data":"other","data":'),
         wire.replace('"public"', '"p\\u0075blic"'), wire + '\n', wire + '{}', wire.slice(1), Buffer.from([255]),
     ]) assert.throws(() => verifyTransfer(approved, {...request, body: Buffer.from(changed)}), /transfer mismatch/);
 });

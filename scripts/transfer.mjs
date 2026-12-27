@@ -84,7 +84,7 @@ export function verifyTransfer(approved, request) {
     requireMatch(typeof name === 'string' && name.length <= 214 && /^@signalsafe\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) &&
         typeof revision === 'string' && /^[0-9a-f]{40}$/.test(revision) && !/^0+$/.test(revision) &&
         tag(version) === channel, 'Invalid release target');
-    requireMatch(request.method === 'POST' && request.url === registry + '/-/stage/package/' + name.replace('/', '%2f'),
+    requireMatch(request.method === 'POST' && request.url === registry + '/-/stage/package/' + name.replaceAll('/', '%2f'),
         'Unexpected registry destination');
     const archive = bytes(approved.archive, 16 * MiB);
     requireMatch(digest(archive) === sha256 && 'sha512-' + digest(archive, 'sha512', 'base64') === integrity,
