@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "repository": "SignalSafeSoftware/platform",
+  "publishers": [
+    {
+      "registry": "npm",
+      "package": "@signalsafe/platform-core",
+      "owner": "SignalSafeSoftware",
+      "repository": "platform",
+      "workflow": "ci.yml",
+      "environment": "npm",
+      "permissions": [
+        "createStagedPackage"
+      ]
+    },
+    {
+      "registry": "npm",
+      "package": "@signalsafe/platform-react",
+      "owner": "SignalSafeSoftware",
+      "repository": "platform",
+      "workflow": "ci.yml",
+      "environment": "npm",
+      "permissions": [
+        "createStagedPackage"
+      ]
+    }
+  ]
+}

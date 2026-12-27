@@ -84,7 +84,7 @@ Ordinary verification uses **none** and a blank candidate. The required source
 check is also available locally after installing the policy requirements.
 
 ```sh
-python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --yarn-rehearsal --repository SignalSafeSoftware/platform
+python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --yarn-stage-pilot --repository SignalSafeSoftware/platform
 ```
 
 On Node 24, npm defines the allowed package contents. Yarn 4.19.0 packs them
@@ -104,7 +104,39 @@ Changes require review against the shared policy before updating its digest.
 A successful rehearsal cannot prove what a live Yarn request would send or
 supply publisher evidence or provenance. Publishing remains paused.
 
-Production requires a fresh dispatch for the stable version. No label enables
-registry writes. Live publishing requires a separately reviewed change with
-current publisher inventory, trusted authentication, verified provenance and all
-release checks. There is no publish switch, token fallback or OIDC write permission.
+## Core beta staging pilot
+
+Only the optional `stage_core` job can request OIDC. It can submit
+`@signalsafe/platform-core@0.2.0-beta.0` to the npm staging queue for
+independent review. It cannot approve a stage or publish a production version.
+Leave `stage_core_beta` off for ordinary verification and all rehearsals.
+
+Before enabling this pilot, the owner must independently confirm the [two
+Platform registrations](.github/stage-policy.json), 2FA with token bypass
+disabled, an empty queue and authenticated maintainer readback outside CI.
+Each registration must grant only staging from this repository's `ci.yml`
+in the protected `npm` environment. A source check cannot verify live grants.
+
+A reviewer records the sanitized observation in the repository variable
+`PLATFORM_CORE_STAGE_REVIEW`. It must contain only the following JSON fields.
+
+- `revision` holds the exact merge SHA on protected main. `number` holds
+  the next verification workflow run number as a decimal string.
+- `inventory` is the complete [registry snapshot](.codex/skills/sonar-code-audit/references/publishing-enforcement.md)
+  for both packages. The observer must be `denverprogrammer` and the
+  observation less than one hour old at both checks.
+- `tokenBypassDisabled`, `queueEmpty` and `independentReadbackReady` must
+  all be verified and true. Never put credentials in this variable.
+
+Only then may the owner opt in on the first attempt of the reserved run
+with `release:beta`, prerelease approval and the exact candidate. The job
+rechecks the merged PR, main revision, inventory and tested archive. The
+Yarn hook checks the signed request before a single staging POST.
+Remove the reservation after the attempt. On any ambiguous result,
+reconcile npm's queue before considering another attempt.
+
+The one-day proof artifact contains the public package request and evidence
+without authentication headers. Independently verify the request, stage ID,
+signature attachment and downloaded bytes using `reviewStage` outside CI.
+Missing evidence keeps the release on hold. Approving a stage publishes it.
+Production publication and consumer adoption remain separate decisions.
