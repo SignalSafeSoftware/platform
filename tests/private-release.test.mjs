@@ -603,7 +603,7 @@ test('all five family profiles bind their own package, producer, receipt and wor
         observations.publishers = scope[repo].map(item =>
             ({ ...observations.publishers[0], repository: repo, package: '@signalsafe/' + item }));
         if (repo === 'learning') observations.publishers.push({ ...python, repository: repo, package: 'signalsafe-learning-core' });
-        scan.project = scan.task.componentKey = 'SignalSafeSoftware_' + repo;
+        scan.project = scan.task.componentKey = expected.sonarProject;
         const item = receipt.packages[0];
         receipt.packages = [item, ...expected.packages.filter(entry => entry.name !== name)
             .map(entry => ({ name: entry.name, status: 'occupied' }))];

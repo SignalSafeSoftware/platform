@@ -131,7 +131,7 @@ export function qualifyTarget(policy, evidence, transfer) {
         assert.equal(match.sha256, checksum.sha256);
     }
     assert.match(previous.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/);
-    assert.equal(scan.project, 'SignalSafeSoftware_' + repo);
+    assert.equal(scan.project, expected.sonarProject);
     assert.deepEqual(scan.scope, { branch: 'main' });
     assert.equal(scan.revision, revision);
     assert.equal(scan.revisionEvidence.commit.sha, revision);

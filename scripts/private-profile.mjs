@@ -1,22 +1,22 @@
 // Keep release expectations independent of candidate-controlled workflow metadata.
 export const families = new Map([
-    ['platform', ['1505114249', '462029712', {
+    ['platform', ['1513306190', '469885233', {
         'platform-core': 'core/typescript', 'platform-react': 'react/typescript',
-    }]],
+    }, 'SignalSafeSoftware_platform-successor']],
     ['learning', ['1505168093', '462075111', {
         'learning-core': 'core/typescript', 'learning-react': 'react/typescript',
-    }]],
+    }, 'SignalSafeSoftware_learning']],
     ['content-editors', ['1504760319', '461705912', {
         'content-editor-react': 'page/react', 'slide-editor-react': 'slide/react',
-    }]],
+    }, 'SignalSafeSoftware_content-editors']],
     ['simulator', ['1503420420', '460518279', {
         'simulator-core': 'core', 'simulator-react': 'ui/react', 'simulator-device': 'device/react',
         'simulator-editor-react': 'editor/react', 'simulator-theme-bootstrap': 'theme/bootstrap',
-    }]],
+    }, 'SignalSafeSoftware_simulator']],
     ['tree-spec-editors', ['1503420474', '460518358', {
         'tree-spec-editor-core': 'core', 'tree-spec-editor-react': 'canvas/react',
         'tree-spec-editor': 'editor/react', 'tree-spec-editor-theme-bootstrap': 'theme/bootstrap',
-    }]],
+    }, 'SignalSafeSoftware_tree-spec-editors']],
 ]);
 
 function scope(repo, slugs) {
@@ -112,6 +112,7 @@ export function profile(repo) {
         else addPackageMatrix(repo, slugs, jobs, producers);
     }
     return {
+        sonarProject: families.get(repo)[3],
         jobs: jobs.toSorted(compareNames), inputs: inputs.toSorted(compareNames),
         producers: producers.toSorted(compareNames), packages: scope(repo, slugs),
     };

@@ -28,7 +28,7 @@ jobs:
 
   typescript:
     if: >-
-      github.repository == 'SignalSafeSoftware/platform' && github.repository_id == '1505114249' &&
+      github.repository == 'SignalSafeSoftware/platform' && github.repository_id == '1513306190' &&
       github.repository_owner_id == '274973613' && !github.event.repository.fork && !github.event.repository.archived &&
       ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
        ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
@@ -109,7 +109,7 @@ jobs:
 
   verify:
     if: >-
-      github.repository == 'SignalSafeSoftware/platform' && github.repository_id == '1505114249' &&
+      github.repository == 'SignalSafeSoftware/platform' && github.repository_id == '1513306190' &&
       github.repository_owner_id == '274973613' && !github.event.repository.fork && !github.event.repository.archived &&
       ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
        ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
@@ -231,7 +231,7 @@ jobs:
     name: Protected main analysis and inventory
     needs: verify
     if: >-
-      github.repository == 'SignalSafeSoftware/platform' && github.repository_id == '1505114249' &&
+      github.repository == 'SignalSafeSoftware/platform' && github.repository_id == '1513306190' &&
       github.repository_owner_id == '274973613' && !github.event.repository.fork && !github.event.repository.archived &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       github.ref == 'refs/heads/main' && github.ref_protected && github.event.repository.default_branch == 'main'
@@ -365,7 +365,7 @@ jobs:
           TRUSTED: ${{ github.repository == 'SignalSafeSoftware/platform' && github.event.repository.archived == false && github.event.repository.private && !github.event.repository.fork && github.ref == 'refs/heads/main' && github.ref_protected }}
         run: |
           test "$TRUSTED" = true
-          test "$GITHUB_REPOSITORY_ID" = 1505114249
+          test "$GITHUB_REPOSITORY_ID" = 1513306190
           test "$GITHUB_REPOSITORY_OWNER_ID" = 274973613
           test "$GITHUB_ACTOR_ID" = 13615806
           test "$GITHUB_RUN_ATTEMPT" = 1

@@ -27,6 +27,7 @@ HOST = "https://sonarcloud.io"
 SCA_ENDPOINT = "sca/issues-releases"
 SCA_HOST = "https://api.sonarcloud.io"
 PRIVATE_PROJECTS = frozenset({
+    "SignalSafeSoftware_platform-successor",
     "SignalSafeSoftware_platform",
     "SignalSafeSoftware_learning",
     "SignalSafeSoftware_simulator",

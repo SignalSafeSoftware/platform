@@ -47,9 +47,9 @@ function contextFor(directory, pin, dispatch) {
     assert.equal(new Set(ids).size, expected.length);
     for (const id of [runId, runAttempt, ...ids]) assert(typeof id === 'string' && /^[1-9]\d*$/.test(id));
     assert.deepEqual(context, {
-        repository: 'SignalSafeSoftware/platform', repositoryID: '1505114249', ownerID: '274973613',
+        repository: 'SignalSafeSoftware/platform', repositoryID: '1513306190', ownerID: '274973613',
         revision, tree, runId, runAttempt, conclusion, artifacts,
-        workflow: '.github/workflows/ci.yml', workflowID: '462029712', event: dispatch ? 'workflow_dispatch' : 'push', ref: 'refs/heads/main',
+        workflow: '.github/workflows/ci.yml', workflowID: '469885233', event: dispatch ? 'workflow_dispatch' : 'push', ref: 'refs/heads/main',
         ...(dispatch ? { approval: context.approval } : {}),
     });
     return context;
@@ -154,7 +154,7 @@ function subjects(directory, context, slot, pkg, inputs) {
 }
 
 function sonarEvidence(bytes, revision, scan) {
-    assert.equal(scan.project, 'SignalSafeSoftware_platform');
+    assert.equal(scan.project, 'SignalSafeSoftware_platform-successor');
     assert.deepEqual(scan.scope, { branch: 'main' });
     assert(scan.revision === revision && scan.revisionEvidence.isMain === true && scan.revisionEvidence.commit.sha === revision);
     assert(scan.analysisId && scan.task.analysisId === scan.analysisId && scan.task.status === 'SUCCESS');
