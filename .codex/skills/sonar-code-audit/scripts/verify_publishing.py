@@ -1017,9 +1017,11 @@ YARN_SHARED_INPUTS = (
     "scripts/public-transfer.mjs",
     "scripts/stage.mjs",
     "scripts/stage-readback.mjs",
+    "scripts/registry-evidence.mjs",
     "tests/transfer.test.mjs",
     "tests/public-transfer.test.mjs",
     "tests/stage-readback.test.mjs",
+    "tests/registry-evidence-cases.mjs",
     "tests/stage.test.mjs",
     "tests/transfer-fixture.mjs",
 
@@ -1031,7 +1033,7 @@ YARN_SHARED_INPUTS = (
     "scripts/private-signature.mjs",
     "tests/private-signature.test.mjs",
 )
-YARN_SHARED_DIGEST = "3a93ff0a4908f4d5d370c1ce9c48f260b4f5a3e241d45f4630d292e2c5b7350f"
+YARN_SHARED_DIGEST = "180f17e86989dead758428e73a1ae3ef3c7aee722ec28fbe321ae7319d73bce0"
 YARN_INPUTS = (
     ".yarnrc.yml", "scripts/release-policy.mjs", "tests/release.test.mjs", "tests/rehearse-release.sh",
     "scripts/audit-dependencies.mjs", "tests/audit-dependencies.test.mjs",
@@ -1103,7 +1105,7 @@ YARN_REHEARSALS = {
         gates=("complete", "verify", "slide"),
     ),
     "SignalSafeSoftware/simulator": YarnRehearsal(
-        "f8a8674e0ecc5caf73d46391a2a332100b81ab6fd3e57f087e9daf0c5d526d9b",
+        "4d42de5574f0c1192a1528dcffe9a51ab4ab054b4c4026f84aa80064bd6f44b6",
         planned_inputs("simulator") + (
             "scripts/smoke-consumer.mjs",
             "scripts/smoke-package-checks.mjs",
@@ -1113,7 +1115,7 @@ YARN_REHEARSALS = {
         gates=("complete", "consumers"),
     ),
     "SignalSafeSoftware/tree-spec-editors": YarnRehearsal(
-        "caaf227810dd34b7ac802748fcf1e2280e08462fdaf9be416c690cbdf65297b3",
+        "110380043516670c6354cb098c24c4a9a7c40770149efd76d12b1fec8344343a",
         planned_inputs("tree-spec-editors") + ("scripts/package-archive.mjs",),
         verifier_job="plan",
         gates=("complete", "consumers"),

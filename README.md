@@ -67,8 +67,8 @@ require a separate cutover before registry writes.
    owner (`denverprogrammer`, GitHub ID `13615806`) starts the existing verification
    workflow on `main`. Choose **release_approval** from the table and enter the
    exact **release_candidate**, for example `@signalsafe/example@1.2.3-beta.0`.
-   Leave any package filter at its default. This single dispatch approves that
-   revision and version, including when the owner authored the PR.
+   Leave any package filter at its default. This dispatch selects the revision,
+   version and channel for verification. It never approves publication on npm.
 3. After the complete checks and Sonar inventory pass, the release job verifies
    the current PR label, channel, version, revision and same-attempt receipt. A
    rerun cannot reuse approval. Start a new run if anything changes.
@@ -135,8 +135,20 @@ Yarn hook checks the signed request before a single staging POST.
 Remove the reservation after the attempt. On any ambiguous result,
 reconcile npm's queue before considering another attempt.
 
-The one-day proof artifact contains the public package request and evidence
-without authentication headers. Independently verify the request, stage ID,
-signature attachment and downloaded bytes using `reviewStage` outside CI.
-Missing evidence keeps the release on hold. Approving a stage publishes it.
-Production publication and consumer adoption remain separate decisions.
+Retain the one-day proof artifact and its verified digest. Outside CI, use
+[`reviewStage`](scripts/stage.mjs) to verify the original signed request and
+compare the authenticated npm download with the tested archive. Match the
+stage ID, package, version, tag, access, publisher and time. If npm returns
+metadata only, record that registry retention of the signature is unknown.
+Any supplied signature must match. A successful review still leaves the stage
+on hold.
+
+**Approving a stage publishes it.** Only after separate authorization and
+fresh checks may the maintainer approve that one stage with npm 2FA.
+Immediately call [`verifyPublished(plan, request, review, stageId)`](scripts/registry-evidence.mjs)
+with the retained inputs, the trusted review and the independently selected
+stage ID. Both checks are ESM functions, and neither approves a release. Verify the downloaded bytes, tag, registry
+signature, publish attestation and build provenance. Follow the
+[shared policy](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#public-successor-boundary)
+and keep promotion, dependent releases and adoption blocked until all evidence
+and clean consumer installs pass.
