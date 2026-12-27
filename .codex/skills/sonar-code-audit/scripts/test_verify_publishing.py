@@ -1461,9 +1461,11 @@ class YarnRehearsalTests(unittest.TestCase):
             "scripts/public-transfer.mjs",
             "scripts/stage.mjs",
             "scripts/stage-readback.mjs",
+            "scripts/registry-evidence.mjs",
             "tests/transfer.test.mjs",
             "tests/public-transfer.test.mjs",
             "tests/stage-readback.test.mjs",
+            "tests/registry-evidence-cases.mjs",
             "tests/stage.test.mjs",
             "tests/transfer-fixture.mjs",
         }.issubset(checker.YARN_SHARED_INPUTS))
