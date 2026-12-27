@@ -123,7 +123,7 @@ function fixture(t, mutate = () => {}, release = source) {
         actorId: '13615806', actor: 'owner', triggeringActor: 'owner', createdAt: new Date(now - 8000).toISOString(),
         pull: { number: 7, merged: true, merge_commit_sha: revision, base: { ref: 'main', repo }, head: { repo }, labels },
         jobs: ['core on Node 22', 'core on Node 24', 'react on Node 24', 'react on Node 26',
-            'Combined coverage and dependency audit', 'Required migration checks', 'Check label and owner approval (publishing paused)',
+            'Combined coverage and dependency audit', 'Protected main analysis and inventory', 'Required migration checks', 'Check label and owner approval (publishing paused)',
             ...['checks', 'latest checks'].flatMap(kind => [12, 13, 14, 15].map(n => 'python / ' + kind + ' (3.' + n + ')'))].sort(),
     };
     inventory(scan, now);
@@ -575,7 +575,8 @@ test('all five family profiles bind their own package, producer, receipt and wor
         const { repository, repositoryID, workflowID } = target(repo, pkg);
         Object.assign(context, { repository, repositoryID, workflowID });
         const expected = profile(repo);
-        assert.equal(expected.jobs.includes('Verify the pinned private Page Editor'), repo === 'learning');
+        assert.ok(expected.jobs.includes('Protected main analysis and inventory'));
+        assert.equal(expected.jobs.includes('Verify the pinned Page Editor source'), repo === 'learning');
         context.approval.jobs = policy.required = expected.jobs;
         context.artifacts = Object.fromEntries(expected.producers.map((producer, index) =>
             [producer, { id: String(index + 1), digest: 'sha256:' + sha(producer) }]));

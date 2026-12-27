@@ -1,8 +1,8 @@
 # Platform
 
-Private verification workspace. The two original repositories remain the only publishers. The two commits in [upstreams.json](upstreams.json) are the parents of the import. Each distribution retains its own version, license, public imports and supported runtime range.
+This workspace verifies Platform Core and React. Publishing is paused. The [import parents](upstreams.json) identify the two source histories here. Sanitization preserved the commit graph but changed commit IDs. Original signatures apply only to the private originals. Each distribution retains its own version, license, public imports and supported runtime range.
 
-| Distribution | Source | Imported version | Active publisher |
+| Distribution | Source | Imported version | Original repository |
 | --- | --- | --- | --- |
 | `@signalsafe/platform-core` | [Core TypeScript](packages/core/typescript) | 0.1.3 | [platform-core](https://github.com/SignalSafeSoftware/platform-core/actions/workflows/ci.yml) |
 | `signalsafe-platform-core` | [Core Python](packages/core/python) | 0.6.0 | [platform-core](https://github.com/SignalSafeSoftware/platform-core/actions/workflows/ci.yml) |
@@ -33,22 +33,24 @@ node packages/react/scripts/check_react_peers.mjs
 
 The [Python matrix](.github/workflows/python.yml) runs minimum and latest compatible dependencies on Python 3.12 through 3.15 with disposable PostgreSQL 17. Use `uv sync --frozen --group dev --no-build --no-install-project` from `packages/core/python` and point `DOMAIN_DATABASE_URL` only at an isolated test database. Keep the Python lock independent.
 
-Main runs SonarCloud in the main-only `sonar-verification` environment. PR checks require package, policy, audit and exact-revision native coverage evidence without access to that reader. Rotate the environment reader before expiry. A passing quality gate alone cannot clear a failing inventory.
+Pull requests run package, policy, audit and coverage checks without access to Sonar credentials. Only protected main can transfer reviewed coverage to a fresh analysis runner. The private preparation step uses the main-only `sonar-verification` environment. Public verification requires the successor’s separate `public-sonar-verification` environment and project-scoped scanner and reader. Rotate both before expiry. Review the full dependency inventory even when the quality gate passes.
 
-## Private release rehearsal
+## Release rehearsal
 
-Run the existing verification workflow in this private repository. The two Node 24 installed consumer checks supply independent Core and React archives.
+Run the verification workflow with the default inputs. The two Node 24 installed consumer checks supply independent Core and React archives.
 The Python 3.12 minimum job fingerprints its wheel and source distribution before consumer tests and checks both afterward. The other runtime, coverage, audit and browser checks remain required where applicable.
 
 The rehearsal downloads only this run and attempt’s candidates. It checks the revision, digests, embedded metadata, [reviewed registry baselines](docs/release-baseline.json) and proposed distribution-specific tags. It never invokes package lifecycle hooks or writes to a registry. After an upstream release, review the registry hashes against independent release evidence before updating the baseline.
 
-Inspect the private `rehearsal-<run>-<attempt>` receipt and its artifact ID and digest in the job summary. Candidates expire after one day and the receipt after seven. Rerun the entire workflow for a new attempt. A receipt always records `publish: false` and can precede a failed gate. Occupied versions require a new version. An absent version conveys no release authorization or provenance.
+Inspect the `rehearsal-<run>-<attempt>` receipt and its artifact ID and digest in the job summary. Candidates expire after one day and the receipt after seven. Rerun the entire workflow for a new attempt. A receipt always records `publish: false` and can precede a failed gate. Occupied versions require a new version. An absent version conveys no release authorization or provenance.
 
 ## Publisher boundary
 
 The release guides in the two imported trees describe the standalone publishers. This workspace neither publishes nor deploys. The [policy checks](tests/upstream-policies.sh) verify both historical publisher configurations without granting access. Before a separate handoff, verify source disclosure, real release versions, immutable archives, provenance, fresh registry grants and rollback with the affected consumers. Keep one publisher per distribution.
 
 ## Label-controlled Yarn 4 releases (paused)
+
+The following label and replay steps apply only to a private rehearsal. The public workflow cannot run the approval job.
 
 The [private npm policy](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#private-npm-cutover-requirements)
 requires signed private build evidence, stage-only OIDC and individual npm

@@ -44,7 +44,7 @@ function addPythonFamily(repo, jobs, inputs, producers) {
     if (repo === 'learning') {
         inputs.push('.github/workflows/react-tests.yml', '.github/actions/check-react/action.yml',
             '.github/actions/restore-build/action.yml');
-        jobs.push('Verify the pinned private Page Editor', 'Build React package and showcase on Node 24');
+        jobs.push('Verify the pinned Page Editor source', 'Build React package and showcase on Node 24');
         for (const shard of [1, 2, 3, 4]) jobs.push('Browser shard ' + shard + ' of 4');
         for (const node of [24, 26]) {
             const prefix = 'react-tests-' + node + ' / Node ' + node + ' · ';
@@ -96,7 +96,7 @@ export function picomatchScope(repo) {
 export function profile(repo) {
     const directories = families.get(repo)[2];
     const slugs = Object.keys(directories);
-    const jobs = ['Required migration checks', 'Check label and owner approval (publishing paused)'];
+    const jobs = ['Protected main analysis and inventory', 'Required migration checks', 'Check label and owner approval (publishing paused)'];
     const inputs = ['.github/workflows/ci.yml', 'yarn.lock', 'package.json', 'sonar-coverage.json',
         patchPath, 'scripts/audit-dependencies.mjs', ...(exampleLocks.get(repo) ?? []),
         'scripts/check-paths.mjs', 'scripts/release.mjs', 'scripts/release-policy.mjs', 'docs/release-baseline.json'];

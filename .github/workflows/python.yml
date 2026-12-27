@@ -8,7 +8,12 @@ defaults:
     working-directory: packages/core/python
 jobs:
   checks:
-    if: github.event.repository.private && !github.event.repository.fork && github.repository == 'SignalSafeSoftware/platform'
+    if: >-
+      github.repository == 'SignalSafeSoftware/platform' && github.repository_id == '1505114249' &&
+      github.repository_owner_id == '274973613' && !github.event.repository.fork && !github.event.repository.archived &&
+      ((github.event_name == 'pull_request' && github.base_ref == 'main') ||
+       ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+        github.ref == 'refs/heads/main' && github.ref_protected && github.event.repository.default_branch == 'main'))
     name: ${{ matrix.cohort.profile == 'minimum' && 'checks' || 'latest checks' }} (${{ matrix.python }})
     timeout-minutes: 20
     runs-on: ubuntu-latest
@@ -51,6 +56,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: 'false'
       - run: uv sync --frozen --group dev --no-build --no-install-project
       - name: Verify the supported runtime and build-tool cohort
         env:
@@ -95,15 +102,15 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Bind the tested wheel and sdist to this checkout
-        if: github.event.repository.private && matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
+        if: matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd dist
           sha256sum -- *.whl *.tar.gz | cmp - "$RUNNER_TEMP/python.sha256"
           mv "$RUNNER_TEMP/python.sha256" SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > revision.txt
-      - name: Share the tested Python distributions for private rehearsal
-        if: github.event.repository.private && matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
+      - name: Share the tested Python distributions for same-run verification
+        if: matrix.python == '3.12' && matrix.cohort.profile == 'minimum'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rehearsal-python-${{ github.run_id }}-${{ github.run_attempt }}
