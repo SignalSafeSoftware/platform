@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 
+export const successor = {name: 'SignalSafeSoftware/platform', id: 1513306190, selector: ''};
 export const repo = '.';
 
 export function archiveSeal(pkg, file) {

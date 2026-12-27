@@ -4,7 +4,8 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/SignalSafeSoftware/platform-react.git"
+        "url": "git+https://github.com/SignalSafeSoftware/platform.git",
+        "directory": "packages/react/typescript"
     },
     "files": [
         "dist",
@@ -141,6 +142,8 @@
         "vitest-fail-on-console": "0.10.1"
     },
     "peerDependencies": {
+        "ag-grid-community": "^35.1.0 || ^36.1.0 || ^37.0.0",
+        "ag-grid-react": "^35.1.0 || ^36.1.0 || ^37.0.0",
         "react": "^18.3.1 || ^19.3.1",
         "react-bootstrap": ">=2.10.10 <3",
         "react-dom": "^18.3.1 || ^19.3.1"
