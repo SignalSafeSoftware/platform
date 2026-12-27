@@ -59,8 +59,9 @@ function inspect(request) {
     assert.deepEqual(Object.keys(attachment), ['content_type', 'data', 'length']);
     assert.equal(attachment.content_type, mediaType);
     assert.equal(typeof attachment.data, 'string');
-    assert.equal(attachment.length, Buffer.byteLength(attachment.data));
-    assert(attachment.length <= 1024 * 1024);
+    // Yarn records JavaScript string length. Limit the actual UTF-8 payload independently.
+    assert.equal(attachment.length, attachment.data.length, 'Invalid signature length');
+    assert(Buffer.byteLength(attachment.data) <= 1024 * 1024, 'Exceeded signature size limit');
     delete files[proof];
     return {data, body, bundleBytes: Buffer.from(attachment.data)};
 }

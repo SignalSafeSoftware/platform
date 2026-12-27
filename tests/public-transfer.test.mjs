@@ -47,7 +47,7 @@ function capture(directory = workspace.dir) {
             certificate: {rawBytes: 'YWJj'},
             tlogEntries: [{
                 logId: {keyId: 'YWJj'}, kindVersion: {kind: 'dsse', version: '0.0.1'},
-                inclusionProof: {checkpoint: {envelope: 'test'}},
+                inclusionProof: {checkpoint: {envelope: 'test\n— log signature'}},
             }],
         },
         dsseEnvelope: {
@@ -58,12 +58,25 @@ function capture(directory = workspace.dir) {
     function wire() {
         const encoded = JSON.stringify(bundle);
         data._attachments[name + '-1.0.0.sigstore'] = {
-            content_type: mediaType, data: encoded, length: Buffer.byteLength(encoded),
+            content_type: mediaType, data: encoded, length: encoded.length,
         };
         return {...request, body: Buffer.from(JSON.stringify(data))};
     }
     return {approved, data, bundle, wire};
 }
+
+test('Yarn reports string length for the checkpoint, while the size limit counts bytes', async () => {
+    const {approved, bundle, wire} = capture();
+    const post = wire();
+    const data = JSON.parse(post.body);
+    const signature = data._attachments[name + '-1.0.0.sigstore'];
+    assert.equal(Buffer.byteLength(signature.data), signature.length + 2);
+    signature.length += 2;
+    await assert.rejects(verifyPublicTransfer(approved, {...post, body: Buffer.from(JSON.stringify(data))}, '123'),
+        /signature length/);
+    bundle.verificationMaterial.tlogEntries[0].inclusionProof.checkpoint.envelope = '—'.repeat(350000);
+    await assert.rejects(verifyPublicTransfer(approved, wire(), '123'), /signature size/);
+});
 
 test('preflight refuses envelope changes and missing transparency before any trust refresh', async () => {
     const {approved, wire, data, bundle} = capture();

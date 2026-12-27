@@ -80,7 +80,8 @@ function checkBundle(view, key, expected) {
     assert.deepEqual(Object.keys(view._attachments), [key], 'Unexpected stage attachments');
     assert.equal(bundle.content_type, 'application/vnd.dev.sigstore.bundle.v0.3+json');
     assert.equal(typeof bundle.data, 'string');
-    assert.equal(bundle.length, Buffer.byteLength(bundle.data));
+    assert.equal(bundle.length, bundle.data.length);
+    assert(Buffer.byteLength(bundle.data) <= 1024 * 1024);
     assert.equal(digest(bundle.data), expected, 'Staged signature differs');
 }
 
