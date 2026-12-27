@@ -87,6 +87,8 @@ export function picomatchScope(repo) {
     const workspaces = Object.entries(families.get(repo)[2])
         .filter(([slug]) => slug !== 'tree-spec-editor-theme-bootstrap')
         .map(([, root]) => 'packages/' + root + '/yarn.lock');
+    // Simulator also installs Madge at the root, outside the package workspaces.
+    if (repo === 'simulator') workspaces.push('yarn.lock');
     return [...workspaces, ...(exampleLocks.get(repo) ?? [])].toSorted(compareNames);
 }
 

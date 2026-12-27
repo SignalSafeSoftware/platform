@@ -476,7 +476,7 @@ function backport(repo) {
         'tree-spec-editors': ['canvas/react', 'core', 'editor/react'],
     };
     const paths = locks[repo].map(root => 'packages/' + root + '/yarn.lock');
-    if (repo === 'simulator') paths.push('packages/device/react/docs/examples/local-apps/package-lock.json',
+    if (repo === 'simulator') paths.push('yarn.lock', 'packages/device/react/docs/examples/local-apps/package-lock.json',
         'packages/editor/react/docs/examples/editor/package-lock.json');
     if (repo === 'tree-spec-editors') paths.push('packages/editor/react/showcase/package-lock.json');
     const id = '00000000-0000-0000-0000-000000000002';
@@ -582,7 +582,7 @@ test('all five family profiles bind their own package, producer, receipt and wor
         evidence.inputs = Object.fromEntries(expected.inputs.map(path => [path, sha(path)]));
         const risk = backport(repo);
         scan.dependencyRisks.push(risk);
-        for (const path of risk.release.dependencyFilePaths.filter(path => path.endsWith('package-lock.json'))) {
+        for (const path of risk.release.dependencyFilePaths.filter(path => path === 'yarn.lock' || path.endsWith('package-lock.json'))) {
             assert(Object.hasOwn(evidence.inputs, path));
         }
         evidence.inputs[patchPath] = sha(readFileSync(patchPath));
