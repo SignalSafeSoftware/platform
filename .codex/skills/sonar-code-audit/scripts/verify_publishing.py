@@ -1131,6 +1131,7 @@ def rehearsal_digest(root: Path, workflows: dict[str, object], paths: tuple[str,
     return hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
 
 
+CI_WORKFLOW = "ci.yml"
 PILOT_REPOSITORY = "SignalSafeSoftware/platform"
 PILOT_INPUTS = (
     ".github/actions/replay/action.yml",
@@ -1142,7 +1143,7 @@ PILOT_INPUTS = (
     ".codex/skills/sonar-code-audit/scripts/verify_publishers.py",
     ".codex/skills/sonar-code-audit/scripts/verify_sonar.py",
 )
-PILOT_DIGEST = "0a930d2871dae31294991f9c7406e2029cc07508c42b4c398bdbbde64a246cb3"
+PILOT_DIGEST = "7e6e636c59ae0875eb91e4a6e4732d8cbcdeb03099956a64765e7e2aba57a6dd"
 
 
 def check_pilot_job(job: dict[str, object]) -> None:
@@ -1166,7 +1167,7 @@ def verify_yarn_rehearsal(root: Path, repository: str, *, pilot: bool = False) -
     check_npmrc(root)
     workflows = read_workflows(root)
     if pilot:
-        check_pilot_job(job_at(workflows, "ci.yml", "stage_core"))
+        check_pilot_job(job_at(workflows, CI_WORKFLOW, "stage_core"))
     allowed = {"contents": "read", "pull-requests": "read"}
     for filename, workflow in workflows.items():
         source = json.dumps(workflow)
@@ -1179,7 +1180,7 @@ def verify_yarn_rehearsal(root: Path, repository: str, *, pilot: bool = False) -
         for name, raw in jobs(workflow).items():
             job = mapping(raw, name)
             # The only exception also requires the exact whole-workflow and helper digest below.
-            if pilot and (filename, name) == ("ci.yml", "stage_core"):
+            if pilot and (filename, name) == (CI_WORKFLOW, "stage_core"):
                 continue
             require(
                 permission(job, workflow).items() <= allowed.items(),
@@ -1187,13 +1188,13 @@ def verify_yarn_rehearsal(root: Path, repository: str, *, pilot: bool = False) -
             )
             require(classify(job, workflow) is None, f"{filename}/{name}: publication is paused")
     invocation(
-        job_at(workflows, "ci.yml", profile.verifier_job),
+        job_at(workflows, CI_WORKFLOW, profile.verifier_job),
         SOURCE_VERIFIER,
         {"--root", "--repository", "--yarn-stage-pilot" if pilot else "--yarn-rehearsal"},
         {"--policy"},
         repository,
     )
-    require_gates(job_at(workflows, "ci.yml", "release"), list(profile.gates), "Yarn replay")
+    require_gates(job_at(workflows, CI_WORKFLOW, "release"), list(profile.gates), "Yarn replay")
     shared = rehearsal_digest(root, {}, YARN_SHARED_INPUTS)
     require(shared == YARN_SHARED_DIGEST, "unreviewed shared Yarn sources")
     actual = rehearsal_digest(root, workflows, profile.paths)

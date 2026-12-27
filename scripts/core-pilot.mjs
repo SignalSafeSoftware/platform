@@ -23,7 +23,7 @@ export function requirePilot(plan, reservation, runNumber, now) {
         revision: plan.approved.revision, number: runNumber, inventory: review,
         tokenBypassDisabled: true, queueEmpty: true, independentReadbackReady: true,
     });
-    assert.match(runNumber, /^[1-9][0-9]{0,15}$/);
+    assert.match(runNumber, /^[1-9]\d{0,15}$/);
 }
 
 async function submit(body, authorization) {
