@@ -1,4 +1,4 @@
-import { profile } from './private-profile.mjs';
+import { compareNames, patchPath, picomatchScope, profile } from './private-profile.mjs';
 // Offline qualification only. Neither signature is a registry credential or a publication grant.
 import assert from 'node:assert/strict';
 import { createHash, createPublicKey } from 'node:crypto';
@@ -28,9 +28,14 @@ function trustedKey(encoded, revoked) {
     return key;
 }
 
+// The single optional field is checked against the full analysis during qualification.
+export function requiredFields(policy) {
+    return Object.keys(policy).filter(name => name !== 'picomatchReviewSHA256');
+}
+
 function trust(policy, pin, now) {
     assert.equal(digest(policy), pin, 'Untrusted policy');
-    assert.deepEqual(new Set(Object.keys(policy)), new Set([
+    assert.deepEqual(new Set(requiredFields(policy)), new Set([
         'audience', 'validFrom', 'validUntil', 'revoked', 'builder', 'reviewer', 'candidate', 'approval', 'ledger',
         'revision', 'runId', 'pull', 'contextSHA256', 'inputsSHA256', 'eligibleSHA256', 'filesSHA256', 'withdrawnSHA256',
     ]), 'Unexpected policy fields');
@@ -46,7 +51,60 @@ function trust(policy, pin, now) {
     return { producer, auditor };
 }
 
-export function cleanScan(scan, inputs, policy, started, observed) {
+function checkBackport(risk, scan, policy, hashes) {
+    const { revision, inputsSHA256, validUntil, repo = 'platform' } = policy;
+    assert(validUntil <= Date.parse('2027-01-02T00:00:00Z'), 'Backport review due');
+    assert.equal(hashes[patchPath], 'f10928d999fcb91a16f3151aaee3e1afad14278371c3db2e6a071a666368aa49');
+    assert.equal(risk.status, 'SAFE', 'Unresolved dependency');
+    assert.equal(risk.withdrawn, false);
+    assert.equal(risk.type, 'VULNERABILITY');
+    assert.equal(risk.quality, 'SECURITY');
+    assert.equal(risk.fixLevel, 'NO_FIX');
+    assert.equal(risk.severity, 'LOW');
+    assert.equal(risk.originalSeverity, 'LOW');
+    assert.equal(risk.manualSeverity, null);
+    assert.equal(risk.showIncreasedSeverityWarning, false);
+    assert.equal(risk.hasReachableLocations, null);
+    assert.equal(risk.reachabilityStatus, 'NOT_SUPPORTED_ECOSYSTEM');
+    const { release } = risk;
+    for (const item of [risk, release]) {
+        assert.match(item.key, /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
+        assert.equal(item.id, item.key);
+    }
+    assert.equal(release.packageUrl, 'pkg:npm/picomatch@4.0.7');
+    assert.equal(release.packageName, 'picomatch');
+    assert.equal(release.packageManager, 'NPM');
+    assert.equal(release.version, '4.0.7');
+    assert.equal(release.known, true);
+    assert.equal(release.knownPackage, true);
+    assert.equal(release.newlyIntroduced, false);
+    assert.equal(release.productionScopeSummary, false);
+    assert.equal(release.scopeSummary, 'development');
+    assert.deepEqual(release.scopes, ['development']);
+    assert.deepEqual(release.dependencyFilePaths.toSorted(compareNames), picomatchScope(repo));
+    assert.equal(release.directSummary, ['simulator', 'tree-spec-editors'].includes(repo));
+    const { project, analysisId } = scan;
+    assert.equal(digest({ project, analysisId, revision, inputsSHA256, validUntil, risk }),
+        policy.picomatchReviewSHA256, 'Unreviewed backport');
+}
+
+function checkDependencies(scan, policy, hashes) {
+    const active = scan.dependencyRisks.filter(risk => risk.status !== 'FIXED');
+    const backports = active.filter(risk => risk.vulnerabilityId === 'CVE-2026-138148');
+    const reviewed = Object.hasOwn(policy, 'picomatchReviewSHA256');
+    assert.equal(backports.length, Number(reviewed), 'Expected one review per backport');
+    if (reviewed) checkBackport(backports[0], scan, policy, hashes);
+    const withdrawn = active.filter(risk => risk !== backports[0]);
+    for (const risk of withdrawn) {
+        assert(risk.status === 'SAFE' && risk.withdrawn === true, 'Unresolved dependency');
+        assert.match(risk.key, /^[a-f0-9-]{36}$/);
+        assert.match(risk.vulnerabilityId, /^CVE-\d{4}-\d+$/);
+        assert.match(risk.release.packageUrl, /^pkg:npm\/(?:(?:@|%40)[^@/\s]+\/)?[^@/\s]+@[^@/\s]+$/);
+    }
+    assert.equal(digest(withdrawn), policy.withdrawnSHA256, 'Unreviewed withdrawal');
+}
+
+export function cleanScan(scan, inputs, policy, started, observed, hashes) {
     assert.equal(scan.generatedBy, 'signalsafe-sonar-verifier');
     assert.equal(scan.formatVersion, 1);
     assert.equal(scan.qualityGate.status, 'OK');
@@ -75,15 +133,7 @@ export function cleanScan(scan, inputs, policy, started, observed) {
     });
     assert.deepEqual(scan.failures, []);
     assert.deepEqual(scan.issues, []);
-    // Preserve independently reviewed withdrawals while rejecting every unresolved or accepted risk.
-    const withdrawn = scan.dependencyRisks.filter(risk => risk.status !== 'FIXED');
-    for (const risk of withdrawn) {
-        assert(risk.status === 'SAFE' && risk.withdrawn === true, 'Unresolved dependency');
-        assert.match(risk.key, /^[a-f0-9-]{36}$/);
-        assert.match(risk.vulnerabilityId, /^CVE-\d{4}-\d+$/);
-        assert.match(risk.release.packageUrl, /^pkg:npm\/(?:(?:@|%40)[^@/\s]+\/)?[^@/\s]+@[^@/\s]+$/);
-    }
-    assert.equal(digest(withdrawn), policy.withdrawnSHA256, 'Unreviewed withdrawal');
+    checkDependencies(scan, policy, hashes);
     for (const prefix of ['', 'new_']) {
         for (const metric of ['uncovered_conditions', 'uncovered_lines', 'security_hotspots',
             'security_hotspots_to_review_status', 'sca_count_any_issue']) {
@@ -202,7 +252,7 @@ function authenticate(evidence, proofs, policy, keys) {
     const tag = intent(claim, receipt, policy);
     checkBaseline(evidence, observations, tag);
     const started = Date.parse(claim.predicate.context.approval.createdAt);
-    cleanScan(inventory, inputs, policy, started, observedAt);
+    cleanScan(inventory, inputs, policy, started, observedAt, claim.predicate.inputs);
     const now = Date.now();
     checkTimes(policy, started, observedAt, grantsAt, now);
     return {

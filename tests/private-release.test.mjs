@@ -1,5 +1,5 @@
 import { authority } from '../scripts/private-decision.mjs';
-import { compareNames, profile } from '../scripts/private-profile.mjs';
+import { compareNames, patchPath, profile } from '../scripts/private-profile.mjs';
 import { verifyTransfer } from '../scripts/transfer.mjs';
 import { compareFiles, qualifyTarget, target } from '../scripts/private-target.mjs';
 import { fixture as wire } from './transfer-fixture.mjs';
@@ -48,9 +48,7 @@ before(() => {
     const git = (...args) => execFileSync('/usr/bin/git', ['-c', 'user.name=fixture', '-c', 'user.email=test@example.invalid', ...args],
         { encoding: 'utf8', env: { TMPDIR: tmpdir(), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' } }).trim();
     git('init', '--quiet', '--object-format=sha1');
-    for (const path of ['.github/workflows/ci.yml', '.github/workflows/python.yml', '.github/actions/setup/action.yml',
-        'package.json', 'yarn.lock', 'packages/core/python/uv.lock', manifest, 'packages/core/python/pyproject.toml',
-        'packages/react/typescript/package.json', 'scripts/check-paths.mjs', 'scripts/release.mjs', 'scripts/release-policy.mjs', 'docs/release-baseline.json', 'sonar-coverage.json']) {
+    for (const path of profile('platform').inputs) {
         mkdirSync(dirname(path), { recursive: true });
         copyFileSync(join(root, path), path);
     }
@@ -166,7 +164,7 @@ function fixture(t, mutate = () => {}, release = source) {
         save(proofs + '.json', state.policy);
         return [directory, proofs, proofs + '.json', digest(state.policy), ledger];
     }
-    return { signed, ledger, directory, policy, proofs, observations };
+    return { signed, ledger, directory, policy, proofs, observations, scan };
 }
 
 test('even a fully signed successful dispatch ends on hold and cannot be reused', t => {
@@ -468,7 +466,99 @@ test('reject partial checks, ambiguous selection, wrong producer and invalid lab
     await assert.rejects(authority(preview.config).issue(...preview.args));
 });
 
+const backportWindow = () => Date.parse('2026-12-27T00:00:00Z');
+function backport(repo) {
+    const locks = {
+        platform: ['core/typescript', 'react/typescript'],
+        learning: ['core/typescript', 'react/typescript'],
+        'content-editors': ['slide/react', 'page/react'],
+        simulator: ['core', 'device/react', 'editor/react', 'theme/bootstrap', 'ui/react'],
+        'tree-spec-editors': ['canvas/react', 'core', 'editor/react'],
+    };
+    const paths = locks[repo].map(root => 'packages/' + root + '/yarn.lock');
+    if (repo === 'simulator') paths.push('packages/device/react/docs/examples/local-apps/package-lock.json',
+        'packages/editor/react/docs/examples/editor/package-lock.json');
+    if (repo === 'tree-spec-editors') paths.push('packages/editor/react/showcase/package-lock.json');
+    const id = '00000000-0000-0000-0000-000000000002';
+    const key = '00000000-0000-0000-0000-000000000003';
+    return {
+        id, key: id, status: 'SAFE', withdrawn: false, vulnerabilityId: 'CVE-2026-138148', type: 'VULNERABILITY',
+        quality: 'SECURITY', severity: 'LOW', originalSeverity: 'LOW', manualSeverity: null, fixLevel: 'NO_FIX',
+        showIncreasedSeverityWarning: false, hasReachableLocations: null, reachabilityStatus: 'NOT_SUPPORTED_ECOSYSTEM',
+        release: {
+            id: key, key, packageUrl: 'pkg:npm/picomatch@4.0.7', packageName: 'picomatch', packageManager: 'NPM',
+            known: true, knownPackage: true, newlyIntroduced: false,
+            version: '4.0.7', scopeSummary: 'development', productionScopeSummary: false, scopes: ['development'],
+            dependencyFilePaths: paths, directSummary: paths.some(path => path.endsWith('/package-lock.json')),
+        },
+    };
+}
+
+function endorse(policy, { project, analysisId }, risk) {
+    const { revision, inputsSHA256, validUntil } = policy;
+    policy.picomatchReviewSHA256 = digest({ project, analysisId, revision, inputsSHA256, validUntil, risk });
+}
+
+test('only an independent backport endorsement can accompany a verified withdrawal', t => {
+    t.mock.method(Date, 'now', backportWindow);
+    const risk = backport('platform');
+    const { signed, scan } = fixture(t, b => b.scan.dependencyRisks.push(risk));
+    assert.throws(() => qualify(...signed()), /one review/);
+    assert.throws(() => qualify(...signed(({ policy }) => {
+        policy.withdrawnSHA256 = digest([closed, risk]);
+    })), /one review/);
+    assert.equal(qualify(...signed(({ policy }) => endorse(policy, scan, risk))).decision, 'hold');
+});
+
+test('even fresh pins cannot authorize changed patch bytes, scope, status or an expired backport', async t => {
+    t.mock.method(Date, 'now', backportWindow);
+    const { evidence, config, policy, args } = setup(t);
+    const risk = backport('platform');
+    evidence.scan.dependencyRisks.push(risk);
+    const signed = () => {
+        policy.evidenceSHA256 = digest(evidence);
+        return authority({ ...config, anchor: digest(policy) }).issue(...args);
+    };
+    for (const mutate of [
+        r => { r.status = 'OPEN'; }, r => { r.status = 'ACCEPTED'; }, r => { r.withdrawn = true; },
+        r => { r.fixLevel = 'PATCH'; }, r => { r.vulnerabilityId = 'CVE-2026-1001'; },
+        r => { r.release.known = false; }, r => { r.release.newlyIntroduced = true; },
+        r => { r.release.version = '4.0.8'; }, r => { r.release.productionScopeSummary = true; },
+        r => { r.release.dependencyFilePaths.pop(); }, r => { r.id = r.release.id; },
+        r => { r.hasReachableLocations = true; }, r => { r.manualSeverity = 'LOW'; },
+    ]) {
+        const changed = structuredClone(risk);
+        mutate(changed);
+        evidence.scan.dependencyRisks[2] = changed;
+        endorse(policy, evidence.scan, changed);
+        await assert.rejects(signed(), assert.AssertionError, String(mutate));
+    }
+    evidence.scan.dependencyRisks[2] = risk;
+    endorse(policy, evidence.scan, risk);
+    evidence.scan.dependencyRisks.push(risk);
+    await assert.rejects(signed(), /one review/);
+    evidence.scan.dependencyRisks.pop();
+    const original = policy.validUntil;
+    policy.validUntil = Date.parse('2027-01-02T00:00:00.001Z');
+    endorse(policy, evidence.scan, risk);
+    await assert.rejects(signed(), /review due/);
+    policy.validUntil = original;
+    await assert.rejects(signed(), /Unreviewed backport/);
+    endorse(policy, evidence.scan, risk);
+    risk.commentCount = 1;
+    await assert.rejects(signed(), /Unreviewed backport/);
+    evidence.inputs[patchPath] = sha('changed');
+    policy.inputsSHA256 = digest(evidence.inputs);
+    endorse(policy, evidence.scan, risk);
+    await assert.rejects(signed(), assert.AssertionError);
+    delete evidence.inputs[patchPath];
+    policy.inputsSHA256 = digest(evidence.inputs);
+    endorse(policy, evidence.scan, risk);
+    await assert.rejects(signed(), assert.AssertionError);
+});
+
 test('all five family profiles bind their own package, producer, receipt and workflow', async t => {
+    t.mock.method(Date, 'now', backportWindow);
     for (const [repo, slug, slot, directory] of [
         ['learning', 'learning-core', 'paired', 'core/typescript'], ['content-editors', 'content-editor-react', 'page', 'page/react'],
         ['content-editors', 'slide-editor-react', 'slide', 'slide/react'], ['simulator', 'simulator-device', 'simulator-device', 'device/react'],
@@ -490,6 +580,12 @@ test('all five family profiles bind their own package, producer, receipt and wor
         context.artifacts = Object.fromEntries(expected.producers.map((producer, index) =>
             [producer, { id: String(index + 1), digest: 'sha256:' + sha(producer) }]));
         evidence.inputs = Object.fromEntries(expected.inputs.map(path => [path, sha(path)]));
+        const risk = backport(repo);
+        scan.dependencyRisks.push(risk);
+        for (const path of risk.release.dependencyFilePaths.filter(path => path.endsWith('package-lock.json'))) {
+            assert(Object.hasOwn(evidence.inputs, path));
+        }
+        evidence.inputs[patchPath] = sha(readFileSync(patchPath));
         policy.inputsSHA256 = digest(evidence.inputs);
         const pull = context.approval.pull;
         pull.head.repo.full_name = pull.base.repo.full_name = repository;
@@ -514,6 +610,7 @@ test('all five family profiles bind their own package, producer, receipt and wor
         Object.assign(item, { name, tag: slug + '/v' + pkg.version }, repo === 'learning' ?
             { files: { [filename]: { sha256, integrity } } } : { filename, sha256, integrity });
         Object.assign(policy, { repo, candidate, contextSHA256: digest(context), evidenceSHA256: digest(evidence) });
+        endorse(policy, scan, risk);
         const service = authority({ ...config, anchor: digest(policy) });
         const args = [{ [filename]: archive }, request];
         const proof = await service.issue(...args);

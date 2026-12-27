@@ -139,6 +139,6 @@ export function qualifyTarget(policy, evidence, transfer) {
     assert.equal(scan.task.status, 'SUCCESS');
     assert.equal(scan.task.analysisId, scan.analysisId);
     const started = Date.parse(intent.createdAt);
-    cleanScan(scan, { 'sonar-coverage.json': JSON.stringify(coverage) }, policy, started, Date.now());
+    cleanScan(scan, { 'sonar-coverage.json': JSON.stringify(coverage) }, policy, started, Date.now(), inputs);
     return { started, tag, context, packages: expected.packages };
 }

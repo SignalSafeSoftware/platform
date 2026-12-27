@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { assemble, keyId, signingInput, verify } from './private-signature.mjs';
 import { compareFiles, digest, qualifyTarget } from './private-target.mjs';
-import { checkBaseline, checkObservations } from './private-release.mjs';
+import { checkBaseline, checkObservations, requiredFields } from './private-release.mjs';
 
 const day = 86400000;
 const minute = 60000;
@@ -28,7 +28,7 @@ function trusted(policy, anchor, now) {
     const { validFrom, validUntil, keys, revoked, ledger } = policy;
     assert.equal(digest(policy), anchor, 'Untrusted policy');
     assert.equal(policy.audience, audience);
-    assert.deepEqual(new Set(Object.keys(policy)), new Set([
+    assert.deepEqual(new Set(requiredFields(policy)), new Set([
         'audience', 'keys', 'validFrom', 'validUntil', 'revoked', 'ledger', 'candidate', 'approval', 'revision',
         'runId', 'pull', 'repo', 'contextSHA256', 'inputsSHA256', 'filesSHA256', 'evidenceSHA256',
         'eligibleSHA256', 'withdrawnSHA256', 'required',

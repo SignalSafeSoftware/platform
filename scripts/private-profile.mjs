@@ -74,12 +74,29 @@ function addPackageMatrix(repo, slugs, jobs, producers) {
     }
 }
 
+export const patchPath = '.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch';
+
+const exampleLocks = new Map([
+    ['simulator', ['packages/device/react/docs/examples/local-apps/package-lock.json',
+        'packages/editor/react/docs/examples/editor/package-lock.json']],
+    ['tree-spec-editors', ['packages/editor/react/showcase/package-lock.json']],
+]);
+
+// Sonar attributes the root Yarn lock to each participating workspace.
+export function picomatchScope(repo) {
+    const workspaces = Object.entries(families.get(repo)[2])
+        .filter(([slug]) => slug !== 'tree-spec-editor-theme-bootstrap')
+        .map(([, root]) => 'packages/' + root + '/yarn.lock');
+    return [...workspaces, ...(exampleLocks.get(repo) ?? [])].toSorted(compareNames);
+}
+
 // Independent expectations. A workflow change requires a new profile review.
 export function profile(repo) {
     const directories = families.get(repo)[2];
     const slugs = Object.keys(directories);
     const jobs = ['Required migration checks', 'Check label and owner approval (publishing paused)'];
     const inputs = ['.github/workflows/ci.yml', 'yarn.lock', 'package.json', 'sonar-coverage.json',
+        patchPath, 'scripts/audit-dependencies.mjs', ...(exampleLocks.get(repo) ?? []),
         'scripts/check-paths.mjs', 'scripts/release.mjs', 'scripts/release-policy.mjs', 'docs/release-baseline.json'];
     inputs.push(...Object.values(directories).map(root => 'packages/' + root + '/package.json'));
     const producers = ['receipt', 'scan', 'candidate'];
