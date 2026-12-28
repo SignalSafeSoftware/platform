@@ -1,8 +1,5 @@
 # Platform React composition
 
-See the root [current public API](../../README.md) and [retirement boundary](../../docs/current-state-summary.md).
-Version 0.4.0 provides Person account fields, explicit invitation form
-sections/action slots and application presentation primitives. Host transport, state,
-authorization and persistence stay external. It contains no Python implementation.
+Use `MemberForm` from `@signalsafe/platform-react/members` with `section="personal"`, `"membership"` or `"all"`. Keep the draft in the host when switching steps. When the host dialog supplies the actions, pass `actions={null}` to avoid duplicate buttons.
 
-See [current npm release preparation](release-preparation.md) for the registry dependency requirements, current lock verification and exact release gates.
+The host controls transport, authorization and persistence. Platform React has no runtime dependency on Platform Core. See the [package guide](../README.md) for peer requirements and the [release notes](release-preparation.md) for earlier API changes.

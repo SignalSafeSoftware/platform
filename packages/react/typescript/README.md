@@ -1,5 +1,7 @@
 # @signalsafe/platform-react
 
-Version 0.4.0 owns controlled account/member/department forms and shared application presentation. See [current public API and retirements](../README.md) and [verification evidence](../docs/domain-extraction-2026-11-29.md).
+Use the `/AccountFormFields`, `/members` and `/departments` subpaths for controlled forms. Hosts supply state, permissions, data and save actions. See the [composition guide](docs/README.md).
 
-Hosts supply state, data, events, permissions and surrounding layout. This intentional minor-version contract retirement removes profile/password presentation wrappers and `edit-user` without aliases; defining value types remain available. No publication, deployment or registry adoption is implied.
+## Upgrading to 0.5.0
+
+Supply matching versions of `ag-grid-community` and `ag-grid-react` alongside React, React DOM and React Bootstrap. Check the exact [peer ranges](package.json) before updating your lockfile. The [release notes](docs/release-preparation.md) describe compatibility with 0.4.3.
