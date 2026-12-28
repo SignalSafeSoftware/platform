@@ -104,51 +104,45 @@ Changes require review against the shared policy before updating its digest.
 A successful rehearsal cannot prove what a live Yarn request would send or
 supply publisher evidence or provenance. Publishing remains paused.
 
-## React beta staging pilot
+### Stage a candidate for independent review
 
-Only the optional `stage_react` job can request OIDC. It can submit
-`@signalsafe/platform-react@0.5.0-beta.0` to the npm staging queue for
-independent review. It cannot approve a stage or publish a production version.
-Leave `stage_react_beta` off for ordinary verification and all rehearsals.
+Leave `stage_candidate` off for verification. Only the `stage_package` job can
+request npm OIDC. Stable staging remains disabled unless separately authorized
+for the exact protected main revision. The workflow cannot approve an npm stage.
 
-Before enabling this pilot, the owner must independently confirm the [two
-Platform registrations](.github/stage-policy.json), 2FA with token bypass
-disabled, an empty queue and authenticated maintainer readback outside CI.
-Each registration must grant only staging from this repository's `ci.yml`
-in the protected `npm` environment. A source check cannot verify live grants.
+1. Review the candidate manifest, update its source fingerprint after review
+   and verify every release check. Stable candidates require numeric registry
+   dependency ranges without prereleases or local references. Reassess the
+   picomatch backport before January 2, 2027 UTC or earlier on upstream changes.
+2. Confirm the main-only `npm` environment, maintainers and every
+   [publisher registration](.github/stage-policy.json) through authenticated
+   npm settings. Require only `createStagedPackage`, 2FA without bypass, an
+   empty queue and independent readback outside CI. Never put tokens in variables.
+3. Reserve one run with repository variable `NPM_STAGE_REVIEW`. Its JSON must
+   contain the exact `revision`, `candidate` (scoped name and version), `channel`
+   (`latest` or the workflow’s pinned `beta`), and the next workflow run
+   `number` as a decimal string. Include the complete `inventory` observed by
+   `denverprogrammer` less than one hour before both checks. Set
+   `tokenBypassDisabled`, `queueEmpty` and `independentReadbackReady` to true
+   only after verifying them. No other fields are allowed.
+4. For authorized stable staging only, set repository variable
+   `NPM_PRODUCTION_STAGING_SHA` to that exact commit. Use `release:stable` and
+   `production`. For the pinned beta use `release:beta` and `prerelease`.
+   Alpha and next are rehearsal only. The owner must explicitly select
+   `stage_candidate` on a fresh dispatch with all packages checked. Both jobs
+   replay the approval and exact archive. Yarn submits the verified signed
+   request once. Clear the reservation and any staging SHA after the attempt.
+   Reconcile uncertain outcomes with npm before another attempt.
+5. Retain the one-day proof and digest. Independently run
+   [reviewStage](scripts/stage.mjs) against the signed request and authenticated
+   stage download. Verify the ID, publisher, package, version, time, tag, access
+   and exact bytes. Compare any returned signature. Record unavailable signature
+   retention explicitly. Recheck grants and the patch review before approval.
 
-A reviewer records the sanitized observation in the repository variable
-`PLATFORM_REACT_STAGE_REVIEW`. It must contain only the following JSON fields.
-
-- `revision` holds the exact merge SHA on protected main. `number` holds
-  the next verification workflow run number as a decimal string.
-- `inventory` is the complete [registry snapshot](.codex/skills/sonar-code-audit/references/publishing-enforcement.md)
-  for both packages. The observer must be `denverprogrammer` and the
-  observation less than one hour old at both checks.
-- `tokenBypassDisabled`, `queueEmpty` and `independentReadbackReady` must
-  all be verified and true. Never put credentials in this variable.
-
-Only then may the owner opt in on the first attempt of the reserved run
-with `release:beta`, prerelease approval and the exact candidate. The job
-rechecks the merged PR, main revision, inventory and tested archive. The
-Yarn hook checks the signed request before a single staging POST. The published Core beta is ineligible for this job.
-Remove the reservation after the attempt. On any ambiguous result,
-reconcile npm's queue before considering another attempt.
-
-Retain the one-day proof artifact and its verified digest. Outside CI, use
-[`reviewStage`](scripts/stage.mjs) to verify the original signed request and
-compare the authenticated npm download with the tested archive. Match the
-stage ID, package, version, tag, access, publisher and time. If npm returns
-metadata only, record that registry retention of the signature is unknown.
-Any supplied signature must match. A successful review still leaves the stage
-on hold.
-
-**Approving a stage publishes it.** Only after separate authorization and
-fresh checks may the maintainer approve that one stage with npm 2FA.
-Immediately call [`verifyPublished(plan, request, review, stageId)`](scripts/registry-evidence.mjs)
-with the retained inputs, the trusted review and the independently selected
-stage ID. Both checks are ESM functions, and neither approves a release. Verify the downloaded bytes, tag, registry
-signature, publish attestation and build provenance. Follow the
-[shared policy](.codex/skills/sonar-code-audit/references/publishing-enforcement.md#public-successor-boundary)
-and keep promotion, dependent releases and adoption blocked until all evidence
-and clean consumer installs pass.
+**Approving a stage publishes it.** Wait for separate authorization. After
+approval use [verifyPublished](scripts/registry-evidence.mjs) with the original
+request, independent review and selected stage ID. Check the registry tag,
+archive, signatures, attestation and build provenance against the signed
+request. Compare the submitted and public signature bytes independently.
+Verify fresh consumer installs and update the reviewed stable baseline before
+another release. Keep dependent releases and adoption blocked until checks pass.
