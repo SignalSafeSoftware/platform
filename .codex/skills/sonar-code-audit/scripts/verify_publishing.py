@@ -1141,21 +1141,23 @@ PILOT_INPUTS = (
     "scripts/beta-pilot.mjs",
     "scripts/pilot-plugin.cjs",
     "tests/beta-pilot.test.mjs",
+    "package.json",
+    "upstreams.json",
     "packages/core/typescript/package.json",
     "packages/react/typescript/package.json",
     ".codex/skills/sonar-code-audit/scripts/verify_publishers.py",
     ".codex/skills/sonar-code-audit/scripts/verify_sonar.py",
 )
-PILOT_DIGEST = "1ef267fe0ead24b831b7978c8c551fcdc1a30255c206d747b7ce055e64ac9a01"
+PILOT_DIGEST = "5f9ea33f6afe1e6ca5c810884e2875cf4a086b0744fe178e7f45de6a4e262a35"
 
 
 def check_pilot_job(job: dict[str, object]) -> None:
-    require_gates(job, ["complete", "verify", "release"], "React staging")
+    require_gates(job, ["complete", "verify", "release"], "npm staging")
     require(job.get("environment") == {"name": "npm", "deployment": "false"}, "protected npm environment required")
     require(job.get("permissions") == {
         "contents": "read", "pull-requests": "read", "id-token": "write",
-    }, "unexpected React staging permissions")
-    require(job.get("runs-on") == "ubuntu-latest", "hosted React staging runner required")
+    }, "unexpected npm staging permissions")
+    require(job.get("runs-on") == "ubuntu-latest", "hosted npm staging runner required")
 
 
 def verify_yarn_rehearsal(root: Path, repository: str, *, pilot: bool = False) -> dict[str, object]:
@@ -1170,7 +1172,7 @@ def verify_yarn_rehearsal(root: Path, repository: str, *, pilot: bool = False) -
     check_npmrc(root)
     workflows = read_workflows(root)
     if pilot:
-        check_pilot_job(job_at(workflows, CI_WORKFLOW, "stage_react"))
+        check_pilot_job(job_at(workflows, CI_WORKFLOW, "stage_package"))
     allowed = {"contents": "read", "pull-requests": "read"}
     for filename, workflow in workflows.items():
         source = json.dumps(workflow)
@@ -1183,7 +1185,7 @@ def verify_yarn_rehearsal(root: Path, repository: str, *, pilot: bool = False) -
         for name, raw in jobs(workflow).items():
             job = mapping(raw, name)
             # The only exception also requires the exact whole-workflow and helper digest below.
-            if pilot and (filename, name) == (CI_WORKFLOW, "stage_react"):
+            if pilot and (filename, name) == (CI_WORKFLOW, "stage_package"):
                 continue
             require(
                 permission(job, workflow).items() <= allowed.items(),
@@ -1206,7 +1208,7 @@ def verify_yarn_rehearsal(root: Path, repository: str, *, pilot: bool = False) -
         "schemaVersion": 1,
         "repository": repository,
         "status": "passed",
-        "scope": "react-stage-source-only" if pilot else "yarn-rehearsal-only",
+        "scope": "npm-stage-source-only" if pilot else "yarn-rehearsal-only",
         "sharedSourceSha256": shared,
         "profileSha256": actual,
         "sourceSha256": hashlib.sha256(bytes.fromhex(shared + actual)).hexdigest(),
@@ -1230,7 +1232,7 @@ def main(
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--policy", type=Path)
     mode.add_argument("--yarn-rehearsal", action="store_true", help="Read-only source check only")
-    mode.add_argument("--yarn-stage-pilot", action="store_true", help="Verify the pinned React stage-only workflow")
+    mode.add_argument("--yarn-stage-pilot", action="store_true", help="Verify the pinned npm stage-only workflow")
     parser.add_argument("--repository", required=True)
     args = parser.parse_args(argv)
     try:
