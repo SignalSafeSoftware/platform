@@ -131,7 +131,7 @@
         "ag-grid-react": "37.0.0",
         "formik": "2.4.9",
         "jsdom": "31.3.0",
-        "oxfmt": "0.82.0",
+        "oxfmt": "0.84.0",
         "oxlint": "1.98.0",
         "react": "19.3.1",
         "react-bootstrap": "2.10.10",
