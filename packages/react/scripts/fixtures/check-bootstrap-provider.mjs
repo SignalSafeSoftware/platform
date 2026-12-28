@@ -1,14 +1,31 @@
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "vite";
+import { build, createLogger } from "vite";
 import { JSDOM } from "jsdom";
 
 const consumer = dirname(fileURLToPath(import.meta.url));
+// This fixture emits one browser-only bundle. Move dependency directives to
+// its prologue so they still apply after Vite combines the modules.
+const clientDirective = '"use client";';
+const clientModules = new Set();
+const clientBoundary = {
+  name: "preserve-client-boundary",
+  transform(code, id) {
+    if (!id.endsWith(".js") || !code.startsWith(clientDirective)) return;
+    clientModules.add(id);
+    return code.slice(clientDirective.length);
+  },
+  banner({ moduleIds }) {
+    return moduleIds.some((id) => clientModules.has(id)) ? clientDirective : "";
+  },
+};
+const logger = createLogger();
 const bundle = await build({
   root: consumer,
   configFile: false,
-  logLevel: "silent",
+  customLogger: logger,
+  plugins: [clientBoundary],
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
   build: {
     write: false,
@@ -24,6 +41,8 @@ const chunks = (Array.isArray(bundle) ? bundle : [bundle])
   .flatMap((output) => output.output)
   .filter((output) => output.type === "chunk");
 assert.equal(chunks.length, 1, "One actual client production bundle");
+assert.equal(logger.hasWarned, false, "Unexpected browser build warning");
+assert.ok(chunks[0].code.startsWith(clientDirective), "Client boundary must survive bundling");
 const channels = [];
 const browser = new JSDOM("", {
   runScripts: "outside-only",
