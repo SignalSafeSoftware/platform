@@ -50,7 +50,7 @@ The release guides in the two imported trees describe the standalone publishers.
 
 ## Label-controlled Yarn 4 releases (paused)
 
-**React 0.5.0-beta.0.** Hosts must supply matching versions of `ag-grid-community` and `ag-grid-react`
+**React 0.5.0.** Hosts must supply matching versions of `ag-grid-community` and `ag-grid-react`
 for Data Table. Review the [peer ranges](packages/react/typescript/package.json)
 against the target application before upgrading. Treat these newly declared
 requirements as a consumer contract change and use a fresh version.

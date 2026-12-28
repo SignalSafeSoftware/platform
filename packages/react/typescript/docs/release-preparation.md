@@ -1,3 +1,9 @@
+# 0.5.0 AG Grid peers
+
+Compared with 0.4.3, the public exports and runtime dependency ranges are unchanged. Hosts must now explicitly provide matching AG Grid Community and React packages for Data Table. Use the [peer ranges](../package.json) and verify that the host resolves a single compatible pair.
+
+Earlier entries describe historical releases. Their publication instructions and approvals do not apply to this candidate.
+
 # 0.4.3 table sizing
 
 Table height follows resize notifications on the next animation frame. Multiple notifications share one pending measurement, which is cancelled on unmount. Initial and content-change measurements remain synchronous.

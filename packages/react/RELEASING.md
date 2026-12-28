@@ -1,4 +1,8 @@
-# Releases
+# Platform React releases
+
+Follow the [Platform release workflow](../../README.md#label-controlled-yarn-4-releases-paused) and review the [package release notes](typescript/docs/release-preparation.md). The standalone workflow, tag names and publisher registrations below are historical and do not authorize a release.
+
+# Historical standalone releases
 
 Use the version in `typescript/package.json` and the matching immutable `ts-v<version>` tag. The [release notes](typescript/docs/release-preparation.md) record the dependency and compatibility changes for each candidate.
 
