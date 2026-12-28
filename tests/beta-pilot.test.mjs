@@ -4,16 +4,16 @@ import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
-import {pilotTransport, requirePilot} from '../scripts/core-pilot.mjs';
+import {pilotTransport, requirePilot} from '../scripts/beta-pilot.mjs';
 import plugin from '../scripts/pilot-plugin.cjs';
 
-const name = '@signalsafe/platform-core';
-const version = '0.2.0-beta.0';
+const name = '@signalsafe/platform-react';
+const version = '0.5.0-beta.0';
 const approved = {name, version, revision: 'b'.repeat(40), channel: 'beta'};
 const plan = {approved, args: ['npm', 'publish', '--staged', '--provenance', '--access', 'public', '--tag', 'beta', '--json']};
 const registry = 'https://registry.npmjs.org';
-const target = registry + '/-/stage/package/@signalsafe%2fplatform-core';
-const exchange = {target: registry + '/-/npm/v1/oidc/token/exchange/package/@signalsafe%2fplatform-core', method: 'POST', body: null};
+const target = registry + '/-/stage/package/@signalsafe%2fplatform-react';
+const exchange = {target: registry + '/-/npm/v1/oidc/token/exchange/package/@signalsafe%2fplatform-react', method: 'POST', body: null};
 const request = {target, method: 'POST', body: {example: 'input'}, headers: {authorization: 'Bearer test-only'}};
 const stageId = '017823ab-11fa-4128-86aa-587879318aa1';
 const verified = ({body}) => ({provenanceVerified: true, bodySHA256: createHash('sha256').update(body).digest('hex')});
@@ -25,7 +25,7 @@ function temporary(t) {
     return dir;
 }
 
-test('requires a fresh, single-run review of the exact Core beta and no production authority', () => {
+test('requires a fresh, single-run review of the exact React beta and no production authority', () => {
     const now = Date.now();
     const inventory = {observer: 'denverprogrammer', observedAt: new Date(now).toISOString()};
     const reservation = {revision: approved.revision, number: '34', inventory,
@@ -36,7 +36,7 @@ test('requires a fresh, single-run review of the exact Core beta and no producti
         {queueEmpty: false}, {independentReadbackReady: false}, {inventory: {...inventory, observer: 'unexpected'}}]) {
         assert.throws(() => check({...reservation, ...delta}));
     }
-    for (const delta of [{name: '@signalsafe/platform-react'}, {version: '0.2.0'}, {channel: 'latest'}]) {
+    for (const delta of [{name: '@signalsafe/platform-core'}, {name: '@signalsafe/platform-core', version: '0.2.0-beta.0'}, {version: '0.5.0'}, {channel: 'latest'}]) {
         assert.throws(() => check(reservation, {...plan, approved: {...approved, ...delta}}));
     }
     assert.throws(() => check(reservation, {...plan, args: plan.args.filter(x => x !== '--staged')}));
@@ -90,7 +90,7 @@ test('the pinned Yarn plugin shares its guard across calls and blocks unsigned t
     process.env = {...env, GITHUB_WORKSPACE: cwd, RUNNER_TEMP: dir, ACTIONS_ID_TOKEN_REQUEST_URL: 'https://issuer.invalid/oidc'};
     writeFileSync(join(dir, 'pilot-plan.json'), JSON.stringify(plan));
     mkdirSync(join(dir, 'candidate'));
-    writeFileSync(join(dir, 'candidate/signalsafe-platform-core-0.2.0-beta.0.tgz'), 'untrusted');
+    writeFileSync(join(dir, 'candidate/signalsafe-platform-react-0.5.0-beta.0.tgz'), 'untrusted');
     const wrap = plugin.factory().hooks.wrapNetworkRequest;
     await (await wrap(() => true, {method: 'GET', target: process.env.ACTIONS_ID_TOKEN_REQUEST_URL}))();
     await assert.rejects((await wrap(noFallback, {method: 'GET', target: 'https://unexpected.invalid'}))());

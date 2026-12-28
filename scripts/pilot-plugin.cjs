@@ -18,9 +18,9 @@ async function loadPilot() {
     const previous = process.cwd();
     process.chdir(root);
     try {
-        const {pilotTransport} = await import(pathToFileURL(join(root, 'scripts/core-pilot.mjs')).href);
+        const {pilotTransport} = await import(pathToFileURL(join(root, 'scripts/beta-pilot.mjs')).href);
         const plan = JSON.parse(fs.readFileSync(join(temp, 'pilot-plan.json')));
-        plan.approved.archive = fs.readFileSync(join(temp, 'candidate/signalsafe-platform-core-0.2.0-beta.0.tgz'));
+        plan.approved.archive = fs.readFileSync(join(temp, 'candidate/signalsafe-platform-react-0.5.0-beta.0.tgz'));
         return pilotTransport(plan, join(temp, 'stage-proof'));
     } finally {
         process.chdir(previous);
