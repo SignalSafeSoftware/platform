@@ -48,13 +48,13 @@ runs:
       shell: bash
       env:
         MAIN_SHA: ${{ steps.approval.outputs.main }}
-        REQUEST_STAGE: ${{ github.event.inputs.stage_core_beta }}
+        REQUEST_STAGE: ${{ github.event.inputs.stage_react_beta }}
       run: |
         set -euo pipefail
         node --input-type=module -e '
           import {writeFileSync} from "node:fs";
           import {stagePlan} from "./scripts/stage.mjs";
-          import {requirePilot} from "./scripts/core-pilot.mjs";
+          import {requirePilot} from "./scripts/beta-pilot.mjs";
           const env = process.env;
           const plan = stagePlan(env, env.MAIN_SHA);
           console.log("Verified " + plan.approved.channel + " candidate " + plan.approved.sha256);

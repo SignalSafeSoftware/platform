@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-beta.0
+
+- Declare the AG Grid peers required by Data Table. Install matching versions of `ag-grid-community` and `ag-grid-react` from the [supported ranges](typescript/package.json).
+
 ## 0.4.3 — 2026-12-18
 
 - Coalesce table resize measurements on the next animation frame and cancel pending work on unmount.

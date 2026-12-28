@@ -50,7 +50,7 @@ The release guides in the two imported trees describe the standalone publishers.
 
 ## Label-controlled Yarn 4 releases (paused)
 
-**Next React package version.** Hosts must supply matching versions of `ag-grid-community` and `ag-grid-react`
+**React 0.5.0-beta.0.** Hosts must supply matching versions of `ag-grid-community` and `ag-grid-react`
 for Data Table. Review the [peer ranges](packages/react/typescript/package.json)
 against the target application before upgrading. Treat these newly declared
 requirements as a consumer contract change and use a fresh version.
@@ -104,12 +104,12 @@ Changes require review against the shared policy before updating its digest.
 A successful rehearsal cannot prove what a live Yarn request would send or
 supply publisher evidence or provenance. Publishing remains paused.
 
-## Core beta staging pilot
+## React beta staging pilot
 
-Only the optional `stage_core` job can request OIDC. It can submit
-`@signalsafe/platform-core@0.2.0-beta.0` to the npm staging queue for
+Only the optional `stage_react` job can request OIDC. It can submit
+`@signalsafe/platform-react@0.5.0-beta.0` to the npm staging queue for
 independent review. It cannot approve a stage or publish a production version.
-Leave `stage_core_beta` off for ordinary verification and all rehearsals.
+Leave `stage_react_beta` off for ordinary verification and all rehearsals.
 
 Before enabling this pilot, the owner must independently confirm the [two
 Platform registrations](.github/stage-policy.json), 2FA with token bypass
@@ -118,7 +118,7 @@ Each registration must grant only staging from this repository's `ci.yml`
 in the protected `npm` environment. A source check cannot verify live grants.
 
 A reviewer records the sanitized observation in the repository variable
-`PLATFORM_CORE_STAGE_REVIEW`. It must contain only the following JSON fields.
+`PLATFORM_REACT_STAGE_REVIEW`. It must contain only the following JSON fields.
 
 - `revision` holds the exact merge SHA on protected main. `number` holds
   the next verification workflow run number as a decimal string.
@@ -131,7 +131,7 @@ A reviewer records the sanitized observation in the repository variable
 Only then may the owner opt in on the first attempt of the reserved run
 with `release:beta`, prerelease approval and the exact candidate. The job
 rechecks the merged PR, main revision, inventory and tested archive. The
-Yarn hook checks the signed request before a single staging POST.
+Yarn hook checks the signed request before a single staging POST. The published Core beta is ineligible for this job.
 Remove the reservation after the attempt. On any ambiguous result,
 reconcile npm's queue before considering another attempt.
 
