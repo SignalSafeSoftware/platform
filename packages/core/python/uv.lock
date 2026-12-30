@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12, <4"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -660,15 +660,15 @@ wheels = [
 
 [[package]]
 name = "sqlphilosophy"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "servicephilosophy" },
     { name = "sqlalchemy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fb/fd/46e7a135651d5fb1b5fc0843b6713344d554ccce82b0f74cac881248d223/sqlphilosophy-0.4.0.tar.gz", hash = "sha256:b7db812e6a74a01a5f184794b3294022241fe4491145997815422f82ac9767dd", size = 36882, upload-time = "2026-11-24T19:56:54.288Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/99/e2/f5514d811477c133bcd5da838e51ebd75498c03d9459eb889cf03abcb9bf/sqlphilosophy-0.4.1.tar.gz", hash = "sha256:a9b7160756f2eb7df254c38b9d1fdc39ca72fbe6f8ee31cba27696c0a04ac4dc", size = 41984, upload-time = "2026-12-16T21:57:36.789Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a1/b2/5ab90dfa22ea7de2ebd8b213a3c56afe9c7da47b4b99a03996a2e0b2ca85/sqlphilosophy-0.4.0-py3-none-any.whl", hash = "sha256:929aefbab36fea8c2ec8659a928ba69cc83935892fa2e581c9aeef841f5f6199", size = 41132, upload-time = "2026-11-24T19:56:53.137Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/b9/1c1e5eb87d02a3b650a6d8282c4ca3d58a0788b7c601e71dcfdb475e08d7/sqlphilosophy-0.4.1-py3-none-any.whl", hash = "sha256:88d4cfb3a0977957a40c472982ce2b7aab8e890e7e261a760c16516bb6b7bb61", size = 45239, upload-time = "2026-12-16T21:57:35.424Z" },
 ]
 
 [[package]]
